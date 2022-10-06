@@ -1,4 +1,4 @@
-#include "hitbox.hpp"
+#include "Hitbox.hpp"
 
 std::vector <Hitbox*> Hitbox::allInstances;
 
