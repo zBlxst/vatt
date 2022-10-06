@@ -1,4 +1,11 @@
-g++ -c View/main.cpp -o object/main.o && 
-g++ -c Controller/hitbox.cpp -o object/hitbox.o && 
-g++ object/main.o object/hitbox.o -o bin/sfml-app -lsfml-graphics -lsfml-window -lsfml-system &&
+g++ -c View/main.cpp -o object/main.o &&
+g++ -c Controller/Player.cpp -o object/player.o &&
+g++ -c Controller/Hitbox.cpp -o object/hitbox.o &&
+
+g++ object/* -o bin/sfml-app -lsfml-graphics -lsfml-window -lsfml-system && 
+
 bin/sfml-app
+
+
+rm object/*
+rm bin/*

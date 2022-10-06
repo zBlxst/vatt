@@ -18,6 +18,7 @@ class Hitbox {
 
 
     Hitbox(int x, int y, int width, int height);
+    Hitbox();
     bool isColliding(Hitbox other);
 
     int getX() {
