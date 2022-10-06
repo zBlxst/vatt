@@ -1,6 +1,4 @@
 #include <SFML/Graphics.hpp>
-#include <iostream>
-#include "../Controller/hitbox.hpp"
 
 int main()
 {
@@ -15,6 +13,14 @@ int main()
     shape.setFillColor(sf::Color::Green);
     shape.setPosition(10, 10);
 
+    while (window.isOpen())
+    {
+        sf::Event event;
+        while (window.pollEvent(event))
+        {
+            if (event.type == sf::Event::Closed)
+                window.close();
+        }
 
         window.clear();
         window.draw(test_sprite);
