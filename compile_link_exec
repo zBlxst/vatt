@@ -1,1 +1,7 @@
-g++ -c View/main.cpp -o object/main.o && g++ object/main.o -o bin/sfml-app -lsfml-graphics -lsfml-window -lsfml-system && bin/sfml-app
+g++ -c View/main.cpp -o object/main.o && 
+g++ -c Controller/player.cpp -o object/player.o &&
+
+g++ object/main.o object/player.o -o bin/sfml-app -lsfml-graphics -lsfml-window -lsfml-system && 
+
+
+bin/sfml-app
