@@ -1,6 +1,3 @@
 #include "Player.hpp"
 
-Player::Player() {
-    m_x = 0;
-    m_y = 0;  
-}
+Player::Player(int x, int y, int width, int height) : m_x(x), m_y(y), m_width(width), m_height(height), hb(Hitbox(m_x, m_y, m_width, m_height)) {}

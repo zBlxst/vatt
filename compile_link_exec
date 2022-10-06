@@ -1,4 +1,4 @@
-g++ -c View/main.cpp -o object/main.o && 
+g++ -c View/main.cpp -o object/main.o &&
 g++ -c Controller/Player.cpp -o object/player.o &&
 g++ -c Controller/Hitbox.cpp -o object/hitbox.o &&
 
