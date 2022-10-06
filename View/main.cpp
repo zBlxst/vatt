@@ -2,7 +2,13 @@
 
 int main()
 {
-    sf::RenderWindow window(sf::VideoMode(200, 200), "SFML works!");
+
+    sf::Texture test_texture;
+    test_texture.loadFromFile("assets/test_image.jpg");
+    sf::Sprite test_sprite;
+    test_sprite.setTexture(test_texture);
+
+    sf::RenderWindow window(sf::VideoMode(500, 500), "SFML works!");
     sf::CircleShape shape(50.f);
     shape.setFillColor(sf::Color::Green);
     shape.setPosition(10, 10);
@@ -17,7 +23,7 @@ int main()
         }
 
         window.clear();
-        window.draw(shape);
+        window.draw(test_sprite);
         window.display();
     }
 
