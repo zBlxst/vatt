@@ -1,25 +1,15 @@
 #include <SFML/Graphics.hpp>
+#include <iostream>
+#include "../Controller/hitbox.hpp"
 
 int main()
 {
-    sf::RenderWindow window(sf::VideoMode(200, 200), "SFML works!");
-    sf::CircleShape shape(50.f);
-    shape.setFillColor(sf::Color::Green);
-    shape.setPosition(10, 10);
+    Hitbox h1 = Hitbox(0, 100, 500, 100);
+    Hitbox h2 = Hitbox(100, 0, 100, 500);
+    std::cout << h1.isColliding(h2) << std::endl;
+    std::cout << h2.isColliding(h1) << std::endl;
 
-    while (window.isOpen())
-    {
-        sf::Event event;
-        while (window.pollEvent(event))
-        {
-            if (event.type == sf::Event::Closed)
-                window.close();
-        }
 
-        window.clear();
-        window.draw(shape);
-        window.display();
-    }
 
     return 0;
 }
