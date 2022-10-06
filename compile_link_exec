@@ -1,7 +1,4 @@
-g++ -c View/main.cpp -o object/main.o &&
-g++ -c Controller/Player.cpp -o object/player.o &&
-g++ -c Controller/Hitbox.cpp -o object/hitbox.o &&
-
+for file in */*.cpp; do g++ -c $file -o $(echo -n "object/"; echo $file | rev | cut -d "/" -f 1 | rev | sed -e "s/.cpp/.o/g"); done && 
 g++ object/* -o bin/sfml-app -lsfml-graphics -lsfml-window -lsfml-system && 
 
 bin/sfml-app
