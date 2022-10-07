@@ -14,11 +14,8 @@ class Hitbox {
 
 
     public:
-    static std::vector<Hitbox*> allInstances;
-
-
     Hitbox(int x, int y, int width, int height);
-    Hitbox();
+
     bool isColliding(Hitbox other);
 
     int getX() {

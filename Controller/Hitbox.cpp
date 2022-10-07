@@ -1,10 +1,6 @@
 #include "Hitbox.hpp"
 
-std::vector <Hitbox*> Hitbox::allInstances;
-
-Hitbox::Hitbox(int x, int y, int width, int height) : m_x(x), m_y(y), m_width(width), m_height(height){
-    allInstances.push_back(this);
-}
+Hitbox::Hitbox(int x, int y, int width, int height) : m_x(x), m_y(y), m_width(width), m_height(height){}
 
 
 bool Hitbox::isColliding(Hitbox other) {
