@@ -12,9 +12,6 @@ int main_old()
     test_sprite.setTexture(test_texture);
 
     sf::RenderWindow window(sf::VideoMode(500, 500), "SFML works!");
-    sf::CircleShape shape(50.f);
-    shape.setFillColor(sf::Color::Green);
-    shape.setPosition(10, 10);
 
     while (window.isOpen())
     {
@@ -35,12 +32,18 @@ int main_old()
 
 int main()
 {
+    sf::VideoMode screen = sf::VideoMode::getDesktopMode();
+    sf::VideoMode windowSize(screen.width *0.9, screen.height *0.9);
+    sf::RenderWindow window(windowSize, "VATT");
 
-    sf::RenderWindow window(sf::VideoMode(500, 500), "VATT");
+    int player_width = windowSize.width / 30, player_height = windowSize.height / 10;
+    int player_start_Y = windowSize.height * 0.9 - player_height;
 
-    Board board(20, 10, 50, 50);
-    Platform test_platform(20, 0, 200, 10);
-    Platform test_platform2(270, 300, 100, 10);
+    Board board(20, player_start_Y, player_width, player_height);
+
+    //TODO: generate random platforms
+    Platform test_platform(20, player_start_Y + player_height, windowSize.width / 3, 20);
+    Platform test_platform2(3 * windowSize.width / 4, windowSize.height / 2, windowSize.width / 4, 20);
   
     while (window.isOpen())
     {
