@@ -1,8 +1,0 @@
-for file in */*.cpp; do g++ -c $file -o $(echo -n "object/"; echo $file | rev | cut -d "/" -f 1 | rev | sed -e "s/.cpp/.o/g"); done && 
-g++ object/* -o bin/sfml-app -lsfml-graphics -lsfml-window -lsfml-system && 
-
-bin/sfml-app
-
-
-rm object/*
-rm bin/*

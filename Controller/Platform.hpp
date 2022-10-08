@@ -16,11 +16,12 @@ class Platform {
 
 
     void moveLeft(float speed);
+    static std::vector<Platform*> allInstances;
 
     public:
     Platform(float x, int y, int width, int height);
 
-    static std::vector<Platform*> allInstances;
+    static std::vector<Platform*> getAllInstances();
     static void movePlatforms(float speed);
     static void movePlatforms(int speed);
 
