@@ -1,34 +1,7 @@
 #include <SFML/Graphics.hpp>
-#include "../Controller/Board.hpp"
+#include "Board.hpp"
 #include "view_board.hpp"
-#include "../Controller/Platform.hpp"
-
-int main_old()
-{
-
-    sf::Texture test_texture;
-    test_texture.loadFromFile("assets/test_image.jpg");
-    sf::Sprite test_sprite;
-    test_sprite.setTexture(test_texture);
-
-    sf::RenderWindow window(sf::VideoMode(500, 500), "SFML works!");
-
-    while (window.isOpen())
-    {
-        sf::Event event;
-        while (window.pollEvent(event))
-        {
-            if (event.type == sf::Event::Closed)
-                window.close();
-        }
-
-        window.clear();
-        window.draw(test_sprite);
-        window.display();
-    }
-
-    return 0;
-}
+#include "Platform.hpp"
 
 int main()
 {
