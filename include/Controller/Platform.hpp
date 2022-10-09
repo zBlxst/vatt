@@ -3,6 +3,7 @@
 
 #include "Hitbox.hpp"
 #include <vector>
+#include <algorithm>
 
 class Platform {
     private:
@@ -12,18 +13,24 @@ class Platform {
     int m_width;
     int m_height;
 
-    Hitbox hb;
+    Hitbox m_hb;
 
-
-    void moveLeft(float speed);
+    bool moveLeft(float speed);
     static std::vector<Platform*> allInstances;
 
     public:
     Platform(float x, int y, int width, int height);
+    Platform();
 
     static std::vector<Platform*> getAllInstances();
-    static void movePlatforms(float speed);
-    static void movePlatforms(int speed);
+    /**
+     * @brief Move all platforms left by the specified value
+     * 
+     * @param speed 
+     * @return true if the game may continue
+     * @return false if the player has been hit by a platform
+     */
+    static bool movePlatforms(float speed);
 
     bool m_toBeRemoved;
 
@@ -65,7 +72,7 @@ class Platform {
     }
 
     Hitbox getHitBox() {
-        return hb;
+        return m_hb;
     }
 
 

@@ -48,7 +48,7 @@ void draw_board(sf::RenderWindow &window, Board board)
 {
     window.clear();
 
-     sf::Sprite background_sprite = get_background_sprite(board);
+    sf::Sprite background_sprite = get_background_sprite(board);
     draw_sprite(window, background_sprite, 0, 0,
                                         window.getSize().x, window.getSize().y);
 

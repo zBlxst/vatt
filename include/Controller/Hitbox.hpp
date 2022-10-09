@@ -6,31 +6,31 @@
 class Hitbox {
     private:
 
-    int m_x;
-    int m_y;
+    float m_x;
+    float m_y;
     int m_width;
     int m_height;
 
-
-
     public:
-    Hitbox(int x, int y, int width, int height);
+    Hitbox(float x, float y, int width, int height);
 
     bool isColliding(Hitbox other);
+    
+    void move(float x, float y);
 
     int getX() {
-        return m_x;
+        return (int) m_x;
     }
 
-    void setX(int x) {
+    void setX(float x) {
         m_x = x;
     }
 
     int getY() {
-        return m_y;
+        return (int)m_y;
     }
 
-    void setY(int y) {
+    void setY(float y) {
         m_y = y;
     }
 
@@ -49,8 +49,6 @@ class Hitbox {
     void setHeight(int height) {
         m_height = height;
     }
-
-
 
 };
 
