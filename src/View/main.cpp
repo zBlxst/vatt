@@ -8,6 +8,7 @@
 #include "Platform.hpp"
 #include <unistd.h>
 #include <iostream>
+#include <time.h>
 
 bool should_run = true;
 
@@ -33,8 +34,10 @@ int main()
     sf::VideoMode screen = sf::VideoMode::getDesktopMode();
     sf::VideoMode windowSize(screen.width *0.9, screen.height *0.9);
     sf::RenderWindow window(windowSize, "VATT", sf::Style::Close, settings);
-
-    Board board;
+   
+    auto now = std::chrono::system_clock::now().time_since_epoch();
+    unsigned int seed = (int)std::chrono::duration_cast<std::chrono::seconds>(now).count();
+    Board board(seed);
 
     std::thread looper (game_loop, &board);
 

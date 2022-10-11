@@ -3,7 +3,7 @@
 
 #include "Board.hpp"
 
-Board::Board(unsigned int num_players /*= 1*/) :  m_score(0)
+Board::Board(unsigned int seed, unsigned int num_players /*= 1*/) :  m_score(0)
 {
     if(num_players == 0){
         throw "There must be at least one player";
@@ -11,6 +11,8 @@ Board::Board(unsigned int num_players /*= 1*/) :  m_score(0)
     if(num_players != 1){
         throw "Multiplayer not yet implemented"; //TODO
     }
+
+    srand(seed);
 
     const int width = Board::TOTAL_HORIZONTAL_DIV;
     const int height = Board::TOTAL_VERTICAL_DIV;
@@ -26,9 +28,9 @@ Board::Board(unsigned int num_players /*= 1*/) :  m_score(0)
         Player::createPlayer(player_x, player_y, player_width, player_height);
     }
 
-    //TODO: generate random platforms
-    Platform::createPlatform(0, player_y + player_height + 1, width / 3, 20);
-    Platform::createPlatform(1.5 * width / 3, height * 0.7, width / 4, 20);
+    //Start with 2 platforms.
+    Platform::createPlatform(0, player_y + player_height + 1, width / 3, Platform::PLATFORM_HEIGHT);
+    Platform::createPlatform(1.5 * width / 3, height * 0.7, width / 4, Platform::PLATFORM_HEIGHT);
 
 }
 
@@ -45,6 +47,8 @@ bool Board::tick(double elapsed){
     }
 
     m_score += speed;
+
+    Platform::nextPlatform();
 
     return true;
 

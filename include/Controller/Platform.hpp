@@ -17,6 +17,8 @@ class Platform {
     Platform(float x, float y, float width, float height);
 
     public:
+    static float constexpr PLATFORM_HEIGHT = 20.0;
+
     /**
      * @brief Creates a new platform and append it to allInstances.
      */
@@ -38,6 +40,8 @@ class Platform {
      * @return false if the player has been hit by a platform
      */
     static bool movePlatforms(float speed);
+
+    static void nextPlatform();
 
     LOCATION_FROM_HITBOX;
 

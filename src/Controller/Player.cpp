@@ -63,6 +63,7 @@ void Player::jump(double power){
  */
 void Player::fall(float new_y){
     if(isOnAPlatform() && new_y > getY()){
+        m_speed_y = 0;
         return;
     }
     Platform platform = Platform::dummyPlatform();  

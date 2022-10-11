@@ -33,7 +33,7 @@ class Board {
 
     static float constexpr GRAVITY_ACCELERATION = (float)TOTAL_VERTICAL_DIV / 2.0;
 
-    Board(unsigned int num_player = 1);
+    Board(unsigned int seed, unsigned int num_player = 1);
 
     int getScore(){
         return (int) m_score;
