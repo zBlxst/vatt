@@ -1,3 +1,5 @@
+// -*- lsst-c++ -*-
+
 #ifndef _BOARD_HPP_
 #define _BOARD_HPP_
 
@@ -5,14 +7,8 @@
 #include "Platform.hpp"
 
 class Board {
-    private:
-    int player_width, player_height,
-    player_x, player_start_y;
-    
-    Player m_player;
+    private:   
     double m_score;
-    int m_width;
-    int m_height;
 
     /**
      * @brief Returns the speed of the game, in horizontal-div-per-second
@@ -20,38 +16,27 @@ class Board {
      * @return float 
      */
     float getGameSpeed(){
-        return 10; //TODO: increase with score
+        //10 seconds for the right-most point of the screen to disappear on the left.
+        return (float)TOTAL_HORIZONTAL_DIV / 10.0; //TODO: increase with score
     }
 
     public:
 
     /**
-     * @brief Nombre de divisions horizontales du jeu.
-     * Unité arbitraire. Utilisé pour la mise à l'échelle.
-     * 
+     * @brief Screen-independent width of the game.
      */
-    static const int TOTAL_HORIZONTAL_DIV = 100;
+    static const int TOTAL_HORIZONTAL_DIV = 1800;
     /**
-     * @brief Nombre de divisions verticales du jeu.
-     * Unité arbitraire. Utilisé pour la mise à l'échelle.
+     * @brief Screen-independent height of the game.
      */
-    static const int TOTAL_VERTICAL_DIV = 10;
+    static const int TOTAL_VERTICAL_DIV = 1000;
 
-    Board(int width, int height);
+    static float constexpr GRAVITY_ACCELERATION = (float)TOTAL_VERTICAL_DIV / 2.0;
 
-    float pixelsPerHorizontalDiv() {
-        return (float) m_width / TOTAL_HORIZONTAL_DIV;
-    }
-      float pixelsPerVerticalDiv() {
-        return (float) m_height / TOTAL_VERTICAL_DIV;
-    }
+    Board(unsigned int num_player = 1);
 
     int getScore(){
         return (int) m_score;
-    }
-
-    Player &getPlayer(){
-        return m_player;
     }
 
     /**

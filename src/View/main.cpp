@@ -1,3 +1,5 @@
+// -*- lsst-c++ -*-
+
 #include <SFML/Graphics.hpp>
 #include <thread>
 #include <chrono>
@@ -5,7 +7,6 @@
 #include "view_board.hpp"
 #include "Platform.hpp"
 #include <unistd.h>
-#include <math.h> 
 #include <iostream>
 
 bool should_run = true;
@@ -33,12 +34,12 @@ int main()
     sf::VideoMode windowSize(screen.width *0.9, screen.height *0.9);
     sf::RenderWindow window(windowSize, "VATT", sf::Style::Close, settings);
 
-    Board board(windowSize.width, windowSize.height);
+    Board board;
 
     std::thread looper (game_loop, &board);
 
     //In seconds
-    const float max_jump_load_time = 2;
+    const float max_jump_load_time = 0.4;
     bool load_jump;
     std::chrono::_V2::system_clock::time_point jump_load_start;
 
@@ -63,9 +64,10 @@ int main()
                 case sf::Event::KeyReleased:
                     if (event.key.code == sf::Keyboard::Space){
                         auto cur_time = std::chrono::system_clock::now();
-                        double elapsed = (cur_time - jump_load_start).count();
-                        float jump_power = pow(std::min(1.0, elapsed / max_jump_load_time), 1.5);      
-                        board.getPlayer().jump(jump_power);
+                        std::chrono::duration<double> elapsed = cur_time - jump_load_start;
+
+                        float jump_power = elapsed.count() / max_jump_load_time;
+                        Player::getPlayer(0).jump(jump_power);
                         load_jump = false;
                     }
                     break;

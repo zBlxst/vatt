@@ -2,11 +2,16 @@
 
 #include "Player.hpp"
 #include "Board.hpp"
+#include <math.h> 
 
-std::vector<Player*> Player::allInstances = {};
+std::vector<Player> Player::allInstances = {};
 
-Player::Player(int x, int y, int width, int height) : m_x(x), m_y(y), m_width(width), m_height(height), m_speed_y(0), m_hb(Hitbox(m_x, m_y, m_width, m_height)) {
-    allInstances.push_back(this);
+Player::Player(float x, float y, float width, float height) : m_speed_y(0), m_hb(Hitbox(x, y, width, height)) { }
+
+void Player::createPlayer(float x, float y, float width, float height) {
+    Player player = Player(x, y, width, height);
+    player.m_player_id = allInstances.size();
+    allInstances.push_back(player);
 }
 
 /**
@@ -14,22 +19,21 @@ Player::Player(int x, int y, int width, int height) : m_x(x), m_y(y), m_width(wi
  * false if they are falling or in the air.
 */
 bool Player::isOnAPlatform(){
-    for(Platform *platform : Platform::getAllInstances()) {
-        if(platform->getX() <= m_x + m_width
-         && platform->getX() + platform->getWidth() >= m_x
-         && platform->getY() == (int)m_y + m_height + 1){
+    for(Platform platform : Platform::getAllInstances()) {
+        if(platform.getX() <= getRight()
+         && platform.getRight() >= getX()
+         && platform.getY() == getBottom() + 1){
             return true;
         }
     }
     return false;
 }
 
-
 bool Player::isCollidingPlatform(Platform *platform){
-    for(Platform *p : Platform::getAllInstances()) { 
-        if(p->getHitBox().isColliding(m_hb)){
+    for(Platform p : Platform::getAllInstances()) { 
+        if(p.getHitBox().isColliding(m_hb)){
             if(platform != NULL){
-                *platform = *p;
+                *platform = p;
             }
             return true;
         }
@@ -38,12 +42,13 @@ bool Player::isCollidingPlatform(Platform *platform){
 }
 
 void Player::jump(double power){   
-    if(power < 0){
+    if(power <= 0){
         return;
     } 
     if(power > 1){
         power = 1;
     }
+    power = pow(power, 0.4);
     if(isOnAPlatform()){
         m_speed_y = -power * BASE_JUMP_HEIGHT * Board::TOTAL_VERTICAL_DIV;
     }
@@ -57,33 +62,42 @@ void Player::jump(double power){
  * Should be computed with m_speed_y
  */
 void Player::fall(float new_y){
-    if(isOnAPlatform() && new_y > m_y){
+    if(isOnAPlatform() && new_y > getY()){
         return;
     }
-    Platform platform;  
-    Player test(m_x, new_y, m_width, m_height);
-    allInstances.pop_back();
+    Platform platform = Platform::dummyPlatform();  
+    Player test(getX(), new_y, getWidth(), getHeight());
 
     if(test.isCollidingPlatform(&platform)){
-        if (platform.getY() + platform.getHeight() <= m_y){
+        if (platform.getBottom() <= getY()){
             //Below the platform, cannot go through it.
-            new_y = platform.getY() + platform.getHeight() + 1;
-        }else if(platform.getY() >= m_y) {
+            new_y = platform.getBottom() + 1;
+        }else if(platform.getY() >= getY()) {
             //The player is on a platform again
-            new_y = platform.getY() - m_height - 1;
+            new_y = platform.getY() - getHeight() - 1;
         }
         m_speed_y = 0;
     }
 
-    m_y = new_y;
-    m_hb.setY(m_y);
+    m_hb.setY(new_y);
 
 }
 
-void Player::tick(double elapsed, float pixelPerVerticalDiv){
-    //m_speed_y is screen-independent
-    m_speed_y += 5 * elapsed;
+bool Player::tick(double elapsed){
+    m_speed_y += Board::GRAVITY_ACCELERATION * elapsed;
+    fall(getY() + m_speed_y * elapsed); 
+    return getY() <= Board::TOTAL_VERTICAL_DIV;
+}
 
-    fall(m_y + m_speed_y * elapsed * pixelPerVerticalDiv); 
+bool Player::updatePlayers(double elapsed){
+    bool alive = true;
+    for(Player &player : allInstances){
+        alive = player.tick(elapsed) && alive;
+    }
+    return alive;
+}
 
+std::vector<Player> Player::getAllInstances() {
+    std::vector<Player> copy_instances(allInstances);       
+    return copy_instances;        
 }

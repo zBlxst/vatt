@@ -1,19 +1,25 @@
+// -*- lsst-c++ -*-
+
 #ifndef PLAYER_INCLUDED
 #define PLAYER_INCLUDED
 
+#include "Board.hpp"
 #include "Hitbox.hpp"
 #include "Platform.hpp"
 
-class Player {
-    private:
-    int m_x;
-    float m_y;
-    int m_width;
-    int m_height;
-    double m_speed_y;
-    static double constexpr BASE_JUMP_HEIGHT = 0.5;
+class Board;
 
+class Player {
+    private:     
+    int m_player_id = -1;
+    double m_speed_y;
+
+    static double constexpr BASE_JUMP_HEIGHT = 0.7;
     Hitbox m_hb;
+    static std::vector<Player> allInstances;
+
+    Player(float x, float y, float width, float height);
+
     bool isOnAPlatform();
     void fall(float new_y);
     /**
@@ -25,44 +31,17 @@ class Player {
     bool isCollidingPlatform(Platform *platform);
    
     public:
-    static std::vector<Player*> allInstances;
-    Player(int x, int y, int width, int height);
+    /**
+     * @brief Creates a new player and append it to allInstances.
+     */
+    static void createPlayer(float x, float y, float width, float height);
+    static std::vector<Player> getAllInstances();
 
-    int getX() {
-        return m_x;
+    int getPlayerId(){
+        return m_player_id;
     }
 
-    void setX(int x) {
-        m_x = x;
-    }
-
-    int getY() {
-        return (int) m_y;
-    }
-
-    void setY(float y) {
-        m_y = y;
-    }
-
-    int getWidth() {
-        return m_width;
-    }
-
-    void setWidth(int width) {
-        m_width = width;
-    }
-
-    int getHeight() {
-        return m_height;
-    }
-
-    void setHeight(int height) {
-        m_height = height;
-    }
-
-    Hitbox getHitBox() {
-        return m_hb;
-    }
+    LOCATION_FROM_HITBOX;
 
     /**
      * @brief Make the player jump.
@@ -70,14 +49,13 @@ class Player {
      * @param power Between 0 and 1 (proportion of the player's max jump power)
      */
     void jump(double power);
-    void tick(double elapsed, float pixelPerVerticalMeter);
+    bool tick(double elapsed);
 
+    static bool updatePlayers(double elapsed);
 
+    static Player &getPlayer(int id){
+        return allInstances[id];
+    }
 };
-
-
-
-
-
 
 #endif

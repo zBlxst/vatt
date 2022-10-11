@@ -1,6 +1,8 @@
+// -*- lsst-c++ -*-
+
 #include "Hitbox.hpp"
 
-Hitbox::Hitbox(float x, float y, int width, int height) : m_x(x), m_y(y), m_width(width), m_height(height){}
+Hitbox::Hitbox(float x, float y, float width, float height) : m_x(x), m_y(y), m_width(width), m_height(height){}
 
 
 bool Hitbox::isColliding(Hitbox other) {

@@ -1,4 +1,7 @@
+// -*- lsst-c++ -*-
+
 #include "view_board.hpp"
+#include <iostream>
 
 sf::Sprite create_sprite_from_asset(std::string asset, bool repeated){
     sf::Texture *texture = new sf::Texture();
@@ -17,8 +20,6 @@ const sf::Sprite DEFAULT_BACKGROUND_SPRITE = create_sprite_from_asset("backgroun
 const sf::Sprite DEFAULT_PLATFORM_SPRITE = create_sprite_from_asset("brickwall.jpg", true);
 const sf::Sprite DEFAULT_PLAYER_SPRITE = create_sprite_from_asset("test_image.jpg", false);
 
-
-
 sf::Sprite get_background_sprite(Board board) {
     //TODO: animate.
     return DEFAULT_BACKGROUND_SPRITE;
@@ -36,12 +37,23 @@ sf::Sprite get_player_sprite(Board board, Player player){
     return DEFAULT_PLAYER_SPRITE;
 }
 
-void draw_sprite(sf::RenderWindow &window, sf::Sprite sprite, int x, int y, int width, int height){
-    sprite.setPosition(x, y);
+sf::FloatRect scale(sf::RenderWindow &window, Hitbox rect) {
+    float scale_X = (float)window.getSize().x / Board::TOTAL_HORIZONTAL_DIV;
+    float scale_Y = (float)window.getSize().y / Board::TOTAL_VERTICAL_DIV;
+    return sf::FloatRect(scale_X * rect.getX(), scale_Y * rect.getY(), scale_X * rect.getWidth(), scale_Y * rect.getHeight());
+}
+
+void draw_sprite(sf::RenderWindow &window, sf::Sprite sprite, sf::FloatRect rect){
+
+    sprite.setPosition(rect.left, rect.top);
     sf::FloatRect size = sprite.getGlobalBounds();
-    sprite.scale(width / size.width, height / size.height);
+    sprite.scale(rect.width / size.width, rect.height / size.height);
 
     window.draw(sprite);
+}
+
+void draw_sprite(sf::RenderWindow &window, sf::Sprite sprite, Hitbox rect){
+    draw_sprite(window, sprite, scale(window, rect));
 }
 
 void draw_board(sf::RenderWindow &window, Board board)
@@ -49,18 +61,19 @@ void draw_board(sf::RenderWindow &window, Board board)
     window.clear();
 
     sf::Sprite background_sprite = get_background_sprite(board);
-    draw_sprite(window, background_sprite, 0, 0,
-                                        window.getSize().x, window.getSize().y);
+    draw_sprite(window, background_sprite, sf::FloatRect(0, 0, window.getSize().x, window.getSize().y));
 
-    for(Platform *platform : Platform::getAllInstances()) {
-        sf::Sprite platform_sprite = get_platform_sprite(board, *platform);
-        platform_sprite.setTextureRect({0, 0, platform->getWidth(), platform->getHeight()});
-        draw_sprite(window, platform_sprite, platform->getX(), platform->getY(),
-                                             platform->getWidth(), platform->getHeight());
+    for(Platform platform : Platform::getAllInstances()) {
+        sf::Sprite platform_sprite = get_platform_sprite(board, platform);
+
+        sf::FloatRect rect = scale(window, platform.getHitBox());
+        platform_sprite.setTextureRect({0, 0, (int)rect.width, (int)rect.height});
+        draw_sprite(window, platform_sprite, rect);
     }
 
-    Player player = board.getPlayer();
-    sf::Sprite player_sprite = get_player_sprite(board, player);
-    draw_sprite(window, player_sprite, player.getX(), player.getY(), player.getWidth(), player.getHeight());
-    
+    for(Player player : Player::getAllInstances()){
+        sf::Sprite player_sprite = get_player_sprite(board, player);
+        draw_sprite(window, player_sprite, player.getHitBox());    
+    }
+   
 }
