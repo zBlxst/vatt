@@ -14,7 +14,6 @@ class Player {
     int m_player_id = -1;
     double m_speed_y;
 
-    static double constexpr BASE_JUMP_HEIGHT = 0.7;
     Hitbox m_hb;
     static std::vector<Player> allInstances;
 
@@ -30,7 +29,9 @@ class Player {
     */
     bool isCollidingPlatform(Platform *platform);
    
-    public:
+    public:    
+    static double constexpr BASE_JUMP_HEIGHT = 0.7;
+
     /**
      * @brief Creates a new player and append it to allInstances.
      */

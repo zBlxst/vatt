@@ -45,10 +45,9 @@ bool Board::tick(double elapsed){
     if(!Player::updatePlayers(elapsed)){
         return false;
     }
-
-    m_score += speed;
-
-    Platform::nextPlatform();
+    m_score += elapsed;
+  
+    Platform::generatePlatforms(*this);
 
     return true;
 

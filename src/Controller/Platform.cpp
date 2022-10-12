@@ -2,7 +2,7 @@
 
 #include "Platform.hpp"
 #include "Player.hpp"
-#include <iostream>
+#include <cmath>
 
 std::vector<Platform> Platform::allInstances = {};
 
@@ -30,7 +30,7 @@ bool Platform::movePlatforms(float speed) {
     for(Platform &p : allInstances) { 
         alive = p.moveLeft(speed) && alive;
 
-        if(p.getRight() >= 0){
+        if(p.getRight() >= -Board::TOTAL_HORIZONTAL_DIV){
             temp.push_back(p);
         }
     }    
@@ -43,23 +43,112 @@ std::vector<Platform> Platform::getAllInstances() {
     return copy_instances;        
 }
 
-int randInt(int min, int max){
-    return min + rand() % (max - min);
+float randFloat(float min, float max, int precision=3) {
+    if(precision < 0){
+        throw "Precision cannot be negative";
+    }
+    if(min == max){
+        return min;
+    }
+    if(min > max){
+        return randFloat(max, min);
+    }
+
+    int mult = pow(10, precision);    
+    int modulo = (int)(mult * (max - min));
+
+    int rnd = rand() * (RAND_MAX + 1) + rand();
+
+    return min + (rnd % modulo) / (float)mult;
 }
 
-void Platform::nextPlatform(){
+namespace PolynomCalc {
+    /**
+     * @brief Solves the equation ax^2 + bx + c = 0,
+     * provided b^2 - 4ac >= 0.
+     * 
+     * @return Returns the second real solution: (-b + sqrt(DELTA)) / (2a).
+     * If the equation has no real solution, the result is unspecified.
+     */
+    float solve(float a, float b, float c){   
+        float delta = pow(b, 2) - 4 * a * c;
+        if(delta >= 0){
+            return (-b + sqrt(delta)) / (2 * a);
+        }
+        return -1;
+    }
+
+
+}
+
+void Platform::generatePlatforms(Board board){
 
     Platform last_plat = allInstances.back();
     if(last_plat.getX() > 2 * Board::TOTAL_HORIZONTAL_DIV){
         return; //no need to generate
     }
     
-    //TODO: compute jump parabola to ensure the platform is reachable.
-    int x = last_plat.getRight() + randInt(0, Board::TOTAL_HORIZONTAL_DIV / 10.0);
-    int y = randInt(-Board::TOTAL_HORIZONTAL_DIV / 10, Board::TOTAL_VERTICAL_DIV);
+    // The following assumes that the acceleration along the X axis is insignificant during the fall.
+    // Should this assumption become no longer reasonnable (when increasing difficulty is implemented),
+    // the platform generation method should be revised.
 
-    int width = randInt(Board::TOTAL_HORIZONTAL_DIV / 5, Board::TOTAL_HORIZONTAL_DIV / 2);
+    // METHOD:
+    // 1)-  compute the maximum height (=minimum Y) of a point reachable by jumping
+    // 2)-  take a random reachable height for the new platform
+    // 3)-  compute the minimum and maximum horizontal distance traveled during a jump (or a free fall!)
+    //      between the previous and the new height.
+    // The minimum distance is not necessarily that traveled when jumping as high as possible.
+    // If the platform is low, a free fall/a small jump may be faster.
+    // Therefore, the method shall compute the minimum necessary jump speed to reach the new height.
+    // 4)-  take a random distance between the minimum and maximum distance
+    // Steps 1-4 give a point (X, Y) where the player should hit the new platform.
+    // 5)-  take some random left and right margins around this point    
 
-    Platform::createPlatform(x, y, width, Platform::PLATFORM_HEIGHT);
+    // PHYSICS:
+    // The following relationships hold:
+    //      y = (1 / 2) * g * ((dx)^2 / (v_x)^2) + (v_jmp / v_x)dx + y_0
+    // (1)  y_min = y_0 - (v_jmp)^2 / (2 * g)
+    // (3)  v_jmp_min = -sqrt(2 * g * (y_0 - new_y))
+    // (If new_y > y_0 then v_jmp_min = 0 (no need to jump))
+    // TODO: adapt the method when rolls are implemented
+       
+    
+    const float MAX_Y = Board::TOTAL_VERTICAL_DIV - Platform::PLATFORM_HEIGHT;
+    const float MIN_Y = Player::getPlayer(0).getHeight() * 1.5;
+
+    const float v_x = board.getGameSpeed();       
+    //0.9 is a arbitrary safety margin 
+    const float v_jmp_max = -0.9 * Player::BASE_JUMP_HEIGHT * Board::TOTAL_VERTICAL_DIV;
+
+    const float y_0 = last_plat.getY();
+    const float x_0 = last_plat.getRight();
+
+
+    // 1)
+    float min_y = y_0 - pow(v_jmp_max, 2) / (2 * Board::GRAVITY_ACCELERATION);
+    if(min_y < MIN_Y){
+        min_y = MIN_Y;
+    }
+    // 2)
+    float y = randFloat(min_y, MAX_Y);
+   
+    // 3)
+    float v_jmp_min = (y > y_0) ? 0 : -sqrt(2 * Board::GRAVITY_ACCELERATION * (y_0 - y));
+    
+    const float coeff_a = Board::GRAVITY_ACCELERATION / (2 * pow(v_x, 2));
+    float hit_dx_min = PolynomCalc::solve(coeff_a, v_jmp_min / v_x, y_0 - y);
+    float hit_dx_max = PolynomCalc::solve(coeff_a, v_jmp_max / v_x, y_0 - y);
+    // 4)
+    float expected_hit_dx = randFloat(hit_dx_min, hit_dx_max);    
+
+    // 5)
+    float left = expected_hit_dx - randFloat(Board::TOTAL_HORIZONTAL_DIV * 0.01, Board::TOTAL_HORIZONTAL_DIV * 0.05);
+    float right = expected_hit_dx + randFloat(Board::TOTAL_HORIZONTAL_DIV * 0.1, Board::TOTAL_HORIZONTAL_DIV * 0.3);
+    
+    Platform::createPlatform(x_0 + left, y, right - left, Platform::PLATFORM_HEIGHT);
+
+    //Continue generation if needed.
+    Platform::generatePlatforms(board);
+
 
 }

@@ -7,6 +7,8 @@
 #include <vector>
 #include <algorithm>
 
+class Board;
+
 class Platform {
     private:
     Hitbox m_hb;
@@ -41,7 +43,14 @@ class Platform {
      */
     static bool movePlatforms(float speed);
 
-    static void nextPlatform();
+    /**
+     * @brief Generates further platforms using a pseudo-random algorithm, until
+     * an incoming distance twice as wide as the board width is populated.
+     * The generated platforms are (supposed to be) guaranteed to be reachable by
+     * jumping from the preceding platforms. 
+     * @param board 
+     */
+    static void generatePlatforms(Board board);
 
     LOCATION_FROM_HITBOX;
 

@@ -1,7 +1,17 @@
 // -*- lsst-c++ -*-
 
 #include "view_board.hpp"
-#include <iostream>
+#include <string> 
+
+sf::Font init_font(){
+    
+    sf::Font font;
+    font.loadFromFile("assets/arial.ttf");
+    return font;
+
+}
+
+sf::Font font = init_font();
 
 sf::Sprite create_sprite_from_asset(std::string asset, bool repeated){
     sf::Texture *texture = new sf::Texture();
@@ -75,5 +85,14 @@ void draw_board(sf::RenderWindow &window, Board board)
         sf::Sprite player_sprite = get_player_sprite(board, player);
         draw_sprite(window, player_sprite, player.getHitBox());    
     }
+
+    sf::Text text;
+    text.setFont(font);
+    text.setString("Score: " + std::to_string((int) board.getScore()));
+    text.setFillColor(sf::Color::Black);
+    text.setPosition({20, 20});
+    text.setCharacterSize(24);
+    text.setStyle(sf::Text::Bold);
+    window.draw(text);
    
 }

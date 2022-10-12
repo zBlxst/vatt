@@ -3,13 +3,16 @@
 #ifndef _BOARD_HPP_
 #define _BOARD_HPP_
 
+#include <cmath>
 #include "Player.hpp"
 #include "Platform.hpp"
 
 class Board {
     private:   
-    double m_score;
+    float m_score;
 
+    public:
+    
     /**
      * @brief Returns the speed of the game, in horizontal-div-per-second
      * 
@@ -17,10 +20,8 @@ class Board {
      */
     float getGameSpeed(){
         //10 seconds for the right-most point of the screen to disappear on the left.
-        return (float)TOTAL_HORIZONTAL_DIV / 10.0; //TODO: increase with score
+        return (1 + log(m_score / 50 + 1)) * TOTAL_HORIZONTAL_DIV / 10.0; //TODO: increase with score
     }
-
-    public:
 
     /**
      * @brief Screen-independent width of the game.
@@ -35,8 +36,8 @@ class Board {
 
     Board(unsigned int seed, unsigned int num_player = 1);
 
-    int getScore(){
-        return (int) m_score;
+    float getScore(){
+        return m_score;
     }
 
     /**
