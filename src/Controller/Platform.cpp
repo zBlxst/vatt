@@ -95,23 +95,24 @@ void Platform::generatePlatforms(Board board){
     // METHOD:
     // 1)-  compute the maximum height (=minimum Y) of a point reachable by jumping
     // 2)-  take a random reachable height for the new platform
-    // 3)-  compute the minimum and maximum horizontal distance traveled during a jump (or a free fall!)
-    //      between the previous and the new height.
-    // The minimum distance is not necessarily that traveled when jumping as high as possible.
-    // If the platform is low, a free fall/a small jump may be faster.
-    // Therefore, the method shall compute the minimum necessary jump speed to reach the new height.
-    // 4)-  take a random distance between the minimum and maximum distance
+    // 3)-  check whether the player needs to jump to reach the new platform
+    //      if the platform is reachable with and without jumping, choose whether the player will have to jump
+    // 4.1) if the player has to jump: compute the minimum and maximum horizontal distance traveled during a jump
+    //      between the previous and the new height, then 
+    //      take a random distance between the minimum and maximum distance
+    // 4.2) if the player does not have to jump, compute the horizontal distance traveled during a free fall
+    //      from the previous platform
     // Steps 1-4 give a point (X, Y) where the player should hit the new platform.
     // 5)-  take some random left and right margins around this point    
 
     // PHYSICS:
     // The following relationships hold:
-    //      y = (1 / 2) * g * ((dx)^2 / (v_x)^2) + (v_jmp / v_x)dx + y_0
-    // (1)  y_min = y_0 - (v_jmp)^2 / (2 * g)
-    // (3)  v_jmp_min = -sqrt(2 * g * (y_0 - new_y))
+    //          y = (1 / 2) * g * ((dx)^2 / (v_x)^2) + (v_jmp / v_x)dx + y_0
+    // (1)      y_min = y_0 - (v_jmp)^2 / (2 * g)
+    // (4.1)    v_jmp_min = -sqrt(2 * g * (y_0 - new_y))
     // (If new_y > y_0 then v_jmp_min = 0 (no need to jump))
     // TODO: adapt the method when rolls are implemented
-       
+    
     
     const float MAX_Y = Board::TOTAL_VERTICAL_DIV - Platform::PLATFORM_HEIGHT;
     const float MIN_Y = Player::getPlayer(0).getHeight() * 1.5;
@@ -135,17 +136,27 @@ void Platform::generatePlatforms(Board board){
     // 2)
     float y = randFloat(min_y, MAX_Y);
    
-    // 3)
-    float v_jmp_min = (y > y_0) ? 0 : -sqrt(2 * Board::GRAVITY_ACCELERATION * (y_0 - y));
-    if(v_jmp_min != 0) {
-        v_jmp_min = std::min(v_jmp_min, MIN_JMP_POWER);
-    }
-
+    // 3)   
+    bool can_avoid_jump = y > y_0;
+    bool will_need_jump = !can_avoid_jump || randFloat(0, 1) > 0.5;
+   
     const float coeff_a = Board::GRAVITY_ACCELERATION / (2 * pow(v_x, 2));
-    float hit_dx_min = PolynomCalc::solve(coeff_a, v_jmp_min / v_x, y_0 - y);
-    float hit_dx_max = PolynomCalc::solve(coeff_a, v_jmp_max / v_x, y_0 - y);
+    const float coeff_c = y_0 - y;
+  
     // 4)
-    float expected_hit_dx = randFloat(hit_dx_min, hit_dx_max);    
+    float expected_hit_dx;
+
+    if(will_need_jump) {
+        float v_jmp_min = can_avoid_jump ? MIN_JMP_POWER : -sqrt(2 * Board::GRAVITY_ACCELERATION * (y_0 - y));
+        v_jmp_min = std::min(v_jmp_min, MIN_JMP_POWER);
+
+        float hit_dx_min = PolynomCalc::solve(coeff_a, v_jmp_min / v_x, coeff_c);
+        float hit_dx_max = PolynomCalc::solve(coeff_a, v_jmp_max / v_x, coeff_c);
+
+        expected_hit_dx = randFloat(hit_dx_min, hit_dx_max); 
+    } else{
+        expected_hit_dx = PolynomCalc::solve(coeff_a, 0, coeff_c);
+    }
 
     // 5)
     float left = expected_hit_dx - randFloat(Board::TOTAL_HORIZONTAL_DIV * 0.01, Board::TOTAL_HORIZONTAL_DIV * 0.05);
