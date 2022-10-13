@@ -119,6 +119,9 @@ void Platform::generatePlatforms(Board board){
     const float v_x = board.getGameSpeed();       
     //0.9 is a arbitrary safety margin 
     const float v_jmp_max = -0.9 * Player::BASE_JUMP_HEIGHT * Board::TOTAL_VERTICAL_DIV;
+    // A brief pressure on jump key approximately gives this power:
+    //(to be updated if the jump power computation method is changed)
+    const float MIN_JMP_POWER = -0.6 * Player::BASE_JUMP_HEIGHT * Board::TOTAL_VERTICAL_DIV;
 
     const float y_0 = last_plat.getY();
     const float x_0 = last_plat.getRight();
@@ -134,7 +137,10 @@ void Platform::generatePlatforms(Board board){
    
     // 3)
     float v_jmp_min = (y > y_0) ? 0 : -sqrt(2 * Board::GRAVITY_ACCELERATION * (y_0 - y));
-    
+    if(v_jmp_min != 0) {
+        v_jmp_min = std::min(v_jmp_min, MIN_JMP_POWER);
+    }
+
     const float coeff_a = Board::GRAVITY_ACCELERATION / (2 * pow(v_x, 2));
     float hit_dx_min = PolynomCalc::solve(coeff_a, v_jmp_min / v_x, y_0 - y);
     float hit_dx_max = PolynomCalc::solve(coeff_a, v_jmp_max / v_x, y_0 - y);
