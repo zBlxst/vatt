@@ -4,8 +4,6 @@
 #include <thread>
 #include <chrono>
 #include "Board.hpp"
-#include "view_board.hpp"
-#include "Platform.hpp"
 #include <unistd.h>
 #include <iostream>
 #include <time.h>
@@ -25,8 +23,16 @@ void game_loop(Board *board){
     }
 }
 
+void loadAssets(){    
+    Board::loadAssets();
+    Platform::loadAssets();
+    Player::loadAssets();
+}
+
 int main()
 {
+
+    loadAssets();
 
     sf::ContextSettings settings;
     settings.antialiasingLevel = 8.0;
@@ -43,7 +49,7 @@ int main()
 
     //In seconds
     const float max_jump_load_time = 0.4;
-    bool load_jump;
+    bool load_jump = false;
     std::chrono::_V2::system_clock::time_point jump_load_start;
 
     while (should_run && window.isOpen())
@@ -70,7 +76,7 @@ int main()
                         std::chrono::duration<double> elapsed = cur_time - jump_load_start;
 
                         float jump_power = elapsed.count() / max_jump_load_time;
-                        Player::getPlayer(0).jump(jump_power);
+                        board.getPlayer(0).jump(board, jump_power);
                         load_jump = false;
                     }
                     break;
@@ -81,7 +87,7 @@ int main()
 
         }
         
-        draw_board(window, board);
+        board.draw(window);
         window.display();
 
     }

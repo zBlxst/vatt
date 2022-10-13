@@ -4,44 +4,18 @@
 #include "Player.hpp"
 #include <cmath>
 
-std::vector<Platform> Platform::allInstances = {};
+sf::Texture Platform::platform_texture;
 
-Platform::Platform(float x, float y, float width, float height) : m_hb(Hitbox(x, y, width, height)) {}
+void Platform::loadAssets(){
+    //https://www.flaticon.com/free-icons/wall Wall icons created by Smashicons - Flaticon<
+    Platform::platform_texture.loadFromFile("assets/brickwall.jpg");
+    Platform::platform_texture.setRepeated(true);
+}
+
+Platform::Platform(float x, float y, float width, float height) : RectangleEntity(x, y, width, height) {
+    m_sprite.setTexture(Platform::platform_texture);
+}
 Platform Platform::dummyPlatform() { return Platform(0,0,0,0); }
-
-void Platform::createPlatform(float x, float y, float width, float height){
-    allInstances.push_back(Platform(x, y, width, height));
-}
-
-bool Platform::moveLeft(float speed) {
-    m_hb.move(-speed, 0);
-
-    std::vector<Player> players = Player::getAllInstances();
-    if (std::any_of(players.begin(), players.end(), [this](Player p){return p.getHitBox().isColliding(getHitBox());})) {
-        return false;
-    }
-    return true;
-
-}
-
-bool Platform::movePlatforms(float speed) {
-    std::vector<Platform> temp;
-    bool alive = true;
-    for(Platform &p : allInstances) { 
-        alive = p.moveLeft(speed) && alive;
-
-        if(p.getRight() >= -Board::TOTAL_HORIZONTAL_DIV){
-            temp.push_back(p);
-        }
-    }    
-    allInstances = temp;
-    return alive;
-}
-
-std::vector<Platform> Platform::getAllInstances() {
-    std::vector<Platform> copy_instances(allInstances);       
-    return copy_instances;        
-}
 
 float randFloat(float min, float max, int precision=3) {
     if(precision < 0){
@@ -81,12 +55,7 @@ namespace PolynomCalc {
 
 }
 
-void Platform::generatePlatforms(Board board){
-
-    Platform last_plat = allInstances.back();
-    if(last_plat.getX() > 2 * Board::TOTAL_HORIZONTAL_DIV){
-        return; //no need to generate
-    }
+Platform Platform::nextPlatform(Platform &last_plat, Board &board){
     
     // The following assumes that the acceleration along the X axis is insignificant during the fall.
     // Should this assumption become no longer reasonnable (when increasing difficulty is implemented),
@@ -115,7 +84,7 @@ void Platform::generatePlatforms(Board board){
     
     
     const float MAX_Y = Board::TOTAL_VERTICAL_DIV - Platform::PLATFORM_HEIGHT;
-    const float MIN_Y = Player::getPlayer(0).getHeight() * 1.5;
+    const float MIN_Y = board.getPlayer(0).getHeight() * 1.5;
 
     const float v_x = board.getGameSpeed();       
     //0.9 is a arbitrary safety margin 
@@ -162,10 +131,13 @@ void Platform::generatePlatforms(Board board){
     float left = expected_hit_dx - randFloat(Board::TOTAL_HORIZONTAL_DIV * 0.01, Board::TOTAL_HORIZONTAL_DIV * 0.05);
     float right = expected_hit_dx + randFloat(Board::TOTAL_HORIZONTAL_DIV * 0.1, Board::TOTAL_HORIZONTAL_DIV * 0.3);
     
-    Platform::createPlatform(x_0 + left, y, right - left, Platform::PLATFORM_HEIGHT);
+    return Platform(x_0 + left, y, right - left, Platform::PLATFORM_HEIGHT);
 
-    //Continue generation if needed.
-    Platform::generatePlatforms(board);
+}
 
-
+sf::Sprite Platform::getScaledSprite(sf::FloatRect scaled_rect){
+    sf::Sprite sprite = m_sprite;
+    sprite.setPosition(scaled_rect.left, scaled_rect.top);
+    sprite.setTextureRect({0, 0, (int)scaled_rect.width, (int)scaled_rect.height});
+    return sprite;
 }

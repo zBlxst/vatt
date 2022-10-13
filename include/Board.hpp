@@ -3,16 +3,31 @@
 #ifndef _BOARD_HPP_
 #define _BOARD_HPP_
 
-#include <cmath>
+#include <vector>
+#include <math.h>
 #include "Player.hpp"
 #include "Platform.hpp"
+
+class Player;
+class Platform;
 
 class Board {
     private:   
     float m_score;
+    std::vector<Player> m_players;
+    std::vector<Platform> m_platforms;
+    void addPlatform(Platform &platform);
+    static sf::Font font;
+    static sf::Texture background_texture;
+    sf::Sprite m_backgroundSprite;
+    sf::Sprite getBackgroundSprite(sf::RenderWindow &window);
 
     public:
     
+    Board(unsigned int seed, unsigned int num_player = 1);
+
+    static void loadAssets();
+
     /**
      * @brief Returns the speed of the game, in horizontal-div-per-second
      * 
@@ -34,8 +49,6 @@ class Board {
 
     static float constexpr GRAVITY_ACCELERATION = (float)TOTAL_VERTICAL_DIV / 2.0;
 
-    Board(unsigned int seed, unsigned int num_player = 1);
-
     float getScore(){
         return m_score;
     }
@@ -48,6 +61,22 @@ class Board {
      * @return false if the player has lost 
      */
     bool tick(double elapsed);
+
+    Player &getPlayer(int id);
+    /**
+     * @brief Returns true if the player is lying on a platform,
+     * false if they are falling or in the air.
+    */
+    bool isOnAPlatform(Player &player);
+    /**
+     * @brief Returns true if the player is colliding any of the platforms.
+     * 
+     * @param platform If provided, and the player is in collision with a platform,
+     * the pointer will be assigned the collided platform.
+    */
+    bool isCollidingPlatform(Player &player, Platform *platform);
+
+    void draw(sf::RenderWindow &window);
 
 };
 
