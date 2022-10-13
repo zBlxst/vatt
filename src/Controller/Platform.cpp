@@ -54,10 +54,10 @@ float randFloat(float min, float max, int precision=3) {
         return randFloat(max, min);
     }
 
-    int mult = pow(10, precision);    
-    int modulo = (int)(mult * (max - min));
+    long mult = pow(10, precision);    
+    long modulo = (int)(mult * (max - min));
 
-    int rnd = rand() * (RAND_MAX + 1) + rand();
+    long rnd = rand() * (RAND_MAX + 1) + rand();
 
     return min + (rnd % modulo) / (float)mult;
 }
