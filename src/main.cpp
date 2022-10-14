@@ -46,11 +46,6 @@ int main()
 
     std::thread looper (game_loop, &board);
 
-    //In seconds
-    const float max_jump_load_time = 0.4;
-    bool load_jump = false;
-    std::chrono::_V2::system_clock::time_point jump_load_start;
-
     while (should_run && window.isOpen())
     {
         sf::Event event;
@@ -62,21 +57,28 @@ int main()
                     window.close();
                     break;
                 case sf::Event::KeyPressed:
-                    if (event.key.code == sf::Keyboard::Space){
-                        if(!load_jump){
-                            load_jump = true;
-                            jump_load_start = std::chrono::system_clock::now();   
-                        }     
+                    switch (event.key.code){
+                        case sf::Keyboard::Space:
+                            board.getPlayer(0).startJump(board);    
+                            break;
+                        case sf::Keyboard::Down:
+                            board.getPlayer(0).startRoll(board);  
+                            break;
+                        default:
+                            break;
+
                     }
                     break;
                 case sf::Event::KeyReleased:
-                    if (event.key.code == sf::Keyboard::Space){
-                        auto cur_time = std::chrono::system_clock::now();
-                        std::chrono::duration<double> elapsed = cur_time - jump_load_start;
-
-                        float jump_power = elapsed.count() / max_jump_load_time;
-                        board.getPlayer(0).jump(board, jump_power);
-                        load_jump = false;
+                    switch(event.key.code){
+                        case sf::Keyboard::Space:                   
+                            board.getPlayer(0).stopJump(board);
+                            break;
+                        case sf::Keyboard::Down:
+                            board.getPlayer(0).stopRoll(board);  
+                            break;
+                        default:
+                            break;
                     }
                     break;
                 default:

@@ -29,16 +29,6 @@ class Board {
     static void loadAssets();
 
     /**
-     * @brief Returns the speed of the game, in horizontal-div-per-second
-     * 
-     * @return float 
-     */
-    float getGameSpeed(){
-        //10 seconds for the right-most point of the screen to disappear on the left.
-        return (1 + log(m_score / 50 + 1)) * TOTAL_HORIZONTAL_DIV / 10.0; //TODO: increase with score
-    }
-
-    /**
      * @brief Screen-independent width of the game.
      */
     static const int TOTAL_HORIZONTAL_DIV = 1800;
@@ -48,6 +38,18 @@ class Board {
     static const int TOTAL_VERTICAL_DIV = 1000;
 
     static float constexpr GRAVITY_ACCELERATION = (float)TOTAL_VERTICAL_DIV / 2.0;
+
+    static float constexpr FLOOR_POSITION = 0.01;
+
+    /**
+     * @brief Returns the speed of the game, in horizontal-div-per-second
+     * 
+     * @return float 
+     */
+    float getGameSpeed(){
+        //10 seconds for the right-most point of the screen to disappear on the left.
+        return (1 + log(m_score / 50 + 1)) * TOTAL_HORIZONTAL_DIV / 10.0; //TODO: increase with score
+    }
 
     float getScore(){
         return m_score;
@@ -66,8 +68,10 @@ class Board {
     /**
      * @brief Returns true if the player is lying on a platform,
      * false if they are falling or in the air.
+     * @param platform If provided, and the player is in collision with a platform,
+     * the pointer will be assigned the collided platform.
     */
-    bool isOnAPlatform(Player &player);
+    bool isOnAPlatform(Player &player, Platform *platform);
     /**
      * @brief Returns true if the player is colliding any of the platforms.
      * 

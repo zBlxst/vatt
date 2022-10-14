@@ -2,7 +2,6 @@
 
 #include "RectangleEntity.hpp"
 #include "Board.hpp"
-#include <iostream>
 
 bool RectangleEntity::isColliding(RectangleEntity &other) {
     return m_x + m_width >= other.getX() && m_y + m_height >= other.getY() && other.getX() + other.getWidth() >= m_x && other.getY() + other.getHeight() >= m_y;

@@ -9,9 +9,14 @@
 #include "GraphicComponent.hpp"
 
 class Player : public RectangleEntity {
-    private:     
+    private:
+    const float m_base_height;    
     int m_player_id = -1;
+    float m_gliding = 0;
+    bool m_fall_rolling = false;
+    bool m_rolling = false;
     double m_speed_y;
+
     static sf::Texture player_texture;
     sf::Sprite m_sprite;
 
@@ -25,7 +30,27 @@ class Player : public RectangleEntity {
 
     static void loadAssets();
   
-    static double constexpr BASE_JUMP_HEIGHT = 0.7;
+    /**
+     * @brief Initial vertical speed when initiating a jump.
+     * Unit: percentage of the speed needed to vertically cross the board in a second.
+     * 
+     */
+    static double constexpr BASE_JUMP_SPEED = 0.4;
+    /**
+     * @brief Glide power, in percentage of the gravity acceleration.
+     * 
+     */
+    static double constexpr BASE_GLIDE_POWER = 0.9;
+    /**
+     * @brief Maximum gliding duration (in seconds).
+     */
+    static double constexpr MAX_GLIDE_DURATION = 1.5;
+     /**
+     * @brief One-time fall speed increase when rolling in the air. This adds to gravity.
+     * The fall speed returns to normal when the player stops rolling.
+     * Unit: percentage of the speed needed to vertically cross the board in a second.
+     */
+    static double constexpr ROLL_FALL_SPEED = 0;
 
     GraphicComponent m_graphic_component;
 
@@ -40,11 +65,20 @@ class Player : public RectangleEntity {
 
 
     /**
-     * @brief Make the player jump.
-     * 
-     * @param power Between 0 and 1 (proportion of the player's max jump power)
+     * @brief Makes the player jump (or glide if they are already in the air)
      */
-    void jump(Board &board, double power);
+    void startJump(Board &board);
+
+    /**
+     * @brief Makes the player stop gliding.
+     * 
+     * @param board 
+     */
+    void stopJump(Board &board);
+
+    void startRoll(Board &board);
+
+    void stopRoll(Board &board);
 
     /**
      * @brief Updates the player depending on the elapsed time (since last update)

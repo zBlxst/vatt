@@ -49,11 +49,14 @@ Board::Board(unsigned int seed, unsigned int num_players /*= 1*/) :  m_score(0)
 
 }
 
-bool Board::isOnAPlatform(Player &player){
+bool Board::isOnAPlatform(Player &player, Platform *ret_platform){
     for(Platform &platform : m_platforms){
         if(platform.getX() <= player.getRight()
                 && platform.getRight() >= player.getX()
-                && platform.getY() == player.getBottom() + 1){
+                && platform.getY() == player.getBottom() + FLOOR_POSITION){
+            if(ret_platform != NULL){
+                *ret_platform = platform;
+            }
             return true;
         }
     }
@@ -63,7 +66,7 @@ bool Board::isOnAPlatform(Player &player){
 bool Board::isCollidingPlatform(Player &player, Platform *ret_platform){
     for(Platform &platform : m_platforms) { 
         if(platform.isColliding(player)){
-             if(ret_platform != NULL){
+            if(ret_platform != NULL){
                 *ret_platform = platform;
             }
             return true;
