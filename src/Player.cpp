@@ -21,7 +21,7 @@ void Player::startJump(Board &board){
 
     if(board.isOnAPlatform(*this, NULL)){
         m_gliding = BASE_GLIDE_POWER;
-        m_speed_y = -BASE_JUMP_SPEED * Board::TOTAL_VERTICAL_DIV;
+        m_speed_y = -BASE_JUMP_SPEED;
     }
     //Cannot jump if the player is not on the ground.
 }
@@ -70,20 +70,20 @@ void Player::fall(Board &board, float new_y){
 bool Player::tick(Board &board, double elapsed){
     m_speed_y += Board::GRAVITY_ACCELERATION * elapsed;
     if(m_gliding > 0){
-        m_speed_y -= m_gliding * Board::GRAVITY_ACCELERATION * elapsed;
-        m_gliding -= elapsed / Player::MAX_GLIDE_DURATION;
+        m_speed_y -= m_gliding * elapsed;
+        m_gliding -= Player::BASE_GLIDE_POWER * elapsed / Player::MAX_GLIDE_DURATION;
     }
 
     if(m_rolling && !m_fall_rolling){
         m_fall_rolling = true;
-        m_speed_y += Player::ROLL_FALL_SPEED * Board::TOTAL_VERTICAL_DIV;
+        m_speed_y += Player::ROLL_FALL_SPEED;
     }
 
     fall(board, getY() + m_speed_y * elapsed); 
     return getY() <= Board::TOTAL_VERTICAL_DIV;
 }
 
-sf::Sprite Player::getScaledSprite(sf::FloatRect scaled_rect){
+sf::Sprite Player::getScaledSprite(sf::FloatRect scaled_rect) {
     sf::Sprite sprite = m_sprite;
     sprite.setPosition(scaled_rect.left, scaled_rect.top);
 

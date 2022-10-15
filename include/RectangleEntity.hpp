@@ -13,30 +13,34 @@ class RectangleEntity {
 
     protected:
     RectangleEntity(float x, float y, float width, float height) : m_x(x), m_y(y), m_width(width), m_height(height) {}
-    virtual sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) = 0;
+    virtual sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) const = 0;
 
     public:
-
     // made public temporarily
     sf::FloatRect scale(sf::RenderWindow &window);
+    bool isColliding(const RectangleEntity &other) const;
 
-    bool isColliding(RectangleEntity &other);
     void move(float x, float y);
 
-    float getX();
+    float getX() const;
     void setX(float x);
-    float getY();
+    float getY() const;
     void setY(float y);
 
-    float getWidth();
+    float getWidth() const;
     void setWidth(float width);
-    float getHeight();
+    float getHeight() const;
     void setHeight(float height);
+<<<<<<< HEAD
     float getRight();
     float getBottom();
     
+=======
+    float getRight() const;
+    float getBottom() const;
+>>>>>>> 1f13174 (sauvegarde provisoire (intermédiaire))
 
-    sf::Sprite getSprite(sf::RenderWindow &window){
+    sf::Sprite getSprite(sf::RenderWindow &window) const{
         sf::FloatRect scaled_rect = scale(window);
         return getScaledSprite(scaled_rect);
     }

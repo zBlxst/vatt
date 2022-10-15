@@ -13,7 +13,7 @@ class Platform : public RectangleEntity {
     sf::Sprite m_sprite;
     
     protected:
-    sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
+    sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) const override;
 
     public:    
     Platform(float x, float y, float width, float height);

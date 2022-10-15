@@ -3,10 +3,10 @@
 #ifndef _BOARD_HPP_
 #define _BOARD_HPP_
 
+#include <SFML/Graphics.hpp>
 #include <vector>
 #include <math.h>
-#include "Player.hpp"
-#include "Platform.hpp"
+#include "PlatformGenerator.hpp"
 
 class Player;
 class Platform;
@@ -16,6 +16,7 @@ class Board {
     float m_score;
     std::vector<Player> m_players;
     std::vector<Platform> m_platforms;
+    PlatformGenerator m_platform_generator;
     void addPlatform(Platform &platform);
     static sf::Font font;
     static sf::Texture background_texture;
@@ -37,21 +38,30 @@ class Board {
      */
     static const int TOTAL_VERTICAL_DIV = 1000;
 
+    static float constexpr PLAYER_WIDTH = TOTAL_HORIZONTAL_DIV / 30.0;
+    static float constexpr PLAYER_HEIGHT = TOTAL_VERTICAL_DIV / 10.0;
+
+    /**
+     * @brief Unit: vertical div per second^2
+     * 
+     */
     static float constexpr GRAVITY_ACCELERATION = (float)TOTAL_VERTICAL_DIV / 2.0;
 
+    /**
+     * @brief Margin between the top of a platform and the bottom of a player lying on it.
+     * Unit: vertical div (screen independent).
+     */
     static float constexpr FLOOR_POSITION = 0.01;
 
     /**
      * @brief Returns the speed of the game, in horizontal-div-per-second
-     * 
-     * @return float 
      */
-    float getGameSpeed(){
+    float getGameSpeed() const {
         //10 seconds for the right-most point of the screen to disappear on the left.
         return (1 + log(m_score / 50 + 1)) * TOTAL_HORIZONTAL_DIV / 10.0; //TODO: increase with score
     }
 
-    float getScore(){
+    float getScore() const {
         return m_score;
     }
 
@@ -71,17 +81,22 @@ class Board {
      * @param platform If provided, and the player is in collision with a platform,
      * the pointer will be assigned the collided platform.
     */
-    bool isOnAPlatform(Player &player, Platform *platform);
+    bool isOnAPlatform(const Player &player, Platform *platform) const;
     /**
      * @brief Returns true if the player is colliding any of the platforms.
      * 
      * @param platform If provided, and the player is in collision with a platform,
      * the pointer will be assigned the collided platform.
     */
-    bool isCollidingPlatform(Player &player, Platform *platform);
+    bool isCollidingPlatform(const Player &player, Platform *platform) const;
 
     void draw(sf::RenderWindow &window);
 
+    double randDouble(double min, double max, int precision=3);
+
 };
+
+#include "Player.hpp"
+#include "Platform.hpp"
 
 #endif

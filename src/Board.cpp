@@ -2,6 +2,7 @@
 
 
 #include "Board.hpp"
+#include "PlatformGenerator.hpp"
 #include <cmath>
 
 #include <SFML/Graphics.hpp>
@@ -15,7 +16,9 @@ void Board::loadAssets(){
     //https://www.freepik.com/free-vector/silhouette-skyline-illustration_3786385.htm#query=city%20outline&position=3&from_view=keyword
     //Image by rawpixel.com on Freepik
     Board::background_texture.loadFromFile("assets/background.jpg");
-
+    
+    Platform::loadAssets();
+    Player::loadAssets();
 }
 
 Board::Board(unsigned int seed, unsigned int num_players /*= 1*/) :  m_score(0)
@@ -32,25 +35,22 @@ Board::Board(unsigned int seed, unsigned int num_players /*= 1*/) :  m_score(0)
     const int width = Board::TOTAL_HORIZONTAL_DIV;
     const int height = Board::TOTAL_VERTICAL_DIV;
 
-    float player_width = width / 30;
-    float player_height = height / 10;
-
-    float player_x = width / 50;
-    float player_y = height * 0.9 - player_height;
+    const float player_x = width / 50.0;
+    const float player_y = height * 0.9 - PLAYER_HEIGHT;
     //TODO: In multiplayer mode: Should not use the same start location for each player
 
     for(unsigned int i = 0; i < num_players; i++){
-        m_players.push_back(Player(player_x, player_y, player_width, player_height));
+        m_players.push_back(Player(player_x, player_y, PLAYER_WIDTH, PLAYER_HEIGHT));
     }
 
     //Start with 2 platforms.
-     m_platforms.push_back(Platform(0, player_y + player_height + 1, width / 3, Platform::PLATFORM_HEIGHT));
-     m_platforms.push_back(Platform(1.5 * width / 3, height * 0.7, width / 4, Platform::PLATFORM_HEIGHT));
+     m_platforms.push_back(Platform(0, player_y + PLAYER_HEIGHT + 1, width / 3.0, Platform::PLATFORM_HEIGHT));
+     m_platforms.push_back(Platform(1.5 * width / 3.0, height * 0.7, width / 4.0, Platform::PLATFORM_HEIGHT));
 
 }
 
-bool Board::isOnAPlatform(Player &player, Platform *ret_platform){
-    for(Platform &platform : m_platforms){
+bool Board::isOnAPlatform(const Player &player, Platform *ret_platform) const {
+    for(const Platform &platform : m_platforms){
         if(platform.getX() <= player.getRight()
                 && platform.getRight() >= player.getX()
                 && platform.getY() == player.getBottom() + FLOOR_POSITION){
@@ -63,8 +63,8 @@ bool Board::isOnAPlatform(Player &player, Platform *ret_platform){
     return false;
 }
 
-bool Board::isCollidingPlatform(Player &player, Platform *ret_platform){
-    for(Platform &platform : m_platforms) { 
+bool Board::isCollidingPlatform(const Player &player, Platform *ret_platform) const {
+    for(const Platform &platform : m_platforms) { 
         if(platform.isColliding(player)){
             if(ret_platform != NULL){
                 *ret_platform = platform;
@@ -75,7 +75,7 @@ bool Board::isCollidingPlatform(Player &player, Platform *ret_platform){
     return false;
 }
 
-bool Board::tick(double elapsed){
+bool Board::tick(double elapsed) {
     float speed = elapsed * getGameSpeed();
 
     bool alive = true;
@@ -104,7 +104,7 @@ bool Board::tick(double elapsed){
     m_score += elapsed;
   
     while(m_platforms.back().getX() <= 2 * Board::TOTAL_HORIZONTAL_DIV){
-        Platform platform = Platform::nextPlatform(m_platforms.back(), *this);
+        Platform platform = m_platform_generator.nextPlatform(m_platforms.back(), *this);
         m_platforms.push_back(platform);
     }
   
@@ -112,11 +112,11 @@ bool Board::tick(double elapsed){
 
 }
 
-Player &Board::getPlayer(int id){
+Player &Board::getPlayer(int id) {
     return m_players[id];
 }
 
-sf::Sprite Board::getBackgroundSprite(sf::RenderWindow &window){
+sf::Sprite Board::getBackgroundSprite(sf::RenderWindow &window) {
     m_backgroundSprite.setTexture(background_texture);
     m_backgroundSprite.setPosition(0, 0);
 
@@ -154,5 +154,23 @@ void Board::draw(sf::RenderWindow &window){
     text.setStyle(sf::Text::Bold);
     window.draw(text);
 
- 
+}
+
+double Board::randDouble(double min, double max, int precision){
+    if(precision < 0){
+        throw "Precision cannot be negative";
+    }
+    if(min == max){
+        return min;
+    }
+    if(min > max){
+        return randDouble(max, min);
+    }
+
+    long mult = pow(10, precision);    
+    long modulo = (int)(mult * (max - min));
+
+    long rnd = rand() * ((long)RAND_MAX + 1) + rand();
+
+    return min + (rnd % modulo) / (double)mult;
 }

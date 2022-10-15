@@ -3,7 +3,7 @@
 #include "RectangleEntity.hpp"
 #include "Board.hpp"
 
-bool RectangleEntity::isColliding(RectangleEntity &other) {
+bool RectangleEntity::isColliding(const RectangleEntity &other) const {
     return m_x + m_width >= other.getX() && m_y + m_height >= other.getY() && other.getX() + other.getWidth() >= m_x && other.getY() + other.getHeight() >= m_y;
 }
 
@@ -12,7 +12,7 @@ void RectangleEntity::move(float x, float y) {
     m_y += y;
 }
 
-float RectangleEntity::getX() {
+float RectangleEntity::getX() const {
     return m_x;
 }
 
@@ -20,7 +20,7 @@ void RectangleEntity::setX(float x) {
     m_x = x;
 }
 
-float RectangleEntity::getY() {
+float RectangleEntity::getY() const {
     return m_y;
 }
 
@@ -28,7 +28,7 @@ void RectangleEntity::setY(float y) {
     m_y = y;
 }
 
-float RectangleEntity::getWidth() {
+float RectangleEntity::getWidth() const {
     return m_width;
 }
 
@@ -36,7 +36,7 @@ void RectangleEntity::setWidth(float width) {
     m_width = width;
 }
 
-float RectangleEntity::getHeight() {
+float RectangleEntity::getHeight() const {
     return m_height;
 }
 
@@ -44,15 +44,15 @@ void RectangleEntity::setHeight(float height) {
     m_height = height;
 }
 
-float RectangleEntity::getRight(){
+float RectangleEntity::getRight() const {
     return m_x + m_width;
 }
 
-float RectangleEntity::getBottom(){
+float RectangleEntity::getBottom() const {
     return m_y + m_height;
 }
 
-sf::FloatRect RectangleEntity::scale(sf::RenderWindow &window) {
+sf::FloatRect RectangleEntity::scale(sf::RenderWindow &window) const {
     sf::Vector2u windowSize = window.getSize();
     float scale_X = (float)windowSize.x / Board::TOTAL_HORIZONTAL_DIV;
     float scale_Y = (float)windowSize.y / Board::TOTAL_VERTICAL_DIV;

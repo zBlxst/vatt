@@ -12,6 +12,8 @@ override SRC :=	src/Transform.cpp \
 		src/RectangleEntity.cpp \
 		src/Player.cpp \
 		src/Platform.cpp \
+		src/PlatformGenerator.cpp \
+		src/Platform
 		src/Board.cpp \
 		src/main.cpp
 
