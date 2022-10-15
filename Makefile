@@ -7,12 +7,11 @@ BUILDDIR:= target
 
 # the files to compile
 # ADD NEWLY CREATED FILES HERE:
-override SRC :=	src/Controller/Hitbox.cpp \
-		src/Controller/Player.cpp \
-		src/Controller/Platform.cpp \
-		src/Controller/Board.cpp \
-		src/View/view_board.cpp \
-		src/View/main.cpp
+override SRC :=	src/RectangleEntity.cpp \
+		src/Player.cpp \
+		src/Platform.cpp \
+		src/Board.cpp \
+		src/main.cpp
 
 # the corresponding binary files
 # they are obtained by replacing (syntactically) all instances of .cpp by .o
@@ -25,7 +24,7 @@ NAME := vatt
 # compiler
 CXX:= g++ # it is g++ by default, but good to know the option
 # pre-compilation flags
-override CPPFLAGS += -I include -I include/Controller -I include/View
+override CPPFLAGS += -I include
 # compile flags
 override CXXFLAGS += -Wall
 
@@ -34,7 +33,7 @@ LD := $(CXX)
 # libraries used in the project
 override LDLIBS += -lsfml-system -lsfml-graphics -lsfml-window
 # flags for the linkage
-override LDFLAGS +=
+override LDFLAGS += -pthread
 
 # lmsfhqsdmjf
 override RM := rm -rf

@@ -1,0 +1,17 @@
+before_script:
+  - apt update
+  - apt install build-essential libsfml-dev -y
+
+compile:
+  needs: [format]
+  script:
+    - echo "compiling code ..."
+    - make CXXFLAGS=-Werror
+    - echo "compilation successful!"
+
+format:
+  script:
+    - ls -la /usr/local/bin
+    - echo "testing code formatting ..."
+    - find src -name "*.cpp" -name "*.hpp" -exec clang-format --dry-run --Werror {} +
+    - echo "formatting successful!"
