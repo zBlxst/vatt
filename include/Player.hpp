@@ -6,6 +6,7 @@
 #include "RectangleEntity.hpp"
 #include "Platform.hpp"
 #include "Board.hpp"
+#include "GraphicComponent.hpp"
 
 class Player : public RectangleEntity {
     private:     
@@ -25,6 +26,8 @@ class Player : public RectangleEntity {
     static void loadAssets();
   
     static double constexpr BASE_JUMP_HEIGHT = 0.7;
+
+    GraphicComponent m_graphic_component;
 
     /**
      * @brief Creates a new player and append it to allInstances.

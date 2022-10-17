@@ -10,13 +10,16 @@ class RectangleEntity {
     float m_y;
     float m_width;
     float m_height;
-    sf::FloatRect scale(sf::RenderWindow &window);
 
     protected:
     RectangleEntity(float x, float y, float width, float height) : m_x(x), m_y(y), m_width(width), m_height(height) {}
     virtual sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) = 0;
 
     public:
+
+    // made public temporarily
+    sf::FloatRect scale(sf::RenderWindow &window);
+
     bool isColliding(RectangleEntity &other);
     void move(float x, float y);
 
@@ -31,6 +34,7 @@ class RectangleEntity {
     void setHeight(float height);
     float getRight();
     float getBottom();
+    
 
     sf::Sprite getSprite(sf::RenderWindow &window){
         sf::FloatRect scaled_rect = scale(window);

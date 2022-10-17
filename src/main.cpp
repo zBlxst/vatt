@@ -23,10 +23,10 @@ void game_loop(Board *board){
     }
 }
 
-void loadAssets(){    
+void loadAssets(){
     Board::loadAssets();
     Platform::loadAssets();
-    Player::loadAssets();
+    Player player(50, 50, 50, 100);
 }
 
 int main()

@@ -7,7 +7,8 @@ BUILDDIR:= target
 
 # the files to compile
 # ADD NEWLY CREATED FILES HERE:
-override SRC :=	src/RectangleEntity.cpp \
+override SRC :=	src/GraphicComponent.cpp \
+		src/RectangleEntity.cpp \
 		src/Player.cpp \
 		src/Platform.cpp \
 		src/Board.cpp \

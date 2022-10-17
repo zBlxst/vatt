@@ -4,6 +4,8 @@
 #include "Board.hpp"
 #include <cmath>
 
+#include <SFML/Graphics.hpp>
+
 sf::Font Board::font;
 sf::Texture Board::background_texture;
 
@@ -134,8 +136,9 @@ void Board::draw(sf::RenderWindow &window){
         window.draw(platform_sprite);
     }
 
-    for(Player &player : m_players){        
-        sf::Sprite player_sprite = player.getSprite(window);
+    for(Player &player : m_players){
+        sf::FloatRect window_rect = player.scale(window);
+        sf::Sprite player_sprite = player.m_graphic_component.getScaledSprite(window_rect);
         window.draw(player_sprite); 
     }
 

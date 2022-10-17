@@ -8,8 +8,9 @@ void Player::loadAssets(){
     Player::player_texture.loadFromFile("assets/test_image.jpg");
 }
 
-Player::Player(float x, float y, float width, float height) : RectangleEntity(x, y, width, height), m_speed_y(0) { 
-    m_sprite.setTexture(Player::player_texture);
+Player::Player(float x, float y, float width, float height) : 
+    RectangleEntity(x, y, width, height), m_speed_y(0), m_graphic_component(GraphicComponent("assets/test_image.jpg")){ 
+    this->m_graphic_component.loadAssets();
 }
 
 
@@ -71,3 +72,4 @@ sf::Sprite Player::getScaledSprite(sf::FloatRect scaled_rect){
 
     return sprite;
 }
+
