@@ -13,7 +13,7 @@ class Platform;
 
 class Board {
     private:   
-    float m_score;
+    double m_score;
     std::vector<Player> m_players;
     std::vector<Platform> m_platforms;
     PlatformGenerator m_platform_generator;
@@ -23,9 +23,12 @@ class Board {
     sf::Sprite m_backgroundSprite;
     sf::Sprite getBackgroundSprite(sf::RenderWindow &window);
 
+    bool needsPlatformCritical() const;
+
     public:
     
     Board(unsigned int seed, unsigned int num_player = 1);
+    ~Board();
 
     static void loadAssets();
 
@@ -38,30 +41,30 @@ class Board {
      */
     static const int TOTAL_VERTICAL_DIV = 1000;
 
-    static float constexpr PLAYER_WIDTH = TOTAL_HORIZONTAL_DIV / 30.0;
-    static float constexpr PLAYER_HEIGHT = TOTAL_VERTICAL_DIV / 10.0;
+    static double constexpr PLAYER_WIDTH = TOTAL_HORIZONTAL_DIV / 30.0;
+    static double constexpr PLAYER_HEIGHT = TOTAL_VERTICAL_DIV / 10.0;
 
     /**
      * @brief Unit: vertical div per second^2
      * 
      */
-    static float constexpr GRAVITY_ACCELERATION = (float)TOTAL_VERTICAL_DIV / 2.0;
+    static double constexpr GRAVITY_ACCELERATION = TOTAL_VERTICAL_DIV / 2.0;
 
     /**
      * @brief Margin between the top of a platform and the bottom of a player lying on it.
      * Unit: vertical div (screen independent).
      */
-    static float constexpr FLOOR_POSITION = 0.01;
+    static double constexpr FLOOR_POSITION = 0.01;
 
     /**
      * @brief Returns the speed of the game, in horizontal-div-per-second
      */
-    float getGameSpeed() const {
+    double getGameSpeed() const {
         //10 seconds for the right-most point of the screen to disappear on the left.
         return (1 + log(m_score / 50 + 1)) * TOTAL_HORIZONTAL_DIV / 10.0; //TODO: increase with score
     }
 
-    float getScore() const {
+    double getScore() const {
         return m_score;
     }
 
@@ -93,6 +96,12 @@ class Board {
     void draw(sf::RenderWindow &window);
 
     double randDouble(double min, double max, int precision=3);
+
+    bool needsNewPlatform() const;
+    
+    const Platform &getLastPlatform() const;
+    
+    void addPlatform(const Platform &platform);
 
 };
 

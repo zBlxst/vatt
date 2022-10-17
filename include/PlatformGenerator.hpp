@@ -2,8 +2,9 @@
 #define _PLATFORM_GENERATOR_HPP_
 
 #include "calc/Quantity.hpp"
+#include "calc/PolynomCalc.hpp"
 #include "Platform.hpp"
-
+#include <thread>
 
 class PlatformGenerator {
     
@@ -16,20 +17,30 @@ class PlatformGenerator {
     static const Acceleration g;
     static const Acceleration G_0;
     static const Time T_max;
+    static const Time T_1;
+        
+    static const Polynomial<3, 0, 1, 1, 0> Y_BEFORE_GLIDING_ENDS;
+    static const Polynomial<2, 0, 1, 1, 0> PARTIAL_Y_AFTER_GLIDING_ENDS;
+    static const Polynomial<2, 0, 1, 1, 0> getYAfterGlidingEnds(const Time &t_0, const Length &y_0);
+    static const Length getY(const Time &t, const Time &t_0, const Length &y_0);
 
-    static const Quantity<1, -3> COEFF_A ;
-    static const Acceleration COEFF_B;
-    static const Speed COEFF_C;
+    static const Length H_MIN;
+    static const Length getMaxYVar();
+    static const Length H_MAX;
 
-    static const Time time_max;
-    static const Length MAX_Y_VAR;
+    Board &m_board;
+    std::thread m_generator;
+    Platform m_last_platform = Platform::dummyPlatform();
+    bool m_generating = false;
 
     template<int L, int T>
-    Quantity<L, T> randQuantity(Board &board, const Quantity<L, T> &min, const Quantity<L, T> &max);
-
+    Quantity<L, T> randQuantity(const Quantity<L, T> &min, const Quantity<L, T> &max);    
+    void generatePlatform();    
+    
     public:
-    Platform nextPlatform(const Platform &last_platform, Board &board);
-
+    PlatformGenerator(Board &board) : m_board(board) {};
+    void startGeneration();
+    void stopGeneration();
 
 };
 

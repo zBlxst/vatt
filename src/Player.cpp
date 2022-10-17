@@ -8,11 +8,16 @@ void Player::loadAssets(){
     Player::player_texture.loadFromFile("assets/player.png");
 }
 
+<<<<<<< HEAD
 Player::Player(float x, float y, float width, float height) : 
     RectangleEntity(x, y, width, height), m_speed_y(0), m_graphic_component(GraphicComponent("assets/test_image.jpg")){ 
     this->m_graphic_component.loadAssets();
+=======
+Player::Player(double x, double y, double width, double height) : RectangleEntity(x, y, width, height),
+                                                                 m_base_height(height), m_speed_y(0) { 
+    m_sprite.setTexture(Player::player_texture);
+>>>>>>> 9214b69 (intermédiaire - problèmes d'affichage)
 }
-
 
 void Player::startJump(Board &board){   
     if(m_rolling){
@@ -36,7 +41,8 @@ void Player::stopJump(Board &board){
  * @param new_y The vertical coordinate the player must move to.
  * Should be computed with m_speed_y
  */
-void Player::fall(Board &board, float new_y){    
+void Player::fall(Board &board, double new_y){
+ 
     Platform platform = Platform::dummyPlatform();  
 
     if(board.isOnAPlatform(*this, &platform) && m_speed_y > 0){
@@ -59,15 +65,19 @@ void Player::fall(Board &board, float new_y){
             new_y = platform.getBottom() + Board::FLOOR_POSITION;
         }else if(platform.getY() >= getY()) {
             //The player is on a platform again
-            new_y = platform.getY() - getHeight() - 1;
+            new_y = platform.getY() - getHeight() - Board::FLOOR_POSITION;
         }
         m_speed_y = 0;
     }
+
     setY(new_y);
 
 }
 
 bool Player::tick(Board &board, double elapsed){
+    
+    fall(board, getY() + m_speed_y * elapsed); 
+    
     m_speed_y += Board::GRAVITY_ACCELERATION * elapsed;
     if(m_gliding > 0){
         m_speed_y -= m_gliding * elapsed;
@@ -79,20 +89,18 @@ bool Player::tick(Board &board, double elapsed){
         m_speed_y += Player::ROLL_FALL_SPEED;
     }
 
-    fall(board, getY() + m_speed_y * elapsed); 
+  
     return getY() <= Board::TOTAL_VERTICAL_DIV;
 }
 
 sf::Sprite Player::getScaledSprite(sf::FloatRect scaled_rect) {
-    sf::Sprite sprite = m_sprite;
-    sprite.setPosition(scaled_rect.left, scaled_rect.top);
+    m_sprite.setPosition(scaled_rect.left, scaled_rect.top);
 
-    sf::FloatRect size = sprite.getGlobalBounds();
-    sprite.scale(scaled_rect.width / size.width, scaled_rect.height / size.height);
+    sf::FloatRect size = m_sprite.getGlobalBounds();
+    m_sprite.scale(scaled_rect.width / size.width, scaled_rect.height / size.height);
 
-    return sprite;
+    return m_sprite;
 }
-
 
 void Player::startRoll(Board &board){
     if(m_gliding > 0){

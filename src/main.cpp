@@ -4,7 +4,6 @@
 #include <thread>
 #include <chrono>
 #include "Board.hpp"
-#include <unistd.h>
 #include <iostream>
 #include <time.h>
 
@@ -16,7 +15,7 @@ void game_loop(Board *board){
         auto cur_time = std::chrono::system_clock::now();
         std::chrono::duration<double> elapsed = cur_time - last_tick;
         if(!board->tick(elapsed.count())){
-            std::cout << "Lost the game";
+            std::cout << "Lost the game" << std::endl;
             should_run = false;
         }
         last_tick = cur_time;
@@ -34,7 +33,7 @@ int main()
     loadAssets();
 
     sf::ContextSettings settings;
-    settings.antialiasingLevel = 8.0;
+    settings.antialiasingLevel = 16.0;
 
     sf::VideoMode screen = sf::VideoMode::getDesktopMode();
     sf::VideoMode windowSize(screen.width *0.9, screen.height *0.9);

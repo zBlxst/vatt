@@ -2,12 +2,14 @@
 #define _QUANTITY_HPP_
 
 #include <cmath>
-#include <iostream>
 #include <math.h>
 #include <complex.h>
 
-#undef
+#ifdef _DEBUG
+#include <iostream>
+#endif
 
+#undef I //Conflicts with SFML (key I)
 
 template<int LengthDim, int TimeDim> 
 class Quantity 
@@ -26,7 +28,9 @@ class Quantity
     }
     double requireRealValue() const {
         if(m_value.imag() != 0) {
+#ifdef _DEBUG
             std::cout << "Called requireRealValue but the object contains a non-real value!";
+#endif
             throw 1;
         }
         return m_value.real();
@@ -184,8 +188,16 @@ const Quantity<L, T> operator/(const Quantity<L, T> &lhs, double rhs)
 }
 template <int L, int T>
 const Quantity<-L, -T> operator/(double lhs, const Quantity<L, T> &rhs)
+
 {
     return Quantity<-L, -T>(lhs / rhs.getValue());
+}
+
+template <int L, int T>
+std::ostream& operator<<(std::ostream &os, const Quantity<L, T> &rhs) {
+    const std::complex<double> value = rhs.getValue();
+    os << "(" << value.real() << " + " << value.imag() << "i)";
+    return os;
 }
 
 

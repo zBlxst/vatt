@@ -5,7 +5,13 @@
 #include "PlatformGenerator.hpp"
 #include <cmath>
 
+<<<<<<< HEAD
 #include <SFML/Graphics.hpp>
+=======
+#ifdef _DEBUG
+#include <iostream>
+#endif
+>>>>>>> 9214b69 (intermédiaire - problèmes d'affichage)
 
 sf::Font Board::font;
 sf::Texture Board::background_texture;
@@ -21,7 +27,7 @@ void Board::loadAssets(){
     Player::loadAssets();
 }
 
-Board::Board(unsigned int seed, unsigned int num_players /*= 1*/) :  m_score(0)
+Board::Board(unsigned int seed, unsigned int num_players /*= 1*/) :  m_score(0), m_platform_generator(*this)
 {
     if(num_players == 0){
         throw "There must be at least one player";
@@ -35,8 +41,8 @@ Board::Board(unsigned int seed, unsigned int num_players /*= 1*/) :  m_score(0)
     const int width = Board::TOTAL_HORIZONTAL_DIV;
     const int height = Board::TOTAL_VERTICAL_DIV;
 
-    const float player_x = width / 50.0;
-    const float player_y = height * 0.9 - PLAYER_HEIGHT;
+    const double player_x = width / 50.0;
+    const double player_y = height * 0.9 - PLAYER_HEIGHT;
     //TODO: In multiplayer mode: Should not use the same start location for each player
 
     for(unsigned int i = 0; i < num_players; i++){
@@ -44,9 +50,17 @@ Board::Board(unsigned int seed, unsigned int num_players /*= 1*/) :  m_score(0)
     }
 
     //Start with 2 platforms.
-     m_platforms.push_back(Platform(0, player_y + PLAYER_HEIGHT + 1, width / 3.0, Platform::PLATFORM_HEIGHT));
+     m_platforms.push_back(Platform(0, player_y + PLAYER_HEIGHT + Board::FLOOR_POSITION, width / 3.0, Platform::PLATFORM_HEIGHT));
      m_platforms.push_back(Platform(1.5 * width / 3.0, height * 0.7, width / 4.0, Platform::PLATFORM_HEIGHT));
 
+    m_platform_generator.startGeneration();
+
+    while(needsNewPlatform());
+
+}
+
+Board::~Board(){
+    m_platform_generator.stopGeneration();
 }
 
 bool Board::isOnAPlatform(const Player &player, Platform *ret_platform) const {
@@ -76,7 +90,7 @@ bool Board::isCollidingPlatform(const Player &player, Platform *ret_platform) co
 }
 
 bool Board::tick(double elapsed) {
-    float speed = elapsed * getGameSpeed();
+    double speed = elapsed * getGameSpeed();
 
     bool alive = true;
 
@@ -103,10 +117,7 @@ bool Board::tick(double elapsed) {
    
     m_score += elapsed;
   
-    while(m_platforms.back().getX() <= 2 * Board::TOTAL_HORIZONTAL_DIV){
-        Platform platform = m_platform_generator.nextPlatform(m_platforms.back(), *this);
-        m_platforms.push_back(platform);
-    }
+    while(needsPlatformCritical());
   
     return alive;
 
@@ -114,6 +125,14 @@ bool Board::tick(double elapsed) {
 
 Player &Board::getPlayer(int id) {
     return m_players[id];
+}
+
+const Platform &Board::getLastPlatform() const {
+    return m_platforms.back();
+}
+
+void Board::addPlatform(const Platform &newPlatform){
+    m_platforms.push_back(newPlatform);
 }
 
 sf::Sprite Board::getBackgroundSprite(sf::RenderWindow &window) {
@@ -164,7 +183,10 @@ double Board::randDouble(double min, double max, int precision){
         return min;
     }
     if(min > max){
-        return randDouble(max, min);
+#ifdef _DEBUG
+         std::cout << "In randDouble: Min must be lower than max." << std::endl;
+#endif
+         throw "Min must be lower than max.";
     }
 
     long mult = pow(10, precision);    
@@ -173,4 +195,12 @@ double Board::randDouble(double min, double max, int precision){
     long rnd = rand() * ((long)RAND_MAX + 1) + rand();
 
     return min + (rnd % modulo) / (double)mult;
+}
+
+bool Board::needsNewPlatform() const {
+    return m_platforms.back().getX() <= 2 * Board::TOTAL_HORIZONTAL_DIV;
+}
+
+bool Board::needsPlatformCritical() const {
+    return m_platforms.back().getRight() <= Board::TOTAL_HORIZONTAL_DIV;
 }

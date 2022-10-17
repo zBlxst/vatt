@@ -4,6 +4,9 @@
 #define PLATFORM_INCLUDED
 
 #include "RectangleEntity.hpp"
+#ifdef _DEBUG
+#include <iostream>
+#endif
 
 class Board;
 
@@ -13,14 +16,14 @@ class Platform : public RectangleEntity {
     sf::Sprite m_sprite;
     
     protected:
-    sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) const override;
+    sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
 
     public:    
-    Platform(float x, float y, float width, float height);
+    Platform(double x, double y, double width, double height);
 
     static void loadAssets();
 
-    static float constexpr PLATFORM_HEIGHT = 20.0;
+    static double constexpr PLATFORM_HEIGHT = 20.0;
 
     /**
      * @brief Creates a dummy platform.
@@ -41,6 +44,14 @@ class Platform : public RectangleEntity {
     
     sf::Sprite getSprite(sf::RenderWindow &window) { return RectangleEntity::getSprite(window); }
 };
+
+#ifdef _DEBUG
+inline std::ostream &operator<<(std::ostream &os, const Platform &rhs){
+    os << "Platform{" << std::to_string(rhs.getX()) << ";" << std::to_string(rhs.getY())
+         << ";" << std::to_string(rhs.getWidth()) << ";" << std::to_string(rhs.getHeight()) << "}";
+    return os;
+}
+#endif
 
 #endif
 

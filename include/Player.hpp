@@ -10,9 +10,9 @@
 
 class Player : public RectangleEntity {
     private:
-    const float m_base_height;    
+    const double m_base_height;    
     int m_player_id = -1;
-    float m_gliding = 0;
+    double m_gliding = 0;
     bool m_fall_rolling = false;
     bool m_rolling = false;
     double m_speed_y;
@@ -20,38 +20,37 @@ class Player : public RectangleEntity {
     static sf::Texture player_texture;
     sf::Sprite m_sprite;
 
-    void fall(Board &board, float new_y);
+    void fall(Board &board, double new_y);
 
     protected:
     sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
 
     public:    
-    Player(float x, float y, float width, float height);
+    Player(double x, double y, double width, double height);
 
     static void loadAssets();
   
     /**
-     * @brief Initial vertical speed when initiating a jump.
-     * Unit: percentage of the speed needed to vertically cross the board in a second.
+     * @brief Initial vertical speed when initiating a jump (in vertical div per second)
      * 
      */
-    static double constexpr BASE_JUMP_SPEED = 0.4;
+    static double constexpr BASE_JUMP_SPEED = 0.4 * Board::TOTAL_VERTICAL_DIV;
     /**
-     * @brief Glide power, in percentage of the gravity acceleration.
+     * @brief Glide power, in vertical div per second square
      * 
      */
-    static double constexpr BASE_GLIDE_POWER = 0.9;
+    static double constexpr BASE_GLIDE_POWER = 0.9 * Board::GRAVITY_ACCELERATION;
     /**
      * @brief Maximum gliding duration (in seconds).
      */
     static double constexpr MAX_GLIDE_DURATION = 1.5;
      /**
      * @brief One-time fall speed increase when rolling in the air. This adds to gravity.
-     * The fall speed returns to normal when the player stops rolling.
-     * Unit: percentage of the speed needed to vertically cross the board in a second.
+     * The fall speed returns to normal when the player stops rolling, in vertical div per second
      */
-    static double constexpr ROLL_FALL_SPEED = 0;
+    static double constexpr ROLL_FALL_SPEED = 0 * Board::TOTAL_VERTICAL_DIV;
 
+<<<<<<< HEAD
     GraphicComponent m_graphic_component;
 
     /**
@@ -60,9 +59,11 @@ class Player : public RectangleEntity {
     static void createPlayer(float x, float y, float width, float height);
   
     int getPlayerId(){
+=======
+    int getPlayerId() const{
+>>>>>>> 9214b69 (intermédiaire - problèmes d'affichage)
         return m_player_id;
     }
-
 
     /**
      * @brief Makes the player jump (or glide if they are already in the air)

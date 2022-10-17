@@ -13,7 +13,7 @@ override SRC :=	src/Transform.cpp \
 		src/Player.cpp \
 		src/Platform.cpp \
 		src/PlatformGenerator.cpp \
-		src/Platform
+		src/Platform.cpp \
 		src/Board.cpp \
 		src/main.cpp
 
@@ -44,6 +44,9 @@ override RM := rm -rf
 
 # the default rule for the makefile (must be the first one)
 all:  $(NAME)
+
+debug: 
+	${MAKE} CXXFLAGS="-g -D_DEBUG" LDFLAGS=-g 
 
 # main rule for the project
 # the $^ sign means that all dependencies are compiled
