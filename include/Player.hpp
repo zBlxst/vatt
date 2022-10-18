@@ -20,13 +20,13 @@ class Player : public RectangleEntity {
     static sf::Texture player_texture;
     sf::Sprite m_sprite;
 
-    void fall(Board &board, double new_y);
+    void fall(Board &board, float new_y);
 
     protected:
     sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
 
     public:    
-    Player(double x, double y, double width, double height);
+    Player(float x, float y, float width, float height);
 
     static void loadAssets();
   
@@ -51,6 +51,7 @@ class Player : public RectangleEntity {
     static double constexpr ROLL_FALL_SPEED = 0 * Board::TOTAL_VERTICAL_DIV;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     GraphicComponent m_graphic_component;
 
     /**
@@ -58,12 +59,7 @@ class Player : public RectangleEntity {
      */
     static void createPlayer(float x, float y, float width, float height);
   
-    int getPlayerId(){
-=======
-    int getPlayerId() const{
->>>>>>> 9214b69 (intermédiaire - problèmes d'affichage)
-        return m_player_id;
-    }
+    int getPlayerId() const;
 
     /**
      * @brief Makes the player jump (or glide if they are already in the air)

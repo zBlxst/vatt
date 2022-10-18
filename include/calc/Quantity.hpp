@@ -18,6 +18,9 @@ class Quantity
     std::complex<double> m_value;
     
     public:
+    template <int, int>
+    friend class Quantity;
+
    // Quantity() : m_value(0) {};
     explicit Quantity(const std::complex<double> val) : m_value(val) { };
     explicit Quantity(double val) : m_value(std::complex<double>(val, 0)) { };
@@ -79,6 +82,57 @@ class Quantity
     typename std::enable_if<LengthDim == 3 * L && TimeDim == 3 * T, const Quantity<L, T>>::type cbrt() const {
         return this->root<3>();
     }
+        
+    const Quantity<LengthDim, TimeDim> operator+(const  Quantity<LengthDim, TimeDim> &rhs) const{
+        return Quantity<LengthDim, TimeDim>(m_value + rhs.m_value);
+    }
+    const Quantity<LengthDim, TimeDim> operator-(const Quantity<LengthDim, TimeDim> &rhs) const {
+        return Quantity<LengthDim, TimeDim>(m_value - rhs.m_value);
+    }
+    const Quantity<LengthDim, TimeDim> operator-() const {
+        return Quantity<LengthDim, TimeDim>(-m_value);
+    }
+    template <int L2, int T2>
+    const Quantity<LengthDim+L2, TimeDim+T2> operator*(const Quantity<L2, T2> &rhs) const {
+        return Quantity<LengthDim+L2, TimeDim+T2>(m_value * rhs.m_value);
+    }
+    template <int L2, int T2>
+    const Quantity<LengthDim-L2, TimeDim-T2> operator/(const Quantity<L2, T2> &rhs) const {
+        return Quantity<LengthDim-L2, TimeDim-T2>(m_value / rhs.m_value);
+    }
+
+    bool operator==(const Quantity<LengthDim, TimeDim> &rhs) const {
+        return m_value == rhs.m_value;
+    }
+    bool operator>(const Quantity<LengthDim, TimeDim> &rhs) const {
+        return isReal() && rhs.isReal() && requireRealValue() > rhs.requireRealValue();
+    }
+    bool operator<(const Quantity<LengthDim, TimeDim> &rhs) const  {
+        return isReal() && rhs.isReal() && requireRealValue() < rhs.requireRealValue();
+    }
+    bool operator>=(const Quantity<LengthDim, TimeDim> &rhs) const {
+        return isReal() && rhs.isReal() && requireRealValue() >= rhs.requireRealValue();
+    }
+    bool operator<=(const Quantity<LengthDim, TimeDim> &rhs) const {  
+        return isReal() && rhs.isReal() && requireRealValue() <= rhs.requireRealValue();
+    }
+    bool operator!=(const Quantity<LengthDim, TimeDim> &rhs) const {
+        return m_value != rhs.m_value;
+    }
+
+    const Quantity<LengthDim, TimeDim>  operator*(const std::complex<double> &rhs) const {
+        return Quantity<LengthDim, TimeDim>(m_value * rhs);
+    }
+    const Quantity<LengthDim, TimeDim>  operator/(const std::complex<double> rhs) const {
+        return Quantity<LengthDim, TimeDim> (m_value / rhs);
+    }
+
+    const Quantity<LengthDim, TimeDim> operator*(double rhs) const {
+        return Quantity<LengthDim, TimeDim>(m_value * rhs);
+    }
+    const Quantity<LengthDim, TimeDim> operator/(double rhs) const {
+        return Quantity<LengthDim, TimeDim>(m_value / rhs);
+    }
 
 };
 
@@ -96,77 +150,12 @@ typedef Quantity<1, -1> Speed;
 typedef Quantity<1, -2> Acceleration;
 
 template <int L, int T>
-const Quantity<L, T> operator+(const Quantity<L, T> &lhs, const Quantity<L, T> &rhs){
-    return Quantity<L, T>(lhs.getValue() + rhs.getValue());
-}
-template <int L, int T>
-const Quantity<L, T> operator-(const Quantity<L, T> &lhs, const Quantity<L, T> &rhs)
-{
-    return Quantity<L, T>(lhs.getValue() - rhs.getValue());
-}
-template <int L, int T>
-const Quantity<L, T> operator-(const Quantity<L, T> &lhs){
-    return Quantity<L, T>(-lhs.getValue());
-}
-template <int L1, int T1, int L2, int T2>
-const Quantity<L1+L2, T1+T2> operator*(const Quantity<L1, T1> &lhs, const Quantity<L2, T2> &rhs)
-{
-    return Quantity<L1+L2, T1+T2>(lhs.getValue() * rhs.getValue());
-}
-template <int L1, int T1, int L2, int T2>
-const Quantity<L1-L2, T1-T2> operator/(const Quantity<L1, T1> &lhs, const Quantity<L2, T2> &rhs)
-{
-    return Quantity<L1-L2, T1-T2>(lhs.getValue() / rhs.getValue());
-}
-
-template <int L, int T>
-bool operator==(const Quantity<L, T> &lhs, const Quantity<L, T> &rhs)
-{
-    return lhs.getValue() == rhs.getValue();
-}
-template <int L, int T>
-bool operator>(const Quantity<L, T> &lhs, const Quantity<L, T> &rhs)
-{
-    return lhs.isReal() && rhs.isReal() && lhs.requireRealValue() > rhs.requireRealValue();
-}
-template <int L, int T>
-bool operator<(const Quantity<L, T> &lhs, const Quantity<L, T> &rhs)
-{
-    return lhs.isReal() && rhs.isReal() && lhs.requireRealValue() < rhs.requireRealValue();
-}
-template <int L, int T>
-bool operator>=(const Quantity<L, T> &lhs, const Quantity<L, T> &rhs)
-{
-    return lhs.isReal() && rhs.isReal() && lhs.requireRealValue() >= rhs.requireRealValue();
-}
-template <int L, int T>
-bool operator<=(const Quantity<L, T> &lhs, const Quantity<L, T> &rhs)
-{
-    return lhs.isReal() && rhs.isReal() && lhs.requireRealValue() <= rhs.requireRealValue();
-}
-template <int L, int T>
-bool operator!=(const Quantity<L, T> &lhs, const Quantity<L, T> &rhs) 
-{
-    return lhs.getValue() != rhs.getValue();
-}
-
-template <int L, int T>
-const Quantity<L, T> operator*(const std::complex<double> lhs, const Quantity<L, T> &rhs)
+const Quantity<L, T> operator*(const std::complex<double> &lhs, const Quantity<L, T> &rhs)
 {
     return Quantity<L, T>(lhs * rhs.getValue());
 }
 template <int L, int T>
-const Quantity<L, T> operator*(const Quantity<L, T> &lhs, const std::complex<double> rhs)
-{
-    return rhs * lhs;
-}
-template <int L, int T>
-const Quantity<L, T> operator/(const Quantity<L, T> &lhs, const std::complex<double> rhs)
-{
-    return Quantity<L, T>(lhs.getValue() / rhs);
-}
-template <int L, int T>
-const Quantity<-L, -T> operator/(const std::complex<double> lhs, const Quantity<L, T> &rhs)
+const Quantity<-L, -T> operator/(const std::complex<double> &lhs, const Quantity<L, T> &rhs)
 {
     return Quantity<-L, -T>(lhs / rhs.getValue());
 }
@@ -177,28 +166,20 @@ const Quantity<L, T> operator*(double lhs, const Quantity<L, T> &rhs)
     return Quantity<L, T>(lhs * rhs.getValue());
 }
 template <int L, int T>
-const Quantity<L, T> operator*(const Quantity<L, T> &lhs, double rhs)
-{
-    return rhs * lhs;
-}
-template <int L, int T>
-const Quantity<L, T> operator/(const Quantity<L, T> &lhs, double rhs)
-{
-    return Quantity<L, T>(lhs.getValue() / rhs);
-}
-template <int L, int T>
 const Quantity<-L, -T> operator/(double lhs, const Quantity<L, T> &rhs)
 
 {
     return Quantity<-L, -T>(lhs / rhs.getValue());
 }
 
+#ifdef _DEBUG
 template <int L, int T>
 std::ostream& operator<<(std::ostream &os, const Quantity<L, T> &rhs) {
     const std::complex<double> value = rhs.getValue();
     os << "(" << value.real() << " + " << value.imag() << "i)";
     return os;
 }
+#endif
 
 
 #endif

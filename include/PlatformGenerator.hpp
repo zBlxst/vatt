@@ -30,7 +30,6 @@ class PlatformGenerator {
 
     Board &m_board;
     std::thread m_generator;
-    Platform m_last_platform = Platform::dummyPlatform();
     bool m_generating = false;
 
     template<int L, int T>

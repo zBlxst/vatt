@@ -15,7 +15,7 @@ override SRC :=	src/Transform.cpp \
 		src/PlatformGenerator.cpp \
 		src/Platform.cpp \
 		src/Board.cpp \
-		src/main.cpp
+		src/main.cpp 
 
 # the corresponding binary files
 # they are obtained by replacing (syntactically) all instances of .cpp by .o

@@ -4,9 +4,6 @@
 #define PLATFORM_INCLUDED
 
 #include "RectangleEntity.hpp"
-#ifdef _DEBUG
-#include <iostream>
-#endif
 
 class Board;
 
@@ -19,7 +16,7 @@ class Platform : public RectangleEntity {
     sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
 
     public:    
-    Platform(double x, double y, double width, double height);
+    Platform(float x, float y, float width, float height);
 
     static void loadAssets();
 

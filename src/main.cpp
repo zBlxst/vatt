@@ -41,6 +41,9 @@ int main()
    
     auto now = std::chrono::system_clock::now().time_since_epoch();
     unsigned int seed = (int)std::chrono::duration_cast<std::chrono::seconds>(now).count();
+#ifdef _DEBUG
+    std::cout << "seed" << seed << std::endl;
+#endif
     Board board(seed);
 
     std::thread looper (game_loop, &board);

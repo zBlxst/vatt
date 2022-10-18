@@ -8,15 +8,9 @@ void Player::loadAssets(){
     Player::player_texture.loadFromFile("assets/player.png");
 }
 
-<<<<<<< HEAD
 Player::Player(float x, float y, float width, float height) : 
     RectangleEntity(x, y, width, height), m_speed_y(0), m_graphic_component(GraphicComponent("assets/test_image.jpg")){ 
     this->m_graphic_component.loadAssets();
-=======
-Player::Player(double x, double y, double width, double height) : RectangleEntity(x, y, width, height),
-                                                                 m_base_height(height), m_speed_y(0) { 
-    m_sprite.setTexture(Player::player_texture);
->>>>>>> 9214b69 (intermédiaire - problèmes d'affichage)
 }
 
 void Player::startJump(Board &board){   

@@ -5,7 +5,7 @@
 
 #include <SFML/Graphics.hpp>
 #include <vector>
-#include <math.h>
+#include <random>
 #include "PlatformGenerator.hpp"
 
 class Player;
@@ -16,6 +16,8 @@ class Board {
     double m_score;
     std::vector<Player> m_players;
     std::vector<Platform> m_platforms;
+    std::default_random_engine m_random_generator;    
+    std::uniform_real_distribution<> m_real_distrib;
     PlatformGenerator m_platform_generator;
     void addPlatform(Platform &platform);
     static sf::Font font;
@@ -59,14 +61,9 @@ class Board {
     /**
      * @brief Returns the speed of the game, in horizontal-div-per-second
      */
-    double getGameSpeed() const {
-        //10 seconds for the right-most point of the screen to disappear on the left.
-        return (1 + log(m_score / 50 + 1)) * TOTAL_HORIZONTAL_DIV / 10.0; //TODO: increase with score
-    }
+    double getGameSpeed() const;
 
-    double getScore() const {
-        return m_score;
-    }
+    double getScore() const;
 
     /**
      * @brief Updates the game
@@ -95,7 +92,7 @@ class Board {
 
     void draw(sf::RenderWindow &window);
 
-    double randDouble(double min, double max, int precision=3);
+    double randDouble(double min, double max);
 
     bool needsNewPlatform() const;
     

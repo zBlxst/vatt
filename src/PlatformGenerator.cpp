@@ -3,6 +3,9 @@
 #include "Player.hpp"
 #include <unistd.h>
 #include <chrono>
+#ifdef _DEBUG
+#include <iostream>
+#endif
 
 const Length PlatformGenerator::PLAYER_MAX_Y = Length(Board::TOTAL_VERTICAL_DIV - Platform::PLATFORM_HEIGHT);
 const Length PlatformGenerator::PLAYER_MIN_Y = Length(Board::PLAYER_HEIGHT * 1.5);
@@ -54,7 +57,6 @@ void PlatformGenerator::startGeneration(){
         return;
     }
     m_generating = true;
-    m_last_platform = m_board.getLastPlatform();
     m_generator = std::thread(&PlatformGenerator::generatePlatform, this);
 }
 
@@ -97,14 +99,13 @@ void PlatformGenerator::generatePlatform(){
     
     // The function relies on the template class Quantity<L, T> (and Scalar, Length, Time, Speed, Acceleration)
     // to provide compile-time dimensional analysis in order to ensure
-    // that all the physical formulas are homogeneous (see include/physics/Quantity.hpp).
+    // that all the physical formulas are homogeneous (see include/calc/Quantity.hpp).
     
-    const Platform &last_plat = m_last_platform;
+    const Platform &last_plat = m_board.getLastPlatform();
 
     const Speed v_x = Speed(m_board.getGameSpeed());   
 
     const Length y_0 = Length(last_plat.getY());
-    const Length x_0 = Length(last_plat.getRight() - Board::PLAYER_WIDTH);
 
     // 1)
     Length min_y = y_0 + H_MAX;
@@ -163,9 +164,15 @@ void PlatformGenerator::generatePlatform(){
     double left = expected_hit_dx.requireRealValue();
     double right = expected_hit_dx.requireRealValue() + m_board.randDouble(Board::TOTAL_HORIZONTAL_DIV * 0.1, Board::TOTAL_HORIZONTAL_DIV * 0.4);
     
+    const Length x_0 = Length(last_plat.getRight() - Board::PLAYER_WIDTH);
+
     const Platform newPlatform(x_0.requireRealValue() + left, y.requireRealValue(), right - left, Platform::PLATFORM_HEIGHT);
    
-    m_last_platform = newPlatform;
+#ifdef _DEBUG
+    std::cout << "new platform" << newPlatform << std::endl;
+#endif
+
+
     m_board.addPlatform(newPlatform);
 
     generatePlatform();

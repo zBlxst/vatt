@@ -27,7 +27,9 @@ void Board::loadAssets(){
     Player::loadAssets();
 }
 
-Board::Board(unsigned int seed, unsigned int num_players /*= 1*/) :  m_score(0), m_platform_generator(*this)
+Board::Board(unsigned int seed, unsigned int num_players /*= 1*/) : m_score(0),
+                                                                    m_random_generator(seed),
+                                                                    m_platform_generator(*this)
 {
     if(num_players == 0){
         throw "There must be at least one player";
@@ -36,13 +38,11 @@ Board::Board(unsigned int seed, unsigned int num_players /*= 1*/) :  m_score(0),
         throw "Multiplayer not yet implemented"; //TODO
     }   
 
-    srand(seed);
-
     const int width = Board::TOTAL_HORIZONTAL_DIV;
     const int height = Board::TOTAL_VERTICAL_DIV;
 
-    const double player_x = width / 50.0;
-    const double player_y = height * 0.9 - PLAYER_HEIGHT;
+    const float player_x = width / 50.0;
+    const float player_y = height * 0.9 - PLAYER_HEIGHT;
     //TODO: In multiplayer mode: Should not use the same start location for each player
 
     for(unsigned int i = 0; i < num_players; i++){
@@ -63,11 +63,21 @@ Board::~Board(){
     m_platform_generator.stopGeneration();
 }
 
+double Board::getGameSpeed() const {
+    //10 seconds for the right-most point of the screen to disappear on the left.
+    return (1 + log(m_score / 50 + 1)) * TOTAL_HORIZONTAL_DIV / 10.0; //TODO: increase with score
+}
+
+double Board::getScore() const {
+    return m_score;
+}
+
 bool Board::isOnAPlatform(const Player &player, Platform *ret_platform) const {
     for(const Platform &platform : m_platforms){
         if(platform.getX() <= player.getRight()
                 && platform.getRight() >= player.getX()
-                && platform.getY() == player.getBottom() + FLOOR_POSITION){
+                && platform.getY() > player.getBottom()
+                && platform.getY() <= player.getBottom() + FLOOR_POSITION){
             if(ret_platform != NULL){
                 *ret_platform = platform;
             }
@@ -117,7 +127,14 @@ bool Board::tick(double elapsed) {
    
     m_score += elapsed;
   
-    while(needsPlatformCritical());
+    while(needsPlatformCritical())
+#if _DEBUG
+    {
+        std::cout << "Unexpectedly waiting for platforms to be generated!" << std::endl;
+    }
+#else
+;
+#endif
   
     return alive;
 
@@ -175,10 +192,7 @@ void Board::draw(sf::RenderWindow &window){
 
 }
 
-double Board::randDouble(double min, double max, int precision){
-    if(precision < 0){
-        throw "Precision cannot be negative";
-    }
+double Board::randDouble(double min, double max){
     if(min == max){
         return min;
     }
@@ -189,12 +203,9 @@ double Board::randDouble(double min, double max, int precision){
          throw "Min must be lower than max.";
     }
 
-    long mult = pow(10, precision);    
-    long modulo = (int)(mult * (max - min));
+    return m_real_distrib(m_random_generator, 
+                        std::uniform_real_distribution<>::param_type(min, max));
 
-    long rnd = rand() * ((long)RAND_MAX + 1) + rand();
-
-    return min + (rnd % modulo) / (double)mult;
 }
 
 bool Board::needsNewPlatform() const {
