@@ -30,7 +30,7 @@ CXX:= g++ # it is g++ by default, but good to know the option
 # pre-compilation flags
 override CPPFLAGS += -I include
 # compile flags
-override CXXFLAGS += -Wall
+override CXXFLAGS += -Wall -std=c++17
 
 # linker (g++ is fine, just in case we want it to be custom)
 LD := $(CXX)

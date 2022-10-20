@@ -123,6 +123,7 @@ void PlatformGenerator::generatePlatform(){
     // 3)
 
     Time T_p(0);
+
     if(will_need_jump) {
         // 3.a)
 
@@ -155,7 +156,7 @@ void PlatformGenerator::generatePlatform(){
         T_p = randQuantity(min_hit_dt, max_hit_dt);
     } else{
         // 3.b)
-        T_p = (2 * (y - y_0) / g).sqrt();
+        T_p = (2 * (y - y_0) / g).sqrt() + Length(Board::PLAYER_WIDTH) / v_x;
     }
 
     Length expected_hit_dx = v_x * T_p;
@@ -167,11 +168,6 @@ void PlatformGenerator::generatePlatform(){
     const Length x_0 = Length(last_plat.getRight() - Board::PLAYER_WIDTH);
 
     const Platform newPlatform(x_0.requireRealValue() + left, y.requireRealValue(), right - left, Platform::PLATFORM_HEIGHT);
-   
-#ifdef _DEBUG
-    std::cout << "new platform" << newPlatform << std::endl;
-#endif
-
 
     m_board.addPlatform(newPlatform);
 

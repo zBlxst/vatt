@@ -7,6 +7,7 @@
 #include <vector>
 #include <random>
 #include "PlatformGenerator.hpp"
+#include <thread>
 
 class Player;
 class Platform;
@@ -14,22 +15,27 @@ class Platform;
 class Board {
     private:   
     double m_score;
+    bool m_alive;
+    bool m_running;
     std::vector<Player> m_players;
     std::vector<Platform> m_platforms;
     std::default_random_engine m_random_generator;    
     std::uniform_real_distribution<> m_real_distrib;
     PlatformGenerator m_platform_generator;
-    void addPlatform(Platform &platform);
+    std::thread m_looper;
     static sf::Font font;
     static sf::Texture background_texture;
     sf::Sprite m_backgroundSprite;
     sf::Sprite getBackgroundSprite(sf::RenderWindow &window);
+    bool tick(double elapsed);
+    void game_loop();
+
 
     bool needsPlatformCritical() const;
 
     public:
     
-    Board(unsigned int seed, unsigned int num_player = 1);
+    Board(unsigned int seed = 0, unsigned int num_player = 1);
     ~Board();
 
     static void loadAssets();
@@ -65,15 +71,6 @@ class Board {
 
     double getScore() const;
 
-    /**
-     * @brief Updates the game
-     * 
-     * @param elapsed 
-     * @return true if the game may continue
-     * @return false if the player has lost 
-     */
-    bool tick(double elapsed);
-
     Player &getPlayer(int id);
     /**
      * @brief Returns true if the player is lying on a platform,
@@ -99,6 +96,14 @@ class Board {
     const Platform &getLastPlatform() const;
     
     void addPlatform(const Platform &platform);
+
+    void startGame();
+    void stopGame();
+    void pauseGame();
+    void resumeGame();
+    void pauseOrResumeGame();
+
+    bool isAlive();
 
 };
 

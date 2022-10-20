@@ -40,6 +40,12 @@ class Platform : public RectangleEntity {
     static Platform nextPlatform(Platform &previousPlatform, Board &board);
     
     sf::Sprite getSprite(sf::RenderWindow &window) { return RectangleEntity::getSprite(window); }
+
+#ifdef _TEST_PG_1 //TODO!
+    bool m_should_jump;
+    double m_exp_gliding_time;
+#endif
+
 };
 
 #ifdef _DEBUG

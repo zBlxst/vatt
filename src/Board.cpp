@@ -5,13 +5,9 @@
 #include "PlatformGenerator.hpp"
 #include <cmath>
 
-<<<<<<< HEAD
-#include <SFML/Graphics.hpp>
-=======
-#ifdef _DEBUG
+#include <chrono>
 #include <iostream>
 #endif
->>>>>>> 9214b69 (intermédiaire - problèmes d'affichage)
 
 sf::Font Board::font;
 sf::Texture Board::background_texture;
@@ -37,6 +33,12 @@ Board::Board(unsigned int seed, unsigned int num_players /*= 1*/) : m_score(0),
     if(num_players != 1){
         throw "Multiplayer not yet implemented"; //TODO
     }   
+
+    if(seed == 0){
+        auto now = std::chrono::system_clock::now().time_since_epoch();
+        seed = (unsigned int)std::chrono::duration_cast<std::chrono::seconds>(now).count();
+        m_random_generator.seed(seed);
+    }
 
     const int width = Board::TOTAL_HORIZONTAL_DIV;
     const int height = Board::TOTAL_VERTICAL_DIV;
@@ -98,7 +100,13 @@ bool Board::isCollidingPlatform(const Player &player, Platform *ret_platform) co
     }
     return false;
 }
-
+/**
+ * @brief Updates the game
+ * 
+ * @param elapsed 
+ * @return true if the game may continue
+ * @return false if the player has lost 
+ */
 bool Board::tick(double elapsed) {
     double speed = elapsed * getGameSpeed();
 
@@ -214,4 +222,60 @@ bool Board::needsNewPlatform() const {
 
 bool Board::needsPlatformCritical() const {
     return m_platforms.back().getRight() <= Board::TOTAL_HORIZONTAL_DIV;
+}
+
+void Board::game_loop(){
+    TimePoint last_tick = SystemClock::now();
+    while(m_alive){  
+        TimePoint cur_time = SystemClock::now();
+        std::chrono::duration<double> elapsed = cur_time - last_tick;
+        if(!tick(elapsed.count())){
+            std::cout << "Lost the game" << std::endl;
+            m_alive = false;
+        }
+
+        if(m_alive && !m_running){
+            while(m_alive && !m_running);
+            last_tick = SystemClock::now();
+        }else{
+            last_tick = cur_time;
+        }
+       
+
+    }
+}
+
+void Board::startGame(){
+    if(m_alive){
+        return;
+    }
+    if(m_score > 0){
+        throw "Game already started";
+    }
+
+    m_alive = true;
+    m_running = true;
+
+    m_looper = std::thread(&Board::game_loop, this);
+}
+
+void Board::stopGame(){
+    m_alive = false;
+    if(m_looper.joinable()){
+        m_looper.join();
+    }
+}
+
+void Board::pauseGame(){
+    m_running = false;
+}
+void Board::resumeGame(){
+    m_running = true;
+}
+void Board::pauseOrResumeGame(){
+    m_running = !m_running;
+}
+
+bool Board::isAlive(){
+    return m_alive;
 }
