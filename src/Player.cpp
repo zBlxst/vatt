@@ -13,7 +13,7 @@ Player::Player(float x, float y, float width, float height) :
     this->m_graphic_component.loadAssets();
 }
 
-void Player::startJump(Board &board){   
+void Player::startJump(GameManager &board){   
     if(m_rolling){
         return;
     }
@@ -25,7 +25,7 @@ void Player::startJump(Board &board){
     //Cannot jump if the player is not on the ground.
 }
 
-void Player::stopJump(Board &board){
+void Player::stopJump(GameManager &board){
     m_gliding = 0;
 }
 
@@ -35,14 +35,14 @@ void Player::stopJump(Board &board){
  * @param new_y The vertical coordinate the player must move to.
  * Should be computed with m_speed_y
  */
-void Player::fall(Board &board, double new_y){
+void Player::fall(GameManager &board, float new_y){
  
     Platform platform = Platform::dummyPlatform();  
 
     if(board.isOnAPlatform(*this, &platform) && m_speed_y > 0){
         if(m_rolling){
             setHeight(m_base_height / 2);
-            setY(platform.getY() - getHeight() - Board::FLOOR_POSITION); 
+            setY(platform.getY() - getHeight() - GameManager::FLOOR_POSITION); 
         }
         m_speed_y = 0; 
         m_fall_rolling = false;
@@ -56,10 +56,10 @@ void Player::fall(Board &board, double new_y){
     if(board.isCollidingPlatform(test, &platform)){
         if (platform.getBottom() <= getY()){
             //Below the platform, cannot go through it.
-            new_y = platform.getBottom() + Board::FLOOR_POSITION;
+            new_y = platform.getBottom() + GameManager::FLOOR_POSITION;
         }else if(platform.getY() >= getY()) {
             //The player is on a platform again
-            new_y = platform.getY() - getHeight() - Board::FLOOR_POSITION;
+            new_y = platform.getY() - getHeight() - GameManager::FLOOR_POSITION;
         }
         m_speed_y = 0;
     }
@@ -68,11 +68,11 @@ void Player::fall(Board &board, double new_y){
 
 }
 
-bool Player::tick(Board &board, double elapsed){
+bool Player::tick(GameManager &board, double elapsed){
     
     fall(board, getY() + m_speed_y * elapsed); 
     
-    m_speed_y += Board::GRAVITY_ACCELERATION * elapsed;
+    m_speed_y += GameManager::GRAVITY_ACCELERATION * elapsed;
     if(m_gliding > 0){
         m_speed_y -= m_gliding * elapsed;
         m_gliding -= Player::BASE_GLIDE_POWER * elapsed / Player::MAX_GLIDE_DURATION;
@@ -84,7 +84,7 @@ bool Player::tick(Board &board, double elapsed){
     }
 
   
-    return getY() <= Board::TOTAL_VERTICAL_DIV;
+    return getY() <= GameManager::TOTAL_VERTICAL_DIV;
 }
 
 sf::Sprite Player::getScaledSprite(sf::FloatRect scaled_rect) {
@@ -96,14 +96,14 @@ sf::Sprite Player::getScaledSprite(sf::FloatRect scaled_rect) {
     return m_sprite;
 }
 
-void Player::startRoll(Board &board){
+void Player::startRoll(GameManager &board){
     if(m_gliding > 0){
         return;
     }
     m_rolling = true;
 }
 
-void Player::stopRoll(Board &board){
+void Player::stopRoll(GameManager &board){
     m_rolling = false;
     setY(getBottom() - m_base_height);
     setHeight(m_base_height);

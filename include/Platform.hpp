@@ -5,7 +5,7 @@
 
 #include "RectangleEntity.hpp"
 
-class Board;
+class GameManager;
 
 class Platform : public RectangleEntity {
     private:
@@ -37,7 +37,7 @@ class Platform : public RectangleEntity {
      * jumping from the preceding platforms. 
      * @param board 
      */
-    static Platform nextPlatform(Platform &previousPlatform, Board &board);
+    static Platform nextPlatform(Platform &previousPlatform, GameManager &board);
     
     sf::Sprite getSprite(sf::RenderWindow &window) { return RectangleEntity::getSprite(window); }
 

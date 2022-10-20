@@ -28,7 +28,7 @@ class PlatformGenerator {
     static const Length getMaxYVar();
     static const Length H_MAX;
 
-    Board &m_board;
+    GameManager &m_board;
     std::thread m_generator;
     bool m_generating = false;
 
@@ -37,7 +37,7 @@ class PlatformGenerator {
     void generatePlatform();    
     
     public:
-    PlatformGenerator(Board &board) : m_board(board) {};
+    PlatformGenerator(GameManager &board) : m_board(board) {};
     void startGeneration();
     void stopGeneration();
 

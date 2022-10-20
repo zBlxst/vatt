@@ -12,7 +12,7 @@
 class Player;
 class Platform;
 
-class Board {
+class GameManager {
     private:   
     double m_score;
     bool m_alive;
@@ -32,11 +32,13 @@ class Board {
 
 
     bool needsPlatformCritical() const;
+    void notifyKeyPressed(const sf::Keyboard::Key &);
+    void notifyKeyReleased(const sf::Keyboard::Key &);
 
     public:
     
-    Board(unsigned int seed = 0, unsigned int num_player = 1);
-    ~Board();
+    GameManager(unsigned int seed = 0, unsigned int num_player = 1);
+    ~GameManager();
 
     static void loadAssets();
 
@@ -104,6 +106,8 @@ class Board {
     void pauseOrResumeGame();
 
     bool isAlive();
+
+    void notifyEvent(const sf::Event &);
 
 };
 

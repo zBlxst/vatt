@@ -14,7 +14,7 @@ override SRC :=	src/Transform.cpp \
 		src/Platform.cpp \
 		src/PlatformGenerator.cpp \
 		src/Platform.cpp \
-		src/Board.cpp \
+		src/GameManager.cpp \
 		src/main.cpp 
 
 # the corresponding binary files

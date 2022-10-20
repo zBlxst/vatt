@@ -1,7 +1,7 @@
 // -*- lsst-c++ -*-
 
 #include "RectangleEntity.hpp"
-#include "Board.hpp"
+#include "GameManager.hpp"
 
 bool RectangleEntity::isColliding(const RectangleEntity &other) const {
     return m_x + m_width >= other.getX() && m_y + m_height >= other.getY() && other.getX() + other.getWidth() >= m_x && other.getY() + other.getHeight() >= m_y;
@@ -54,8 +54,8 @@ float RectangleEntity::getBottom() const {
 
 sf::FloatRect RectangleEntity::scale(sf::RenderWindow &window) const {
     sf::Vector2u windowSize = window.getSize();
-    float scale_X = (float)windowSize.x / Board::TOTAL_HORIZONTAL_DIV;
-    float scale_Y = (float)windowSize.y / Board::TOTAL_VERTICAL_DIV;
+    float scale_X = (float)windowSize.x / GameManager::TOTAL_HORIZONTAL_DIV;
+    float scale_Y = (float)windowSize.y / GameManager::TOTAL_VERTICAL_DIV;
     return sf::FloatRect(scale_X * m_x, scale_Y * m_y, scale_X * m_width, scale_Y * m_height);
 }
 

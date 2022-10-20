@@ -5,8 +5,7 @@
 
 #include "RectangleEntity.hpp"
 #include "Platform.hpp"
-#include "Board.hpp"
-#include "GraphicComponent.hpp"
+#include "GameManager.hpp"
 
 class Player : public RectangleEntity {
     private:
@@ -20,7 +19,7 @@ class Player : public RectangleEntity {
     static sf::Texture player_texture;
     sf::Sprite m_sprite;
 
-    void fall(Board &board, float new_y);
+    void fall(GameManager &board, float new_y);
 
     protected:
     sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
@@ -34,12 +33,12 @@ class Player : public RectangleEntity {
      * @brief Initial vertical speed when initiating a jump (in vertical div per second)
      * 
      */
-    static double constexpr BASE_JUMP_SPEED = 0.4 * Board::TOTAL_VERTICAL_DIV;
+    static double constexpr BASE_JUMP_SPEED = 0.4 * GameManager::TOTAL_VERTICAL_DIV;
     /**
      * @brief Glide power, in vertical div per second square
      * 
      */
-    static double constexpr BASE_GLIDE_POWER = 0.9 * Board::GRAVITY_ACCELERATION;
+    static double constexpr BASE_GLIDE_POWER = 0.9 * GameManager::GRAVITY_ACCELERATION;
     /**
      * @brief Maximum gliding duration (in seconds).
      */
@@ -50,32 +49,23 @@ class Player : public RectangleEntity {
      */
     static double constexpr ROLL_FALL_SPEED = 0 * Board::TOTAL_VERTICAL_DIV;
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-    GraphicComponent m_graphic_component;
-
-    /**
-     * @brief Creates a new player and append it to allInstances.
-     */
-    static void createPlayer(float x, float y, float width, float height);
-  
     int getPlayerId() const;
 
     /**
      * @brief Makes the player jump (or glide if they are already in the air)
      */
-    void startJump(Board &board);
+    void startJump(GameManager &board);
 
     /**
      * @brief Makes the player stop gliding.
      * 
      * @param board 
      */
-    void stopJump(Board &board);
+    void stopJump(GameManager &board);
 
-    void startRoll(Board &board);
+    void startRoll(GameManager &board);
 
-    void stopRoll(Board &board);
+    void stopRoll(GameManager &board);
 
     /**
      * @brief Updates the player depending on the elapsed time (since last update)
@@ -83,7 +73,7 @@ class Player : public RectangleEntity {
      * @param elapsed 
      * @return false If the player has fallen out the game (true otherwise)
      */
-    bool tick(Board &board, double elapsed);
+    bool tick(GameManager &board, double elapsed);
     
 };
 

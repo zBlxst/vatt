@@ -1,5 +1,5 @@
 #include "PlatformGenerator.hpp"
-#include "Board.hpp"
+#include "GameManager.hpp"
 #include "Player.hpp"
 #include <unistd.h>
 #include <chrono>
@@ -7,11 +7,11 @@
 #include <iostream>
 #endif
 
-const Length PlatformGenerator::PLAYER_MAX_Y = Length(Board::TOTAL_VERTICAL_DIV - Platform::PLATFORM_HEIGHT);
-const Length PlatformGenerator::PLAYER_MIN_Y = Length(Board::PLAYER_HEIGHT * 1.5);
+const Length PlatformGenerator::PLAYER_MAX_Y = Length(GameManager::TOTAL_VERTICAL_DIV - Platform::PLATFORM_HEIGHT);
+const Length PlatformGenerator::PLAYER_MIN_Y = Length(GameManager::PLAYER_HEIGHT * 1.5);
 const Speed PlatformGenerator::V_JMP = Speed(-Player::BASE_JUMP_SPEED);
 
-const Acceleration PlatformGenerator::g = Acceleration(Board::GRAVITY_ACCELERATION);
+const Acceleration PlatformGenerator::g = Acceleration(GameManager::GRAVITY_ACCELERATION);
 const Acceleration PlatformGenerator::G_0 = Acceleration(-Player::BASE_GLIDE_POWER);
 const Time PlatformGenerator::T_max = Time(Player::MAX_GLIDE_DURATION);
 const Time PlatformGenerator::T_1 = -V_JMP / g;
@@ -156,16 +156,16 @@ void PlatformGenerator::generatePlatform(){
         T_p = randQuantity(min_hit_dt, max_hit_dt);
     } else{
         // 3.b)
-        T_p = (2 * (y - y_0) / g).sqrt() + Length(Board::PLAYER_WIDTH) / v_x;
+        T_p = (2 * (y - y_0) / g).sqrt() + Length(GameManager::PLAYER_WIDTH) / v_x;
     }
 
     Length expected_hit_dx = v_x * T_p;
 
     // 4)
     double left = expected_hit_dx.requireRealValue();
-    double right = expected_hit_dx.requireRealValue() + m_board.randDouble(Board::TOTAL_HORIZONTAL_DIV * 0.1, Board::TOTAL_HORIZONTAL_DIV * 0.4);
+    double right = expected_hit_dx.requireRealValue() + m_board.randDouble(GameManager::TOTAL_HORIZONTAL_DIV * 0.1, GameManager::TOTAL_HORIZONTAL_DIV * 0.4);
     
-    const Length x_0 = Length(last_plat.getRight() - Board::PLAYER_WIDTH);
+    const Length x_0 = Length(last_plat.getRight() - GameManager::PLAYER_WIDTH);
 
     const Platform newPlatform(x_0.requireRealValue() + left, y.requireRealValue(), right - left, Platform::PLATFORM_HEIGHT);
 
