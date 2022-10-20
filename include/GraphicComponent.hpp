@@ -1,14 +1,15 @@
 #include <SFML/Graphics.hpp>
 #include <filesystem>
 
+#include <Transform.hpp>
+
 class GraphicComponent {
 
     public:
         GraphicComponent(std::filesystem::path path);
         
         // this is only temporary and we need to create a Transform class asap
-        int m_x_pos;
-        int m_y_pos;
+        Transform m_transform;
 
 
         void loadAssets();
