@@ -1,5 +1,5 @@
 // -*- lsst-c++ -*-
-
+#include <SFML/Config.hpp>
 #include <SFML/Graphics.hpp>
 #include <thread>
 #include <chrono>
@@ -30,8 +30,7 @@ void loadAssets(){
 }
 
 int main()
-{
-
+{ 
     loadAssets();
 
     sf::ContextSettings settings;

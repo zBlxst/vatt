@@ -2,7 +2,7 @@
 #include <filesystem>
 #include "GraphicComponent.hpp"
 
-GraphicComponent::GraphicComponent(std::filesystem::path path): m_path(path) {}
+GraphicComponent::GraphicComponent(filesystem_path path): m_path(path) {}
 
 void GraphicComponent::loadAssets() {
     // for now we assume that the graphic component only has a single sprite and a single texture to load
