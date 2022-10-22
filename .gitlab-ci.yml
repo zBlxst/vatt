@@ -15,5 +15,5 @@ format:
   script:
     - ls -la /usr/local/bin
     - echo "testing code formatting ..."
-    - find src -name "*.cpp" -name "*.hpp" -exec clang-format --dry-run --Werror {} +
+    - find . \(src -name "*.cpp" -or -name "*.hpp"\) -exec clang-format --dry-run --Werror {} +
     - echo "formatting successful!"
