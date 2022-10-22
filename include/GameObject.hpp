@@ -7,7 +7,7 @@ class GameObject {
 
     public:
         Transform m_transform;
-        std::vector<std::shared_ptr<Component>> getComponentList();
+        const std::vector<std::shared_ptr<Component>> getComponentList();
         void addComponent(std::shared_ptr<Component> new_component);
 
     private:

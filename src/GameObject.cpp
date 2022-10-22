@@ -2,7 +2,7 @@
 #include <vector>
 #include <memory>
 
-std::vector<std::shared_ptr<Component>> GameObject::getComponentList() {
+const std::vector<std::shared_ptr<Component>> GameObject::getComponentList() {
     return m_components;
 }
 
