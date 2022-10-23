@@ -16,7 +16,7 @@ class Platform : public RectangleEntity {
     sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
 
     public:    
-    Platform(float x, float y, float width, float height);
+    Platform(double x, double y, double width, double height);
 
     static void loadAssets();
 
@@ -41,20 +41,14 @@ class Platform : public RectangleEntity {
     
     sf::Sprite getSprite(sf::RenderWindow &window) { return RectangleEntity::getSprite(window); }
 
-#ifdef _TEST_PG_1 //TODO!
-    bool m_should_jump;
-    double m_exp_gliding_time;
+#ifdef _TEST
+    bool _test_should_jump;
+    double _test_exp_gliding_time;
+    double _test_exp_landing_time;
 #endif
 
 };
 
-#ifdef _DEBUG
-inline std::ostream &operator<<(std::ostream &os, const Platform &rhs){
-    os << "Platform{" << std::to_string(rhs.getX()) << ";" << std::to_string(rhs.getY())
-         << ";" << std::to_string(rhs.getWidth()) << ";" << std::to_string(rhs.getHeight()) << "}";
-    return os;
-}
-#endif
 
 #endif
 

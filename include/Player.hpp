@@ -6,6 +6,10 @@
 #include "RectangleEntity.hpp"
 #include "Platform.hpp"
 #include "GameManager.hpp"
+#ifdef _TEST
+#include <map>
+#include <tuple>
+#endif
 
 class Player : public RectangleEntity {
     private:
@@ -19,13 +23,13 @@ class Player : public RectangleEntity {
     static sf::Texture player_texture;
     sf::Sprite m_sprite;
 
-    void fall(GameManager &board, float new_y);
+    void fall(GameManager &board, double new_y);
 
     protected:
     sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
 
     public:    
-    Player(float x, float y, float width, float height);
+    Player(double x, double y, double width, double height);
 
     static void loadAssets();
   
@@ -52,16 +56,16 @@ class Player : public RectangleEntity {
     int getPlayerId() const;
 
     /**
-     * @brief Makes the player jump (or glide if they are already in the air)
+     * @brief Makes the player jump. Then, the player will glide for
+     * T_max or until stopJump is called.
      */
-    void startJump(GameManager &board);
+    void startJump(GameManager &board) noexcept;
 
     /**
      * @brief Makes the player stop gliding.
-     * 
      * @param board 
      */
-    void stopJump(GameManager &board);
+    void stopJump(GameManager &board) noexcept;
 
     void startRoll(GameManager &board);
 
@@ -74,7 +78,7 @@ class Player : public RectangleEntity {
      * @return false If the player has fallen out the game (true otherwise)
      */
     bool tick(GameManager &board, double elapsed);
-    
+
 };
 
 #endif

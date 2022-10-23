@@ -15,7 +15,7 @@ void Platform::loadAssets(){
     Platform::platform_texture.setRepeated(true);
 }
 
-Platform::Platform(float x, float y, float width, float height) : RectangleEntity(x, y, width, height) {
+Platform::Platform(double x, double y, double width, double height) : RectangleEntity(x, y, width, height) {
     m_sprite.setTexture(Platform::platform_texture);
 }
 Platform Platform::dummyPlatform() { return Platform(0,0,0,0); }

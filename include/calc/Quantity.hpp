@@ -10,6 +10,7 @@
 #endif
 
 #undef I //Conflicts with SFML (key I)
+class Scalar;
 
 template<int LengthDim, int TimeDim> 
 class Quantity 
@@ -20,6 +21,7 @@ class Quantity
     public:
     template <int, int>
     friend class Quantity;
+    friend class Scalar;
 
    // Quantity() : m_value(0) {};
     explicit Quantity(const std::complex<double> val) : m_value(val) { };
@@ -67,6 +69,8 @@ class Quantity
     
         if(K == 2){
             return Quantity<LengthDim / (int) K, TimeDim / (int) K>(std::sqrt(m_value));
+        }else if(K == 3 && isReal()) {
+            return Quantity<LengthDim / (int) K, TimeDim / (int) K>(std::cbrt(requireRealValue()));
         }else{
             return Quantity<LengthDim / (int) K, TimeDim / (int) K>(std::pow(m_value, 1.0 / K));
         }
@@ -142,6 +146,30 @@ class Scalar : public Quantity<0, 0> {
     Scalar(double value) : Quantity(value) {};
     Scalar(const std::complex<double> value) : Quantity(value) {};
     Scalar(const Quantity<0, 0> value) : Quantity(value) {};
+
+    const Scalar cos() const {
+        return Scalar(std::cos(m_value));
+    }
+    
+    const Scalar acos() const{
+        return Scalar(std::acos(m_value));
+    } 
+    
+    const Scalar operator+(const double &rhs) const{
+        return Scalar(m_value + rhs);
+    }
+    const Scalar operator-(const double &rhs) const {
+        return Scalar(m_value - rhs);
+    }
+    
+    const Scalar operator+(const std::complex<double> &rhs) const{
+        return Scalar(m_value + rhs);
+    }
+    const Scalar operator-(const std::complex<double> &rhs) const {
+        return Scalar(m_value - rhs);
+    }
+
+
 };
 
 typedef Quantity<1, 0> Length;

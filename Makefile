@@ -7,8 +7,11 @@ BUILDDIR:= target
 
 # the files to compile
 # ADD NEWLY CREATED FILES HERE:
+
 override SRC :=	src/Transform.cpp \
 		src/GraphicComponent.cpp \
+		src/TimeManager.cpp \
+		src/GameWindow.cpp \
 		src/RectangleEntity.cpp \
 		src/Player.cpp \
 		src/Platform.cpp \
@@ -17,13 +20,23 @@ override SRC :=	src/Transform.cpp \
 		src/GameManager.cpp \
 		src/main.cpp 
 
+
+#test files to compile
+#only compiled when using "make test"
+# ADD NEWLY CREATED TESTS HERE:
+override TESTS := test/Test.cpp \
+		test/CommandLineParser.cpp \
+		test/TestPlatformGeneration.cpp \
+		test/TestJump.cpp
+
+
 # the corresponding binary files
 # they are obtained by replacing (syntactically) all instances of .cpp by .o
 override OBJ :=	$(SRC:%.cpp=$(BUILDDIR)/%.o)
+override TESTS_OBJ := $(TESTS:%.cpp=$(BUILDDIR)/%.o)
+
 # name of the project
 NAME := vatt
-
-
 
 # compiler
 CXX:= g++ # it is g++ by default, but good to know the option
@@ -42,22 +55,49 @@ override LDFLAGS += -pthread
 # lmsfhqsdmjf
 override RM := rm -rf
 
-# the default rule for the makefile (must be the first one)
-all:  $(NAME)
+CYELLOW := $(shell echo -e "\033[1;33m")
+CRED := $(shell echo -e "\033[1;31m")
+CRESET := $(shell echo -e "\033[0m")
 
-debug: 
-	${MAKE} CXXFLAGS="-g -D_DEBUG" LDFLAGS=-g 
+# the default rule for the makefile (must be the first one)
+all: $(NAME)
+
+debug: override CPPFLAGS += -D_DEBUG
+debug: override CXXFLAGS += -g
+debug: $(NAME)
+	$(warning $(CYELLOW) WARNING: \
+	You've compiled a debug binary. Make sure to clean \
+	the project before building a release. $(CRESET))
+
+test: override CPPFLAGS += -D_TEST -D_DEBUG
+test: override CXXFLAGS += -g
+test: $(NAME)_test
+	$(warning $(CYELLOW)WARNING: \
+	You've compiled the sources with tests included. \
+	The binary also contains debug information. \
+	Make sure to clean the project before building a release. \
+	$(CRESET))
 
 # main rule for the project
 # the $^ sign means that all dependencies are compiled
 # the -o option refers to the linkage step
 # $@ means the resulting binary will be named NAME
 $(NAME): $(OBJ)
+	@if [ -d "target/test" ]; then \
+		echo "$(CRED)ERROR: Your build is corrupt \
+(tests unexpectedly found under ./target/). \
+You must clean the project ('make clean') before building a release. \
+				$(CRESET)"; \
+				exit 1; \
+	fi
+	$(LD) $(LDFLAGS) $^ -o $@ $(LDLIBS) 
+
+$(NAME)_test: $(OBJ) $(TESTS_OBJ)
 	$(LD) $(LDFLAGS) $^ -o $@ $(LDLIBS) 
 
 # cleans up everything nicely
 clean:
-	$(RM) $(BUILDDIR) $(NAME)
+	$(RM) $(BUILDDIR) $(NAME) $(NAME)_test
 
 
 # rules in order to correctly take into account the .hpp files
@@ -68,7 +108,7 @@ $(BUILDDIR)/%.o: %.cpp
 
 
 # the targets that do not generate binaries
-.PHONY := all clean
+.PHONY := all clean debug test
 
 -include $(OBJ:.o=.d)
 

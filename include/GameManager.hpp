@@ -7,6 +7,7 @@
 #include <vector>
 #include <random>
 #include "PlatformGenerator.hpp"
+#include "TimeManager.hpp"
 #include <thread>
 
 class Player;
@@ -14,9 +15,13 @@ class Platform;
 
 class GameManager {
     private:   
-    double m_score;
-    bool m_alive;
-    bool m_running;
+    double m_score = 0;
+    bool m_alive = false;
+    bool m_running = false;
+#ifdef _TEST
+    bool m_player_running = true;
+#endif
+    TimeManager m_time_manager;
     std::vector<Player> m_players;
     std::vector<Platform> m_platforms;
     std::default_random_engine m_random_generator;    
@@ -30,13 +35,11 @@ class GameManager {
     bool tick(double elapsed);
     void game_loop();
 
-
     bool needsPlatformCritical() const;
     void notifyKeyPressed(const sf::Keyboard::Key &);
     void notifyKeyReleased(const sf::Keyboard::Key &);
 
     public:
-    
     GameManager(unsigned int seed = 0, unsigned int num_player = 1);
     ~GameManager();
 
@@ -61,15 +64,13 @@ class GameManager {
     static double constexpr GRAVITY_ACCELERATION = TOTAL_VERTICAL_DIV / 2.0;
 
     /**
-     * @brief Margin between the top of a platform and the bottom of a player lying on it.
-     * Unit: vertical div (screen independent).
-     */
-    static double constexpr FLOOR_POSITION = 0.01;
-
-    /**
      * @brief Returns the speed of the game, in horizontal-div-per-second
      */
     double getGameSpeed() const;
+
+#ifdef _TEST
+    void stopRunning();
+#endif
 
     double getScore() const;
 
@@ -95,19 +96,22 @@ class GameManager {
 
     bool needsNewPlatform() const;
     
-    const Platform &getLastPlatform() const;
+    Platform &getLastPlatform();
     
     void addPlatform(const Platform &platform);
 
     void startGame();
-    void stopGame();
-    void pauseGame();
-    void resumeGame();
-    void pauseOrResumeGame();
+    void stopGame() noexcept;
+    void pauseGame() noexcept;
+    void resumeGame() noexcept;
+    void pauseOrResumeGame() noexcept;
 
     bool isAlive();
 
     void notifyEvent(const sf::Event &);
+
+    TimeManager &getTimeManager();
+    void setTimeManager(const TimeManager &timeManager);
 
 };
 
