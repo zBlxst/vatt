@@ -9,6 +9,7 @@
 #include "PlatformGenerator.hpp"
 #include "TimeManager.hpp"
 #include <thread>
+#include <mutex>
 
 class Player;
 class Platform;
@@ -21,6 +22,7 @@ class GameManager {
 #ifdef _TEST
     bool m_player_running = true;
 #endif
+    std::mutex m_plat_mutex;
     TimeManager m_time_manager;
     std::vector<Player> m_players;
     std::vector<Platform> m_platforms;
@@ -96,9 +98,13 @@ class GameManager {
 
     bool needsNewPlatform() const;
     
-    Platform &getLastPlatform();
+    const Platform &getLastPlatform();
     
-    void addPlatform(const Platform &platform);
+#ifdef _TEST
+    void addPlatform(Platform &platform, bool should_jump, double t_0, double T_p);
+#else
+    void addPlatform(Platform &platform);
+#endif
 
     void startGame();
     void stopGame() noexcept;

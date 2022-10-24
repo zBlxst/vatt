@@ -30,7 +30,7 @@ int main()
     }
     if(parser.isSet("plat_gen")){
         TestPlatformGeneration test;
-        test.runTest(window);
+        test.runTest(window, parser.optValue("plat_gen", -1));
     }
 #else
     GameManager board;

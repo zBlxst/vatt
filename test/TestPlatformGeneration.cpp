@@ -7,34 +7,33 @@
 
 TestPlatformGeneration::TestPlatformGeneration() : Test("PlatformGeneration") {}
 
-bool TestPlatformGeneration::_runTest(GameWindow &window){
+bool TestPlatformGeneration::_runTest(GameWindow &window, const int &score_limit){
     GameManager game;
-  //  game.setTimeManager(TimeManager(10.0));
 
     Player &player = game.getPlayer(0);
     Platform platform = Platform::dummyPlatform();
 
     bool was_on_a_platform = true;
-    bool gliding = false;
 
     TimePoint jump_start = game.getTimeManager().getCurrentTime();
     TimePoint leave_platform_time = game.getTimeManager().getCurrentTime();
-    double expected_landing_time;    
+    double expected_landing_time;
+
     game.startGame();
 
-    while(game.isAlive()){
+    while(game.isAlive() && (score_limit < 0 || game.getScore() < score_limit)) {
         
         if(game.isOnAPlatform(player, &platform)){
             if(!was_on_a_platform){
                 const double landingTime = game.getTimeManager().getCurrentTime() - leave_platform_time;
                 if(std::abs(landingTime - expected_landing_time) > 0.1){
-                    std::cout << "Landing on the platform in T_p="
+                    std::cout << "Landing on the platform " << platform._test_id << " in T_p="
                      << landingTime
                      << "s (should have been " << expected_landing_time << "s)" << std::endl;
                 }
                 const double x_p = player.getX() - platform.getX();
                 if(std::abs(x_p) > 5){
-                    std::cout << "Landing on the platform at: X=" << x_p
+                    std::cout << "Landing on the platform " << platform._test_id << " at: X=" << x_p
                     << " (should have been around 0)" << std::endl;
                 }
             }
@@ -42,7 +41,6 @@ bool TestPlatformGeneration::_runTest(GameWindow &window){
             if(platform._test_should_jump && platform.getRight() <= player.getRight()){
                 jump_start = game.getTimeManager().getCurrentTime();
                 player.startJump(game);
-                gliding = true;
             }
         }else{
             if(was_on_a_platform){
@@ -52,20 +50,22 @@ bool TestPlatformGeneration::_runTest(GameWindow &window){
             was_on_a_platform = false;
             if(platform._test_should_jump && game.getTimeManager().getCurrentTime() - jump_start >= platform._test_exp_gliding_time){
                 player.stopJump(game);
-                if(gliding){
-                    double glide_dur = game.getTimeManager().getCurrentTime() - jump_start;
-                    if(std::abs(glide_dur - platform._test_exp_gliding_time) > 0.05){
-                        std::cout << "Stopped gliding after " << glide_dur <<
-                            "s (expected: " << platform._test_exp_gliding_time << "s)" << std::endl;
-                    }
-                }
-                gliding = false;
             }
         }
 
         game.draw(window);
         window.display();
     }
+
+    bool alive = game.isAlive();
+
+    if(!alive){
+        std::cout << "-- SIMULATION FAILED AFTER UNEXPECTED EVENT --" << std::endl <<
+        "Last platform: " << platform._test_id << std::endl <<
+        (platform._test_should_jump ? "Should have jumped" : "Should have fallen") << std::endl <<
+        "Expected gliding time " << platform._test_exp_gliding_time << std::endl <<
+        "Expected landing time " << platform._test_exp_landing_time << std::endl;
+    }
     game.stopGame();
-    return false;
+    return alive;
 }

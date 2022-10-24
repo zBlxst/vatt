@@ -30,12 +30,7 @@ class WithRoots {
 };
 
 template<unsigned int D, int Lx, int Tx, int Ly, int Ty>
-class Polynomial{
-
-    public:
-    virtual const Quantity<Ly, Ty> eval(Quantity<Lx, Tx> point) const = 0;
-
-
+class Polynomial {
 };
 
 #include "Polynom2.hpp"

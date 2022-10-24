@@ -55,42 +55,18 @@ class Polynomial<3, Lx, Tx, Ly, Ty> : public WithRoots<Lx, Tx> {
         const Quantity<2 * Lx, 2 * Tx> p = (3 * m_a * m_c - m_b.square()) / (3 * asquare);
         const Quantity<3 * Lx, 3 * Tx> q = (2 * m_b.cube() - 9 * m_a * m_b * m_c + 27 * asquare * m_d) / (27 * m_a.cube());
 
-	    const Quantity<6 * Lx, 6 * Tx> delta = q.square() / 4 + p.cube() / 27;
-        const Quantity<3 * Lx, 3 * Tx> deltasqrt = delta.sqrt();
+        const Quantity<6 * Lx, 6 * Tx> delta1 = q.square() + 4 * p.cube() / 27;
+        const Quantity<3 * Lx, 3 * Tx> delta1sqrt = delta1.sqrt();
+
+        const auto x1 = ((-q - delta1sqrt) / 2).cbrt() + ((-q + delta1sqrt) / 2).cbrt() - m_b / (3 * m_a);
+
+        const Polynomial<2, Lx, Tx, Ly - Lx, Ty - Tx> subpolynomial(m_a, m_b + m_a * x1, m_c + (m_b + m_a * x1) * x1);
+        const std::vector<Quantity<Lx, Tx>> sol2 = subpolynomial.roots();
 
         std::vector<Quantity<Lx, Tx>> solutions;
-
-        if (delta.isPositive()) {
-
-            const auto x1 = (delta.isStrictlyPositive()) ? 
-                            (-q / 2 + deltasqrt).cbrt() + (-q / 2 - deltasqrt).cbrt() :
-                            (-p / 3).sqrt();
-             
-            solutions.push_back(x1);
-    
-            std::vector<Quantity<Lx, Tx>> sol2;
-
-            if (!x1.isNull()) {
-                sol2 = Polynomial<2, Lx, Tx, 2 * Lx, 2 * Tx>(Scalar(1), x1, -q / x1).roots();                
-            } else {
-                sol2 = Polynomial<2, Lx, Tx, 2 * Lx, 2 * Tx>(Scalar(1), Quantity<Lx, Tx>(0), p).roots();
-            }
-            solutions.insert(solutions.begin() + 1, sol2.begin(), sol2.end());
-
-            for(auto it = solutions.begin(); it != solutions.end(); ++it){
-                *it = *it - m_b / (3 * m_a);
-            }
-
-        } else {
-	
-		   // const Quantity<Lx, Tx> r = (-p / 3).sqrt();
-		    const Scalar arg = -q / (2 * (-p.cube() / 27).sqrt());	
-		    const Scalar t = arg.acos();
-
-            for (int i = 0; i < 3; i++) {
-                solutions.push_back(2 * (-p / 3).sqrt() * Scalar((t + 2 * i * M_PI) / 3).cos() - m_b / (3 * m_a));
-		    }
-	    }
+        solutions.push_back(x1);
+        solutions.push_back(sol2[0]);
+        solutions.push_back(sol2[1]);
 
         return solutions;
 

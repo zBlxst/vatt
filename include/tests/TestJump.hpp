@@ -7,7 +7,7 @@
 #include "GameManager.hpp"
 #include <tuple>
 
-class TestJump : public Test {
+class TestJump : public Test<> {
 
     public:
     TestJump();

@@ -42,6 +42,7 @@ class Platform : public RectangleEntity {
     sf::Sprite getSprite(sf::RenderWindow &window) { return RectangleEntity::getSprite(window); }
 
 #ifdef _TEST
+    unsigned int _test_id;
     bool _test_should_jump;
     double _test_exp_gliding_time;
     double _test_exp_landing_time;

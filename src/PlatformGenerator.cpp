@@ -126,11 +126,11 @@ const Time PlatformGenerator::getExpectedGlidingTime(const Time &T_p, const Leng
     const Polynomial<3, 0, 1, 1, 0> y_hat = Polynomial<3, 0, 1, 1, 0>(G_0 / (3 * T_max), - G_0 / 2 * (T_p / T_max + Scalar(1)),
                                                                             G_0 * T_p, g * T_p.square() / 2 + V_JMP * T_p + y_0 - y);   
     
-    std::vector<Time> roots = y_hat.positiveRoots();
-    if(roots.size() > 0){
+    std::vector<Time> roots = y_hat.positiveRoots();    
+    if(roots.size() > 0){        
         return roots.front();
     }
-    return Time(0);        
+    return Time(0);
 }
 
 void PlatformGenerator::generatePlatform(){
@@ -169,8 +169,7 @@ void PlatformGenerator::generatePlatform(){
     // to provide compile-time dimensional analysis in order to ensure
     // that all the physical formulas are homogeneous (see include/calc/Quantity.hpp).
     
-    Platform &last_plat = m_board.getLastPlatform();
-    const Length y_0 = Length(last_plat.getY());
+    const Length y_0 = Length(m_board.getLastPlatform().getY());
 
     // 1)
     Length min_y = y_0 + H_MAX;
@@ -200,20 +199,18 @@ void PlatformGenerator::generatePlatform(){
     double left = expected_hit_dx.requireRealValue();
     double right = expected_hit_dx.requireRealValue() + m_board.randDouble(GameManager::TOTAL_HORIZONTAL_DIV * 0.1, GameManager::TOTAL_HORIZONTAL_DIV * 0.4);
     
-    double x_0 = last_plat.getRight() - GameManager::PLAYER_WIDTH;
+    double x_0 = m_board.getLastPlatform().getRight() - GameManager::PLAYER_WIDTH;
     if(!will_need_jump){
         x_0 += GameManager::PLAYER_WIDTH;
     }
 
-    const Platform newPlatform(x_0 + left, y.requireRealValue(), right - left, Platform::PLATFORM_HEIGHT);
+    Platform newPlatform(x_0 + left, y.requireRealValue(), right - left, Platform::PLATFORM_HEIGHT);
 
-#ifdef _TEST
-    last_plat._test_should_jump = will_need_jump;
-    last_plat._test_exp_landing_time = T_p.requireRealValue();
-    last_plat._test_exp_gliding_time = t_0.requireRealValue();
-#endif
-
+#ifdef _TEST   
+    m_board.addPlatform(newPlatform, will_need_jump, t_0.requireRealValue(), T_p.requireRealValue());
+#else
     m_board.addPlatform(newPlatform);
+#endif
 
     generatePlatform();
 

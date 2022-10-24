@@ -78,7 +78,6 @@ double GameManager::getGameSpeed() const {
     }
 #endif
     //Initially 10 seconds for the right-most point of the screen to disappear on the left.
-    return TOTAL_HORIZONTAL_DIV / 10.0;
     return (1 + log(m_score / 50 + 1)) * TOTAL_HORIZONTAL_DIV / 10.0;
 }
 
@@ -125,6 +124,7 @@ bool GameManager::tick(double elapsed) {
 
     //TODO: when implementing multiple users, check who has lost.
     std::vector<Platform> temp;  
+    m_plat_mutex.lock();
     for(Platform &platform : m_platforms){
         platform.move(-speed, 0);
 
@@ -142,6 +142,8 @@ bool GameManager::tick(double elapsed) {
         }
     }
     m_platforms = temp;
+    m_plat_mutex.unlock();
+
     if(!alive){
         return false;
     }
@@ -160,12 +162,28 @@ Player &GameManager::getPlayer(int id) {
     return m_players[id];
 }
 
-Platform &GameManager::getLastPlatform() {
-    return m_platforms.back();
+const Platform &GameManager::getLastPlatform() {
+    m_plat_mutex.lock();
+    const Platform &plat = m_platforms.back();
+    m_plat_mutex.unlock();
+    return plat;
 }
-
-void GameManager::addPlatform(const Platform &newPlatform){
+    
+#ifdef _TEST
+    void GameManager::addPlatform(Platform &newPlatform, bool should_jump, double t_0, double T_p) {
+#else
+    void GameManager::addPlatform(Platform &newPlatform) {
+#endif
+    m_plat_mutex.lock();
+#ifdef _TEST
+    Platform &plat = m_platforms.back();    
+    plat._test_should_jump = should_jump;
+    plat._test_exp_gliding_time = t_0;
+    plat._test_exp_landing_time = T_p;
+    newPlatform._test_id = plat._test_id + 1;
+#endif
     m_platforms.push_back(newPlatform);
+    m_plat_mutex.unlock();
 }
 
 sf::Sprite GameManager::getBackgroundSprite(sf::RenderWindow &window) {

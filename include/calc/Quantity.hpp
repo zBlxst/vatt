@@ -53,6 +53,10 @@ class Quantity
         return m_value.imag() == 0;
     }
 
+    double norm() const{
+        return std::sqrt(std::pow(m_value.real(), 2) + std::pow(m_value.imag(), 2));
+    }
+
     template <int K>
     const Quantity<K * LengthDim, K * TimeDim> pow() const {
         return Quantity<K * LengthDim, K * TimeDim>(std::pow(m_value, K));

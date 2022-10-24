@@ -24,8 +24,7 @@ override SRC :=	src/Transform.cpp \
 #test files to compile
 #only compiled when using "make test"
 # ADD NEWLY CREATED TESTS HERE:
-override TESTS := test/Test.cpp \
-		test/CommandLineParser.cpp \
+override TESTS := test/CommandLineParser.cpp \
 		test/TestPlatformGeneration.cpp \
 		test/TestJump.cpp
 

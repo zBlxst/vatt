@@ -6,13 +6,13 @@
 #include "Test.hpp"
 #include "GameManager.hpp"
 
-class TestPlatformGeneration : public Test {
+class TestPlatformGeneration : public Test<int> {
 
     public:
     TestPlatformGeneration();
 
     private:
-    bool _runTest(GameWindow &window) override;
+    bool _runTest(GameWindow &window, const int &score_limit) override;
 
 };
 
