@@ -4,8 +4,6 @@
 #include "GameManager.hpp"
 #include "GameWindow.hpp"
 
-#define _KEEP_OPEN
-
 #ifdef _TEST
 #include <iostream>
 #include "tests/CommandLineParser.hpp"

@@ -4,10 +4,7 @@
 #include <cmath>
 #include <math.h>
 #include <complex.h>
-
-#ifdef _DEBUG
-#include <iostream>
-#endif
+#include <stdexcept>
 
 #undef I //Conflicts with SFML (key I)
 class Scalar;
@@ -33,10 +30,7 @@ class Quantity
     }
     double requireRealValue() const {
         if(m_value.imag() != 0) {
-#ifdef _DEBUG
-            std::cout << "Called requireRealValue but the object contains a non-real value!";
-#endif
-            throw 1;
+            throw std::logic_error("Quantity: Called requireRealValue but the object contains a non-real value!");
         }
         return m_value.real();
     }

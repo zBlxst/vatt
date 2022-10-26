@@ -1,8 +1,6 @@
 #include "TimeManager.hpp"
 #include <chrono>
-#ifdef _DEBUG
-#include <iostream>
-#endif
+#include <stdexcept>
 
 TimePoint::TimePoint(TimeManager *parent, const std::chrono::system_clock::time_point &time) : 
         m_parent(parent),
@@ -14,10 +12,7 @@ TimePoint::TimePoint() : m_parent(NULL) {
 }
 
 void throw_uninitialized(){
-#ifdef _DEBUG
-         std::cout << "Illegal usage attempt of an uninitialized time point." << std::endl;
-#endif
-    throw "Uninitialized time point";
+    throw std::logic_error("TimePoint: Illegal usage attempt of an uninitialized time point");
 }
 
 unsigned int TimePoint::time_since_epoch() const {
@@ -30,7 +25,7 @@ unsigned int TimePoint::time_since_epoch() const {
 
 TimeManager::TimeManager(double speed) : m_scale(speed) {
     if(speed <= 0){
-        throw "Speed must be strictly positive.";
+        throw std::logic_error("TimeManager: Speed must be strictly positive.");
     }
 }
 
@@ -42,7 +37,7 @@ double operator-(const TimePoint &lhs, const TimePoint &rhs){
         throw_uninitialized();
     }
     if(lhs.m_parent != rhs.m_parent){
-        throw "Incomparables time points";
+        throw std::logic_error("Incomparables time points");
     }
     const std::chrono::duration<double> duration = lhs.m_time - rhs.m_time;
     return lhs.m_parent->m_scale * duration.count();

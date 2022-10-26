@@ -6,9 +6,6 @@
 #include <unistd.h>
 #include <chrono>
 #include <tuple>
-#ifdef _DEBUG
-#include <iostream>
-#endif
 
 const Length PlatformGenerator::PLAYER_MAX_Y = Length(GameManager::TOTAL_VERTICAL_DIV - Platform::PLATFORM_HEIGHT);
 const Length PlatformGenerator::PLAYER_MIN_Y = Length(GameManager::PLAYER_HEIGHT * 1.5);
@@ -19,7 +16,7 @@ const Acceleration PlatformGenerator::G_0 = Acceleration(-Player::BASE_GLIDE_POW
 const Time PlatformGenerator::T_max = Time(Player::MAX_GLIDE_DURATION);
 
 const Time PlatformGenerator::computeT_1() {
-    const Polynomial<2, 0, 1, 1, -1> derivative(-G_0 / (2 * T_max), G_0 + g, V_JMP);
+    const Polynomial2<0, 1, 1, -1> derivative(-G_0 / (2 * T_max), G_0 + g, V_JMP);
     const Time root = derivative.positiveRoots().front();
     if(root < T_max){
         return root;
@@ -29,10 +26,10 @@ const Time PlatformGenerator::computeT_1() {
 
 const Time PlatformGenerator::T_1 = computeT_1();
 
-const Polynomial<3, 0, 1, 1, 0> PlatformGenerator::Y_BEFORE_GLIDING_ENDS(-G_0 / (6 * T_max), (G_0 + g) / 2, V_JMP, Length(0));
+const Polynomial3<0, 1, 1, 0> PlatformGenerator::Y_BEFORE_GLIDING_ENDS(-G_0 / (6 * T_max), (G_0 + g) / 2, V_JMP, Length(0));
 
-const Polynomial<2, 0, 1, 1, 0>  PlatformGenerator::getYAfterGlidingEnds(const Time &t_0, const Length &y_0){
-    return Polynomial<2, 0, 1, 1, 0>(g / 2, V_JMP + G_0 * (t_0 - t_0.square() / (2 * T_max)),
+const Polynomial2<0, 1, 1, 0>  PlatformGenerator::getYAfterGlidingEnds(const Time &t_0, const Length &y_0){
+    return Polynomial2<0, 1, 1, 0>(g / 2, V_JMP + G_0 * (t_0 - t_0.square() / (2 * T_max)),
                                         G_0 * (t_0.cube() / (3 * T_max) - t_0.square() / 2) + y_0);
 }
 
@@ -51,12 +48,12 @@ const Time PlatformGenerator::getCriticalTime(const Time &t_0) {
     return -(V_JMP + G_0 * (t_0 - t_0.square() / (2 * T_max))) / g;
 }
 
-const Polynomial<4, 0, 1, 1, 0> PlatformGenerator::JUMP_HEIGHT =
-    Polynomial<4, 0, 1, 1, 0>(-G_0.square() / (8 * T_max.square() * g),
-                                    G_0 * (2 * g + 3 * G_0) / (6 * g * T_max),
-                                    G_0 / 2 * ((V_JMP - G_0 * T_max) / (g * T_max) - Scalar(1)),
-                                    -G_0 * V_JMP / g,
-                                    -V_JMP.square() / (2 * g));
+const Polynomial4<0, 1, 1, 0> PlatformGenerator::JUMP_HEIGHT =
+    Polynomial4<0, 1, 1, 0>(-G_0.square() / (8 * T_max.square() * g),
+                            G_0 * (2 * g + 3 * G_0) / (6 * g * T_max),
+                            G_0 / 2 * ((V_JMP - G_0 * T_max) / (g * T_max) - Scalar(1)),
+                            -G_0 * V_JMP / g,
+                            -V_JMP.square() / (2 * g));
 
 const Length PlatformGenerator::H_MIN = -V_JMP.square() / (2 * g);
 const Length PlatformGenerator::H_MAX = JUMP_HEIGHT.eval(T_1);
@@ -123,7 +120,7 @@ const std::tuple<Time, Length> PlatformGenerator::fixCollisions(const Speed &v_x
 }
 
 const Time PlatformGenerator::getExpectedGlidingTime(const Time &T_p, const Length &y_0, const Length &y) {
-    const Polynomial<3, 0, 1, 1, 0> y_hat = Polynomial<3, 0, 1, 1, 0>(G_0 / (3 * T_max), - G_0 / 2 * (T_p / T_max + Scalar(1)),
+    const Polynomial3<0, 1, 1, 0> y_hat = Polynomial3<0, 1, 1, 0>(G_0 / (3 * T_max), - G_0 / 2 * (T_p / T_max + Scalar(1)),
                                                                             G_0 * T_p, g * T_p.square() / 2 + V_JMP * T_p + y_0 - y);   
     
     std::vector<Time> roots = y_hat.positiveRoots();    

@@ -23,15 +23,15 @@ class PlatformGenerator {
     static const Acceleration G_0;
     static const Time T_max;
     
-    static const Polynomial<3, 0, 1, 1, 0> Y_BEFORE_GLIDING_ENDS;
-    static const Polynomial<2, 0, 1, 1, 0> getYAfterGlidingEnds(const Time &t_0, const Length &y_0);
+    static const Polynomial3<0, 1, 1, 0> Y_BEFORE_GLIDING_ENDS;
+    static const Polynomial2<0, 1, 1, 0> getYAfterGlidingEnds(const Time &t_0, const Length &y_0);
     static const Length getY(const Time &t, const Time &t_0, const Length &y_0);
 
     static const Time computeT_1();
     static const Time T_1;
 
     static const Time getCriticalTime(const Time &t_0); 
-    static const Polynomial<4, 0, 1, 1, 0> JUMP_HEIGHT;
+    static const Polynomial4<0, 1, 1, 0> JUMP_HEIGHT;
 
     static const Length H_MIN;
     static const Length H_MAX;

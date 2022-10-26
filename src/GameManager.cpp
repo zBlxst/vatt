@@ -10,6 +10,7 @@
 #include <cmath>
 #include <iostream>
 #include <time.h>
+#include <stdexcept>
 
 sf::Font GameManager::font;
 sf::Texture GameManager::background_texture;
@@ -30,10 +31,10 @@ GameManager::GameManager(unsigned int seed /* = 0 */, unsigned int num_players /
                                                                     m_platform_generator(*this)
 {
     if(num_players == 0){
-        throw "There must be at least one player";
+        throw std::logic_error("GameManager: There must be at least one player");
     }
     if(num_players != 1){
-        throw "Multiplayer not yet implemented"; //TODO
+        throw std::logic_error("GameManager: Multiplayer not yet implemented"); //TODO
     }   
 
     if(seed == 0){
@@ -231,10 +232,7 @@ double GameManager::randDouble(double min, double max){
         return min;
     }
     if(min > max){
-#ifdef _DEBUG
-         std::cout << "In randDouble: Min must be lower than max." << std::endl;
-#endif
-         throw "Min must be lower than max.";
+         throw std::logic_error("GameManager::randDouble: Min must be lower than max.");
     }
 
     return m_real_distrib(m_random_generator, 
@@ -287,7 +285,7 @@ void GameManager::startGame() {
         return;
     }
     if(m_score > 0){
-        throw "Game already started";
+        throw std::logic_error("GamManager::startGame: Game already started");
     }
 
     m_alive = true;
