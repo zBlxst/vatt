@@ -22,7 +22,7 @@ void GameWindow::attachGame(GameManager *game){
     m_game = game;
     setActive(false);
     m_thread = std::thread([this]() { this->draw();});
-
+    setActive(false);
 }
 
 void GameWindow::draw(){
