@@ -1,5 +1,5 @@
 // -*- lsst-c++ -*-
-#include <SFML/Config.hpp>
+
 #include <SFML/Graphics.hpp>
 #include "GameManager.hpp"
 #include "GameWindow.hpp"
