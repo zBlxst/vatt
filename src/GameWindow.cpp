@@ -22,14 +22,24 @@ void GameWindow::attachGame(GameManager *game){
     m_game = game;
     setActive(false);
     m_thread = std::thread([this]() { this->draw();});
-    setActive(false);
 }
 
 void GameWindow::draw(){
     while(m_game != NULL){
+        if(m_game->isAlive()){
+            sf::Event event;
+            while (pollEvent(event))
+            {
+                if(event.type == sf::Event::Closed){
+                    close();
+                }else{
+                    m_game->notifyEvent(event);
+                }
+            }
+        }
         m_game->draw(*this);
         display();
-        usleep(100);
+        usleep(100);        
     }
     setActive(false);
 }

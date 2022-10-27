@@ -36,19 +36,7 @@ int main()
 
     board.startGame();
 
-    while (board.isAlive() && window.isOpen())
-    {
-        sf::Event event;
-        while (window.pollEvent(event))
-        {
-            if(event.type == sf::Event::Closed){
-                window.close();
-            }else{
-                board.notifyEvent(event);
-            }
-        }
-
-    }
+    while (board.isAlive() && window.isOpen());
     
     board.stopGame();
 
