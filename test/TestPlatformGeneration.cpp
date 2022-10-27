@@ -9,6 +9,7 @@ TestPlatformGeneration::TestPlatformGeneration() : Test("PlatformGeneration") {}
 
 bool TestPlatformGeneration::_runTest(GameWindow &window, const int &score_limit){
     GameManager game;
+    window.attachGame(game);
 
     Player &player = game.getPlayer(0);
     Platform platform = Platform::dummyPlatform();
@@ -53,8 +54,6 @@ bool TestPlatformGeneration::_runTest(GameWindow &window, const int &score_limit
             }
         }
 
-        game.draw(window);
-        window.display();
     }
 
     bool alive = game.isAlive();
@@ -67,5 +66,6 @@ bool TestPlatformGeneration::_runTest(GameWindow &window, const int &score_limit
         "Expected landing time " << platform._test_exp_landing_time << std::endl;
     }
     game.stopGame();
+    window.detachGame();
     return alive;
 }
