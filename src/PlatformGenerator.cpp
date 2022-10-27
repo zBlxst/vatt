@@ -219,7 +219,7 @@ void PlatformGenerator::startGeneration() noexcept {
         return;
     }
     m_generating = true;
-    m_generator = std::thread(&PlatformGenerator::generatePlatform, this);
+    m_generator = std::thread([this](){ this->generatePlatform(); });
 }
 
 void PlatformGenerator::stopGeneration() noexcept {

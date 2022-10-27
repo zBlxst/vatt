@@ -291,7 +291,7 @@ void GameManager::startGame() {
     m_alive = true;
     m_running = true;
 
-    m_looper = std::thread(&GameManager::game_loop, this);
+    m_looper = std::thread([this](){ this->game_loop(); });
 }
 
 void GameManager::stopGame() noexcept {
