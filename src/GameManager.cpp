@@ -278,6 +278,14 @@ void GameManager::game_loop(){
 #endif
   
     }
+    m_platform_generator.stopGeneration();
+    onGameStopped();
+}
+
+void GameManager::onGameStopped() {
+    for(OnGameStoppedListener &listener : m_game_stop_listeners) {
+        listener(*this);
+    }
 }
 
 void GameManager::startGame() {
@@ -285,7 +293,7 @@ void GameManager::startGame() {
         return;
     }
     if(m_score > 0){
-        throw std::logic_error("GamManager::startGame: Game already started");
+        throw std::logic_error("GameManager::startGame: Game already started");
     }
 
     m_alive = true;
@@ -300,6 +308,7 @@ void GameManager::stopGame() noexcept {
     if(m_looper.joinable()){
         m_looper.join();
     }
+    onGameStopped();
 }
 
 void GameManager::pauseGame() noexcept {
@@ -364,6 +373,10 @@ TimeManager &GameManager::getTimeManager() {
 
 void GameManager::setTimeManager(const TimeManager &timeManager){
     m_time_manager = timeManager;
+}
+
+void GameManager::addGameStoppedListener(const OnGameStoppedListener &listener){
+    m_game_stop_listeners.push_back(listener);
 }
 
 #ifdef _TEST

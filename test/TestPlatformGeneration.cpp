@@ -7,10 +7,8 @@
 
 TestPlatformGeneration::TestPlatformGeneration() : Test("PlatformGeneration") {}
 
-bool TestPlatformGeneration::_runTest(GameWindow &window, const int &score_limit){
-    GameManager game;
-    window.attachGame(game);
-
+bool TestPlatformGeneration::_runTest(GameWindow &window, GameManager &game, const int &score_limit) {
+     
     Player &player = game.getPlayer(0);
     Platform platform = Platform::dummyPlatform();
 
@@ -18,6 +16,7 @@ bool TestPlatformGeneration::_runTest(GameWindow &window, const int &score_limit
 
     TimePoint jump_start = game.getTimeManager().getCurrentTime();
     TimePoint leave_platform_time = game.getTimeManager().getCurrentTime();
+    
     double expected_landing_time;
 
     game.startGame();
@@ -65,7 +64,6 @@ bool TestPlatformGeneration::_runTest(GameWindow &window, const int &score_limit
         "Expected gliding time " << platform._test_exp_gliding_time << std::endl <<
         "Expected landing time " << platform._test_exp_landing_time << std::endl;
     }
-    game.stopGame();
-    window.detachGame();
+    
     return alive;
 }

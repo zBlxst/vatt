@@ -11,9 +11,9 @@ class TestPlatformGeneration : public Test<int> {
     public:
     TestPlatformGeneration();
 
-    private:
-    bool _runTest(GameWindow &window, const int &score_limit) override;
-
+    protected:
+    bool _runTest(GameWindow &window, GameManager &game, const int &score_limit) override;
+ 
 };
 
 #endif

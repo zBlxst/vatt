@@ -10,11 +10,15 @@
 #include "TimeManager.hpp"
 #include <thread>
 #include <mutex>
+#include <functional>
 
 class Player;
 class Platform;
 
 class GameManager {
+    public:
+    typedef std::function<void(GameManager&)> OnGameStoppedListener;
+
     private:   
     double m_score = 0;
     bool m_alive = false;
@@ -26,7 +30,8 @@ class GameManager {
     TimeManager m_time_manager;
     std::vector<Player> m_players;
     std::vector<Platform> m_platforms;
-    std::default_random_engine m_random_generator;    
+    std::vector<OnGameStoppedListener> m_game_stop_listeners;
+    std::default_random_engine m_random_generator;
     std::uniform_real_distribution<> m_real_distrib;
     PlatformGenerator m_platform_generator;
     std::thread m_looper;
@@ -40,6 +45,8 @@ class GameManager {
     bool needsPlatformCritical() const;
     void notifyKeyPressed(const sf::Keyboard::Key &);
     void notifyKeyReleased(const sf::Keyboard::Key &);
+
+    void onGameStopped();
 
     public:
     GameManager(unsigned int seed = 0, unsigned int num_player = 1);
@@ -118,6 +125,8 @@ class GameManager {
 
     TimeManager &getTimeManager();
     void setTimeManager(const TimeManager &timeManager);
+
+    void addGameStoppedListener(const OnGameStoppedListener &listener);
 
 };
 

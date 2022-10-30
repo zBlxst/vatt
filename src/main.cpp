@@ -20,40 +20,35 @@ int main()
     GameWindow window;
 
 #ifdef _TEST
+    bool test_run = false;
+    bool test_success = true;
+
     CommandLineParser parser;
     parser.parse(argc, argv);
     if(parser.isSet("jump")){
+        test_run = true;
         TestJump test;
-        test.runTest(window);
+        test_success = test.runTest(window) && test_success;
     }
     if(parser.isSet("plat_gen")){
+        test_run = true;
         TestPlatformGeneration test;
-        test.runTest(window, parser.optValue("plat_gen", -1));
+        test_success = test.runTest(window, parser.optValue("plat_gen", -1)) && test_success;
     }
+
+    if(!test_run){
+        std::cout << "No test specified. Usage: ./vatt_test <test1> [test2] ..." << std::endl;
+    }
+    
+    window.close();
+    return (test_run && test_success) ? 0 : 1;
+
 #else
     GameManager board;
-    window.attachGame(&board);
-
-    board.startGame();
-
-    while (board.isAlive() && window.isOpen());
-    
+    window.attachGame(board);
     board.stopGame();
-
-#ifdef _KEEP_OPEN
-    while (window.isOpen()) {
-        sf::Event event;
-        while (window.pollEvent(event)) {
-            if(event.type == sf::Event::Closed){
-                window.close();
-            }
-        }
-    }
-#endif
-
-#endif
-
-    window.detachGame();
     window.close();
     return 0;
+#endif
+    
 }
