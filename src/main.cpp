@@ -46,7 +46,6 @@ int main()
 #else
     GameManager board;
     window.attachGame(board);
-    board.stopGame();
     window.close();
     return 0;
 #endif

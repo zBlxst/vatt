@@ -69,6 +69,12 @@ GameManager::GameManager(unsigned int seed /* = 0 */, unsigned int num_players /
 }
 
 GameManager::~GameManager(){
+    if(m_alive){
+        stopGame();
+    }
+    if(m_looper.joinable()){
+        m_looper.join();
+    }
     m_platform_generator.stopGeneration();
 }
 
@@ -278,11 +284,11 @@ void GameManager::game_loop(){
 #endif
   
     }
-    m_platform_generator.stopGeneration();
     onGameStopped();
 }
 
 void GameManager::onGameStopped() {
+    m_platform_generator.stopGeneration();
     for(OnGameStoppedListener &listener : m_game_stop_listeners) {
         listener(*this);
     }
@@ -304,7 +310,6 @@ void GameManager::startGame() {
 
 void GameManager::stopGame() noexcept {
     m_alive = false;
-    m_platform_generator.stopGeneration();
     if(m_looper.joinable()){
         m_looper.join();
     }

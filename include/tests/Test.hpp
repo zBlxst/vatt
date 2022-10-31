@@ -55,7 +55,9 @@ class Test {
 
         std::future<bool> result = std::async([this, &window, &game, &arguments...]() {
                 usleep(100);
-                return this->_runTest(window, game, arguments...); 
+                const bool result = this->_runTest(window, game, arguments...);
+                window.detachGame();
+                return result; 
             });
 
         window.attachGame(game);
