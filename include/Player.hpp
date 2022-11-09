@@ -48,7 +48,7 @@ class Player : public RectangleEntity {
      * @brief One-time fall speed increase when rolling in the air. This adds to gravity.
      * The fall speed returns to normal when the player stops rolling, in vertical div per second
      */
-    static double constexpr ROLL_FALL_SPEED = 0 * Board::TOTAL_VERTICAL_DIV;
+    static double constexpr ROLL_FALL_SPEED = 0 * GameManager::TOTAL_VERTICAL_DIV;
 
     int getPlayerId() const;
 

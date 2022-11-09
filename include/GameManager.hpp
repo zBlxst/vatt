@@ -1,7 +1,7 @@
 // -*- lsst-c++ -*-
 
-#ifndef _BOARD_HPP_
-#define _BOARD_HPP_
+#ifndef _GAMEMANAGER_HPP_
+#define _GAMEMANAGER_HPP_
 
 #include <SFML/Graphics.hpp>
 #include <vector>

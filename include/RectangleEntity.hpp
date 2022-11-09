@@ -36,10 +36,7 @@ class RectangleEntity {
     void putJustBelow(const RectangleEntity &other);
     bool isJustAbove(const RectangleEntity &other) const;
 
-    sf::Sprite getSprite(sf::RenderWindow &window) const{
-        sf::FloatRect scaled_rect = scale(window);
-        return getScaledSprite(scaled_rect);
-    }
+    sf::Sprite getSprite(sf::RenderWindow &window);
     
 
 };

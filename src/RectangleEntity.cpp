@@ -59,7 +59,7 @@ sf::FloatRect RectangleEntity::scale(sf::RenderWindow &window) const {
     return sf::FloatRect(scale_X * m_x, scale_Y * m_y, scale_X * m_width, scale_Y * m_height);
 }
 
-sf::Sprite RectangleEntity::getSprite(sf::RenderWindow &window) {
+sf::Sprite RectangleEntity::getSprite(sf::RenderWindow &window)  {
     sf::FloatRect scaled_rect = scale(window);
     return getScaledSprite(scaled_rect);
 }
