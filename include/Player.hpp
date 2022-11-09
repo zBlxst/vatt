@@ -25,6 +25,7 @@ class Player : public RectangleEntity {
     protected:
     [[deprecated]]
     sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
+    GraphicComponent m_graphic_component;
 
     public:    
     Player(double x, double y, double width, double height);
