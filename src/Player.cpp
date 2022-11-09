@@ -2,14 +2,8 @@
 
 #include "Player.hpp"
 
-sf::Texture Player::player_texture;
-
-void Player::loadAssets(){
-    Player::player_texture.loadFromFile("assets/test_image.jpg");
-}
-
-Player::Player(float x, float y, float width, float height) : 
-    RectangleEntity(x, y, width, height), m_speed_y(0), m_graphic_component(GraphicComponent("assets/test_image.jpg")){ 
+Player::Player(double x, double y, double width, double height) :
+        RectangleEntity(x, y, width, height), m_base_height(height), m_speed_y(0), m_graphic_component(GraphicComponent("assets/player.png")){ 
     this->m_graphic_component.loadAssets();
 }
 
@@ -92,13 +86,9 @@ bool Player::tick(GameManager &board, double elapsed){
     return getY() <= GameManager::TOTAL_VERTICAL_DIV;
 }
 
+[[deprecated]]
 sf::Sprite Player::getScaledSprite(sf::FloatRect scaled_rect) {
-    m_sprite.setPosition(scaled_rect.left, scaled_rect.top);
-
-    sf::FloatRect size = m_sprite.getGlobalBounds();
-    m_sprite.scale(scaled_rect.width / size.width, scaled_rect.height / size.height);
-
-    return m_sprite;
+    return m_graphic_component.getScaledSprite(scaled_rect);
 }
 
 void Player::startRoll(GameManager &board){

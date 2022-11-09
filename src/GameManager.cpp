@@ -23,7 +23,6 @@ void GameManager::loadAssets(){
     GameManager::background_texture.loadFromFile("assets/background.jpg");
     
     Platform::loadAssets();
-    Player::loadAssets();
 }
 
 GameManager::GameManager(unsigned int seed /* = 0 */, unsigned int num_players /*= 1*/) :

@@ -20,19 +20,15 @@ class Player : public RectangleEntity {
     bool m_rolling = false;
     double m_speed_y;
 
-    static sf::Texture player_texture;
-    sf::Sprite m_sprite;
-
     void fall(GameManager &board, double new_y);
 
     protected:
+    [[deprecated]]
     sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
 
     public:    
     Player(double x, double y, double width, double height);
 
-    static void loadAssets();
-  
     /**
      * @brief Initial vertical speed when initiating a jump (in vertical div per second)
      * 
