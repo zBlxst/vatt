@@ -11,6 +11,7 @@
 #include <thread>
 #include <mutex>
 #include <functional>
+#include "GraphicComponent.hpp"
 
 class Player;
 class Platform;
