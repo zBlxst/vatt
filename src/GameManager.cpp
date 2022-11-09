@@ -78,6 +78,7 @@ GameManager::~GameManager(){
 }
 
 double GameManager::getGameSpeed() const {
+    return TOTAL_HORIZONTAL_DIV / 10.0; //TODO
 #ifdef _TEST
     if(!m_player_running){
         return 0;
