@@ -1,97 +1,53 @@
 // -*- lsst-c++ -*-
-#include <SFML/Config.hpp>
+
 #include <SFML/Graphics.hpp>
-#include <thread>
-#include <chrono>
-#include "Board.hpp"
-#include <unistd.h>
+#include "GameManager.hpp"
+#include "GameWindow.hpp"
+
+#ifdef _TEST
 #include <iostream>
-#include <time.h>
+#include "tests/CommandLineParser.hpp"
+#include "tests/TestPlatformGeneration.hpp"
+#include "tests/TestJump.hpp"
 
-bool should_run = true;
-
-void game_loop(Board *board){
-    auto last_tick = std::chrono::system_clock::now();
-    while(should_run){  
-        auto cur_time = std::chrono::system_clock::now();
-        std::chrono::duration<double> elapsed = cur_time - last_tick;
-        if(!board->tick(elapsed.count())){
-            std::cout << "Lost the game";
-            should_run = false;
-        }
-        last_tick = cur_time;
-    }
-}
-
-void loadAssets(){
-    Board::loadAssets();
-    Platform::loadAssets();
-    Player player(50, 50, 50, 100);
-}
-
+int main(int argc, char *argv[])
+#else
 int main()
-{ 
-    loadAssets();
+#endif
+{
 
-    sf::ContextSettings settings;
-    settings.antialiasingLevel = 8.0;
+    GameManager::loadAssets();
+    GameWindow window;
 
-    sf::VideoMode screen = sf::VideoMode::getDesktopMode();
-    sf::VideoMode windowSize(screen.width *0.9, screen.height *0.9);
-    sf::RenderWindow window(windowSize, "VATT", sf::Style::Close, settings);
-   
-    auto now = std::chrono::system_clock::now().time_since_epoch();
-    unsigned int seed = (int)std::chrono::duration_cast<std::chrono::seconds>(now).count();
-    Board board(seed);
+#ifdef _TEST
+    bool test_run = false;
+    bool test_success = true;
 
-    std::thread looper (game_loop, &board);
-
-    //In seconds
-    const float max_jump_load_time = 0.4;
-    bool load_jump = false;
-    std::chrono::_V2::system_clock::time_point jump_load_start;
-
-    while (should_run && window.isOpen())
-    {
-        sf::Event event;
-        while (window.pollEvent(event))
-        {
-            switch (event.type){
-                case sf::Event::Closed:
-                    should_run = false;
-                    window.close();
-                    break;
-                case sf::Event::KeyPressed:
-                    if (event.key.code == sf::Keyboard::Space){
-                        if(!load_jump){
-                            load_jump = true;
-                            jump_load_start = std::chrono::system_clock::now();   
-                        }     
-                    }
-                    break;
-                case sf::Event::KeyReleased:
-                    if (event.key.code == sf::Keyboard::Space){
-                        auto cur_time = std::chrono::system_clock::now();
-                        std::chrono::duration<double> elapsed = cur_time - jump_load_start;
-
-                        float jump_power = elapsed.count() / max_jump_load_time;
-                        board.getPlayer(0).jump(board, jump_power);
-                        load_jump = false;
-                    }
-                    break;
-                default:
-                    break;
-
-            }
-
-        }
-        
-        board.draw(window);
-        window.display();
-
+    CommandLineParser parser;
+    parser.parse(argc, argv);
+    if(parser.isSet("jump")){
+        test_run = true;
+        TestJump test;
+        test_success = test.runTest(window) && test_success;
+    }
+    if(parser.isSet("plat_gen")){
+        test_run = true;
+        TestPlatformGeneration test;
+        test_success = test.runTest(window, parser.optValue("plat_gen", -1)) && test_success;
     }
 
+    if(!test_run){
+        std::cout << "No test specified. Usage: ./vatt_test <test1> [test2] ..." << std::endl;
+    }
+    
     window.close();
-    looper.join();
+    return (test_run && test_success) ? 0 : 1;
+
+#else
+    GameManager board;
+    window.attachGame(board);
+    window.close();
     return 0;
+#endif
+    
 }

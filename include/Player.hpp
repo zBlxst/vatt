@@ -5,46 +5,69 @@
 
 #include "RectangleEntity.hpp"
 #include "Platform.hpp"
-#include "Board.hpp"
-#include "GraphicComponent.hpp"
+#include "GameManager.hpp"
+#ifdef _TEST
+#include <map>
+#include <tuple>
+#endif
 
 class Player : public RectangleEntity {
-    private:     
+    private:
+    const double m_base_height;    
     int m_player_id = -1;
+    double m_gliding = 0;
+    bool m_fall_rolling = false;
+    bool m_rolling = false;
     double m_speed_y;
-    static sf::Texture player_texture;
-    sf::Sprite m_sprite;
 
-    void fall(Board &board, float new_y);
+    void fall(GameManager &board, double new_y);
 
     protected:
+    [[deprecated]]
     sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
-
-    public:    
-    Player(float x, float y, float width, float height);
-
-    static void loadAssets();
-  
-    static double constexpr BASE_JUMP_HEIGHT = 0.7;
-
+    
+    public:  
     GraphicComponent m_graphic_component;
-
-    /**
-     * @brief Creates a new player and append it to allInstances.
-     */
-    static void createPlayer(float x, float y, float width, float height);
   
-    int getPlayerId(){
-        return m_player_id;
-    }
-
+    Player(double x, double y, double width, double height);
 
     /**
-     * @brief Make the player jump.
+     * @brief Initial vertical speed when initiating a jump (in vertical div per second)
      * 
-     * @param power Between 0 and 1 (proportion of the player's max jump power)
      */
-    void jump(Board &board, double power);
+    static double constexpr BASE_JUMP_SPEED = 0.4 * GameManager::TOTAL_VERTICAL_DIV;
+    /**
+     * @brief Glide power, in vertical div per second square
+     * 
+     */
+    static double constexpr BASE_GLIDE_POWER = 0.9 * GameManager::GRAVITY_ACCELERATION;
+    /**
+     * @brief Maximum gliding duration (in seconds).
+     */
+    static double constexpr MAX_GLIDE_DURATION = 1.5;
+     /**
+     * @brief One-time fall speed increase when rolling in the air. This adds to gravity.
+     * The fall speed returns to normal when the player stops rolling, in vertical div per second
+     */
+    static double constexpr ROLL_FALL_SPEED = 0 * GameManager::TOTAL_VERTICAL_DIV;
+
+    int getPlayerId() const;
+
+    /**
+     * @brief Makes the player jump. Then, the player will glide for
+     * T_max or until stopJump is called.
+     */
+    void startJump(GameManager &board) noexcept;
+
+    /**
+     * @brief Makes the player stop gliding.
+     * @param board 
+     */
+    void stopJump(GameManager &board) noexcept;
+
+    void startRoll(GameManager &board);
+
+    void stopRoll(GameManager &board);
 
     /**
      * @brief Updates the player depending on the elapsed time (since last update)
@@ -52,8 +75,8 @@ class Player : public RectangleEntity {
      * @param elapsed 
      * @return false If the player has fallen out the game (true otherwise)
      */
-    bool tick(Board &board, double elapsed);
-    
+    bool tick(GameManager &board, double elapsed);
+
 };
 
 #endif

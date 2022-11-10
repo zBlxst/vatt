@@ -5,7 +5,7 @@
 
 #include "RectangleEntity.hpp"
 
-class Board;
+class GameManager;
 
 class Platform : public RectangleEntity {
     private:
@@ -16,11 +16,11 @@ class Platform : public RectangleEntity {
     sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
 
     public:    
-    Platform(float x, float y, float width, float height);
+    Platform(double x, double y, double width, double height);
 
     static void loadAssets();
 
-    static float constexpr PLATFORM_HEIGHT = 20.0;
+    static double constexpr PLATFORM_HEIGHT = 20.0;
 
     /**
      * @brief Creates a dummy platform.
@@ -37,10 +37,19 @@ class Platform : public RectangleEntity {
      * jumping from the preceding platforms. 
      * @param board 
      */
-    static Platform nextPlatform(Platform &previousPlatform, Board &board);
+    static Platform nextPlatform(Platform &previousPlatform, GameManager &board);
     
     sf::Sprite getSprite(sf::RenderWindow &window) { return RectangleEntity::getSprite(window); }
+
+#ifdef _TEST
+    unsigned int _test_id;
+    bool _test_should_jump;
+    double _test_exp_gliding_time;
+    double _test_exp_landing_time;
+#endif
+
 };
+
 
 #endif
 

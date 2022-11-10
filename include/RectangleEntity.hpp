@@ -6,42 +6,49 @@
 class RectangleEntity {
 
     private:
-    float m_x;
-    float m_y;
-    float m_width;
-    float m_height;
-
+    double m_x;
+    double m_y;
+    double m_width;
+    double m_height;
+ 
     protected:
-    RectangleEntity(float x, float y, float width, float height) : m_x(x), m_y(y), m_width(width), m_height(height) {}
+    RectangleEntity(double x, double y, double width, double height) : m_x(x), m_y(y), m_width(width), m_height(height) {}
     virtual sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) = 0;
 
     public:
-
     // made public temporarily
-    sf::FloatRect scale(sf::RenderWindow &window);
+    sf::FloatRect scale(sf::RenderWindow &window) const;
 
-    bool isColliding(RectangleEntity &other);
-    void move(float x, float y);
+    bool isColliding(const RectangleEntity &other) const;
+    void move(double x, double y);
 
-    float getX();
-    void setX(float x);
-    float getY();
-    void setY(float y);
+    double getX() const;
+    void setX(double x);
+    double getY() const;
+    void setY(double y);
 
-    float getWidth();
-    void setWidth(float width);
-    float getHeight();
-    void setHeight(float height);
-    float getRight();
-    float getBottom();
-    
+    double getWidth() const;
+    void setWidth(double width);
+    double getHeight() const;
+    void setHeight(double height);
+    double getRight() const;
+    double getBottom() const;
 
-    sf::Sprite getSprite(sf::RenderWindow &window){
-        sf::FloatRect scaled_rect = scale(window);
-        return getScaledSprite(scaled_rect);
-    }
+    void putJustAbove(const RectangleEntity &other);
+    void putJustBelow(const RectangleEntity &other);
+    bool isJustAbove(const RectangleEntity &other) const;
+
+    sf::Sprite getSprite(sf::RenderWindow &window);
     
 
 };
+
+#ifdef _DEBUG
+inline std::ostream &operator<<(std::ostream &os, const RectangleEntity &rhs){
+    os << "Entity{" << std::to_string(rhs.getX()) << ";" << std::to_string(rhs.getY())
+         << ";" << std::to_string(rhs.getWidth()) << ";" << std::to_string(rhs.getHeight()) << "}";
+    return os;
+}
+#endif
 
 #endif
