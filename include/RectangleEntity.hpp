@@ -1,8 +1,8 @@
 #ifndef _RECTANGLE_ENTITY_HPP_
 #define _RECTANGLE_ENTITY_HPP_
 
+#include <GameObject.hpp>
 #include <SFML/Graphics.hpp>
-#include<GameObject.hpp>
 
 class RectangleEntity : public GameObject {
 
