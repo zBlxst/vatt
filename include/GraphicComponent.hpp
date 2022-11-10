@@ -1,6 +1,6 @@
 #include <SFML/Graphics.hpp>
 #include <filesystem>
-
+#include <Component.hpp>
 #include <Transform.hpp>
 
 #ifdef _WIN32
@@ -9,7 +9,7 @@ typedef std::string filesystem_path;
 typedef std::filesystem::path filesystem_path;
 #endif
 
-class GraphicComponent {
+class GraphicComponent: public Component {
 
 public:
   GraphicComponent(filesystem_path path);

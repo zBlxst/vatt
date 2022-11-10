@@ -2,8 +2,9 @@
 #define _RECTANGLE_ENTITY_HPP_
 
 #include <SFML/Graphics.hpp>
+#include<GameObject.hpp>
 
-class RectangleEntity {
+class RectangleEntity : public GameObject {
 
 private:
   double m_x;

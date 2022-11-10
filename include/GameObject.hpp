@@ -3,6 +3,9 @@
 #include <memory>
 #include <vector>
 
+#ifndef _GAMEOBJECT_HPP_
+#define _GAMEOBJECT_HPP_
+
 class GameObject {
 
 public:
@@ -13,3 +16,5 @@ public:
 private:
   std::vector<std::shared_ptr<Component>> m_components;
 };
+
+#endif

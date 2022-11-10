@@ -1,7 +1,7 @@
 // -*- lsst-c++ -*-
-
 #ifndef _GAMEMANAGER_HPP_
 #define _GAMEMANAGER_HPP_
+
 
 #include "GraphicComponent.hpp"
 #include "PlatformGenerator.hpp"

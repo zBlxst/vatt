@@ -4,8 +4,6 @@
 #define PLAYER_INCLUDED
 
 #include "GameManager.hpp"
-#include "Platform.hpp"
-#include "RectangleEntity.hpp"
 #ifdef _TEST
 #include <map>
 #include <tuple>

@@ -1,3 +1,5 @@
+#ifndef _COMPONENT_HPP_
+#define _COMPONENT_HPP_
 
 class Component {
 
@@ -8,3 +10,5 @@ public:
 private:
   bool m_is_active;
 };
+
+#endif

@@ -1,5 +1,4 @@
 // -*- lsst-c++ -*-
-
 #ifndef PLATFORM_INCLUDED
 #define PLATFORM_INCLUDED
 

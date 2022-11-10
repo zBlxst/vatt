@@ -1,3 +1,6 @@
+#ifndef _TRANSFORM_HPP_
+#define _TRANSFORM_HPP_
+
 #include <tuple>
 
 class Transform {
@@ -16,3 +19,4 @@ private:
   float m_y_pos;
   float m_rotation;
 };
+#endif
