@@ -3,17 +3,17 @@
 #ifndef _TEST_PLAT_GEN_HPP
 #define _TEST_PLAT_GEN_HPP
 
-#include "Test.hpp"
 #include "GameManager.hpp"
+#include "Test.hpp"
 
 class TestPlatformGeneration : public Test<int> {
 
-    public:
-    TestPlatformGeneration();
+public:
+  TestPlatformGeneration();
 
-    protected:
-    bool _runTest(GameWindow &window, GameManager &game, const int &score_limit) override;
- 
+protected:
+  bool _runTest(GameWindow &window, GameManager &game,
+                const int &score_limit) override;
 };
 
 #endif

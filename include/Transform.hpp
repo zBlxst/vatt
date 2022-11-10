@@ -2,18 +2,17 @@
 
 class Transform {
 
-    public:
-        Transform();
+public:
+  Transform();
 
-        std::tuple<float, float> getPos();
-        void setPos(float new_x_pos, float new_y_pos);
+  std::tuple<float, float> getPos();
+  void setPos(float new_x_pos, float new_y_pos);
 
-        float getRot();
-        void setRot(float new_rot);
+  float getRot();
+  void setRot(float new_rot);
 
-
-    private:
-        float m_x_pos;
-        float m_y_pos;
-        float m_rotation;
+private:
+  float m_x_pos;
+  float m_y_pos;
+  float m_rotation;
 };

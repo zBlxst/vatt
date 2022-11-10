@@ -8,48 +8,47 @@
 class GameManager;
 
 class Platform : public RectangleEntity {
-    private:
-    static sf::Texture platform_texture;    
-    sf::Sprite m_sprite;
-    
-    protected:
-    sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
+private:
+  static sf::Texture platform_texture;
+  sf::Sprite m_sprite;
 
-    public:    
-    Platform(double x, double y, double width, double height);
+protected:
+  sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
 
-    static void loadAssets();
+public:
+  Platform(double x, double y, double width, double height);
 
-    static double constexpr PLATFORM_HEIGHT = 20.0;
+  static void loadAssets();
 
-    /**
-     * @brief Creates a dummy platform.
-     * Useful to initialize a valid pointer to a platform.
-     * 
-     * @return Platform 
-     */
-    static Platform dummyPlatform();
+  static double constexpr PLATFORM_HEIGHT = 20.0;
 
-    /**
-     * @brief Generates further platforms using a pseudo-random algorithm, until
-     * an incoming distance twice as wide as the board width is populated.
-     * The generated platforms are (supposed to be) guaranteed to be reachable by
-     * jumping from the preceding platforms. 
-     * @param board 
-     */
-    static Platform nextPlatform(Platform &previousPlatform, GameManager &board);
-    
-    sf::Sprite getSprite(sf::RenderWindow &window) { return RectangleEntity::getSprite(window); }
+  /**
+   * @brief Creates a dummy platform.
+   * Useful to initialize a valid pointer to a platform.
+   *
+   * @return Platform
+   */
+  static Platform dummyPlatform();
+
+  /**
+   * @brief Generates further platforms using a pseudo-random algorithm, until
+   * an incoming distance twice as wide as the board width is populated.
+   * The generated platforms are (supposed to be) guaranteed to be reachable by
+   * jumping from the preceding platforms.
+   * @param board
+   */
+  static Platform nextPlatform(Platform &previousPlatform, GameManager &board);
+
+  sf::Sprite getSprite(sf::RenderWindow &window) {
+    return RectangleEntity::getSprite(window);
+  }
 
 #ifdef _TEST
-    unsigned int _test_id;
-    bool _test_should_jump;
-    double _test_exp_gliding_time;
-    double _test_exp_landing_time;
+  unsigned int _test_id;
+  bool _test_should_jump;
+  double _test_exp_gliding_time;
+  double _test_exp_landing_time;
 #endif
-
 };
 
-
 #endif
-

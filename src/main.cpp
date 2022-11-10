@@ -15,7 +15,6 @@ int main(int argc, char *argv[])
 int main()
 #endif
 {
-
     GameManager::loadAssets();
     GameWindow window;
 
@@ -28,7 +27,7 @@ int main()
     if(parser.isSet("jump")){
         test_run = true;
         TestJump test;
-        test_success = test.runTest(window) && test_success;
+        test_success = test.runTest(window) && test_success;      
     }
     if(parser.isSet("plat_gen")){
         test_run = true;

@@ -3,80 +3,82 @@
 #ifndef PLAYER_INCLUDED
 #define PLAYER_INCLUDED
 
-#include "RectangleEntity.hpp"
-#include "Platform.hpp"
 #include "GameManager.hpp"
+#include "Platform.hpp"
+#include "RectangleEntity.hpp"
 #ifdef _TEST
 #include <map>
 #include <tuple>
 #endif
 
 class Player : public RectangleEntity {
-    private:
-    const double m_base_height;    
-    int m_player_id = -1;
-    double m_gliding = 0;
-    bool m_fall_rolling = false;
-    bool m_rolling = false;
-    double m_speed_y;
+private:
+  const double m_base_height;
+  int m_player_id = -1;
+  double m_gliding = 0;
+  bool m_fall_rolling = false;
+  bool m_rolling = false;
+  double m_speed_y;
 
-    void fall(GameManager &board, double new_y);
+  void fall(GameManager &board, double new_y);
 
-    protected:
-    [[deprecated]]
-    sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
-    
-    public:  
-    GraphicComponent m_graphic_component;
-  
-    Player(double x, double y, double width, double height);
+protected:
+  [[deprecated]] sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
 
-    /**
-     * @brief Initial vertical speed when initiating a jump (in vertical div per second)
-     * 
-     */
-    static double constexpr BASE_JUMP_SPEED = 0.4 * GameManager::TOTAL_VERTICAL_DIV;
-    /**
-     * @brief Glide power, in vertical div per second square
-     * 
-     */
-    static double constexpr BASE_GLIDE_POWER = 0.9 * GameManager::GRAVITY_ACCELERATION;
-    /**
-     * @brief Maximum gliding duration (in seconds).
-     */
-    static double constexpr MAX_GLIDE_DURATION = 1.5;
-     /**
-     * @brief One-time fall speed increase when rolling in the air. This adds to gravity.
-     * The fall speed returns to normal when the player stops rolling, in vertical div per second
-     */
-    static double constexpr ROLL_FALL_SPEED = 0 * GameManager::TOTAL_VERTICAL_DIV;
+public:
+  GraphicComponent m_graphic_component;
 
-    int getPlayerId() const;
+  Player(double x, double y, double width, double height);
 
-    /**
-     * @brief Makes the player jump. Then, the player will glide for
-     * T_max or until stopJump is called.
-     */
-    void startJump(GameManager &board) noexcept;
+  /**
+   * @brief Initial vertical speed when initiating a jump (in vertical div per
+   * second)
+   *
+   */
+  static double constexpr BASE_JUMP_SPEED =
+      0.4 * GameManager::TOTAL_VERTICAL_DIV;
+  /**
+   * @brief Glide power, in vertical div per second square
+   *
+   */
+  static double constexpr BASE_GLIDE_POWER =
+      0.9 * GameManager::GRAVITY_ACCELERATION;
+  /**
+   * @brief Maximum gliding duration (in seconds).
+   */
+  static double constexpr MAX_GLIDE_DURATION = 1.5;
+  /**
+   * @brief One-time fall speed increase when rolling in the air. This adds to
+   * gravity. The fall speed returns to normal when the player stops rolling, in
+   * vertical div per second
+   */
+  static double constexpr ROLL_FALL_SPEED = 0 * GameManager::TOTAL_VERTICAL_DIV;
 
-    /**
-     * @brief Makes the player stop gliding.
-     * @param board 
-     */
-    void stopJump(GameManager &board) noexcept;
+  int getPlayerId() const;
 
-    void startRoll(GameManager &board);
+  /**
+   * @brief Makes the player jump. Then, the player will glide for
+   * T_max or until stopJump is called.
+   */
+  void startJump(GameManager &board) noexcept;
 
-    void stopRoll(GameManager &board);
+  /**
+   * @brief Makes the player stop gliding.
+   * @param board
+   */
+  void stopJump(GameManager &board) noexcept;
 
-    /**
-     * @brief Updates the player depending on the elapsed time (since last update)
-     * 
-     * @param elapsed 
-     * @return false If the player has fallen out the game (true otherwise)
-     */
-    bool tick(GameManager &board, double elapsed);
+  void startRoll(GameManager &board);
 
+  void stopRoll(GameManager &board);
+
+  /**
+   * @brief Updates the player depending on the elapsed time (since last update)
+   *
+   * @param elapsed
+   * @return false If the player has fallen out the game (true otherwise)
+   */
+  bool tick(GameManager &board, double elapsed);
 };
 
 #endif
