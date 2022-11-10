@@ -1,8 +1,11 @@
 #include "GraphicComponent.hpp"
+#include "RectangleEntity.hpp"
 #include <SFML/Graphics.hpp>
 #include <filesystem>
 
-GraphicComponent::GraphicComponent(filesystem_path path) : m_path(path) {}
+GraphicComponent::GraphicComponent(const filesystem_path &path) : m_path(path) {
+  loadAssets();
+}
 
 void GraphicComponent::loadAssets() {
   // for now we assume that the graphic component only has a single sprite and a
@@ -10,17 +13,15 @@ void GraphicComponent::loadAssets() {
   m_texture.loadFromFile(m_path);
 }
 
-sf::Sprite GraphicComponent::getSprite() {
-  m_sprite.setTexture(m_texture);
-  return m_sprite;
-}
+const sf::Sprite GraphicComponent::getSprite(const RectangleEntity &entity,
+                                             const sf::Vector2d &scale) const {
+  sf::Sprite sprite;
+  sprite.setTexture(m_texture, true);
+  sprite.setPosition(entity.getX() * scale.x, entity.getY() * scale.y);
 
-sf::Sprite GraphicComponent::getScaledSprite(sf::FloatRect scale_rect) {
-  getSprite();
-  m_sprite.setPosition(scale_rect.left, scale_rect.top);
-  sf::FloatRect size = m_sprite.getGlobalBounds();
-  m_sprite.scale(scale_rect.width / size.width,
-                 scale_rect.height / size.height);
+  sf::FloatRect size = sprite.getGlobalBounds();
+  sprite.scale(entity.getWidth() * scale.x / size.width,
+               entity.getHeight() * scale.y / size.height);
 
-  return m_sprite;
+  return sprite;
 }

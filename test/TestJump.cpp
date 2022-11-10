@@ -80,9 +80,9 @@ bool TestJump::_runTest(GameWindow &window, GameManager &game) {
   std::cout << "Maximum reached in " << s_t_2 << " (expected: " << T_2 << ")"
             << std::endl;
 
-  return std::abs(smallDuration - SMALL_DURATION) < 0.1 &&
-         std::abs(h_min - EXP_H_MIN) < 1 && std::abs(s_t_1 - T_1) < 0.1 &&
+  return std::abs(smallDuration - SMALL_DURATION) < 0.3 &&
+         std::abs(h_min - EXP_H_MIN) < 2 && std::abs(s_t_1 - T_1) < 0.3 &&
 
-         std::abs(longDuration - LONG_DURATION) < 0.1 &&
-         std::abs(h_max - EXP_H_MAX) < 1 && std::abs(s_t_2 - T_2) < 0.1;
+         std::abs(longDuration - LONG_DURATION) < 0.3 &&
+         std::abs(h_max - EXP_H_MAX) < 2 && std::abs(s_t_2 - T_2) < 0.3;
 }

@@ -31,6 +31,7 @@ protected:
   }
   virtual bool allowInput() const { return false; }
   virtual bool autoStartGame() const { return false; }
+  virtual bool detachOnDefeat() const { return true; }
 
   std::string m_name;
   Test(const std::string &name) : m_name(name) {}
@@ -57,8 +58,8 @@ public:
           return result;
         });
 
-    window.attachGame(game);
-    game.stopGame();
+    window.attachGame(game, detachOnDefeat());
+    game.quitGame();
 
     if (!result.get()) {
       testFailed();

@@ -5,6 +5,7 @@
 #include "GraphicComponent.hpp"
 #include "PlatformGenerator.hpp"
 #include "TimeManager.hpp"
+#include "menu/GameMenu.hpp"
 #include <SFML/Graphics.hpp>
 #include <functional>
 #include <mutex>
@@ -17,28 +18,58 @@ class Platform;
 
 class GameManager {
 public:
-  typedef std::function<void(GameManager &)> OnGameStoppedListener;
+  typedef std::function<void(GameManager &)> OnGameQuitListener;
+  typedef std::function<void(GameManager &)> OnGameOverListener;
 
 private:
-  double m_score = 0;
-  bool m_alive = false;
-  bool m_running = false;
+  class GameState {
+    friend class GameManager;
+
+  private:
+    GameState(GameManager &manager, unsigned int seed = 0,
+              unsigned int num_player = 1);
+
+    unsigned int m_seed;
+    double m_score = 0;
+    bool m_alive = false;
+    bool m_running = false;
 #ifdef _TEST
-  bool m_player_running = true;
+    bool m_player_running = true;
 #endif
+    std::vector<Player> m_players;
+    std::vector<Platform> m_platforms;
+    std::default_random_engine m_random_generator;
+    std::uniform_real_distribution<> m_real_distrib;
+    std::thread m_looper;
+
+    GameState &operator=(GameState &&state) {
+      if (state.m_looper.joinable()) {
+        throw std::logic_error(
+            "Cannot assign a GameState after the game has been started");
+      }
+      m_seed = state.m_seed;
+      m_score = state.m_score;
+      m_alive = state.m_alive;
+      m_running = state.m_running;
+#ifdef _TEST
+      m_player_running = state.m_player_running;
+#endif
+      m_players = std::move(state.m_players);
+      m_platforms = std::move(state.m_platforms);
+      m_random_generator = state.m_random_generator;
+      m_real_distrib = state.m_real_distrib;
+      return *this;
+    }
+  };
+
+  GameState m_state;
+  GameMenu m_menu;
+  PlatformGenerator m_platform_generator;
   std::mutex m_plat_mutex;
   TimeManager m_time_manager;
-  std::vector<Player> m_players;
-  std::vector<Platform> m_platforms;
-  std::vector<OnGameStoppedListener> m_game_stop_listeners;
-  std::default_random_engine m_random_generator;
-  std::uniform_real_distribution<> m_real_distrib;
-  PlatformGenerator m_platform_generator;
-  std::thread m_looper;
+  std::vector<OnGameQuitListener> m_game_quit_listeners;
+  std::vector<OnGameOverListener> m_game_over_listeners;
   static sf::Font font;
-  static sf::Texture background_texture;
-  sf::Sprite m_backgroundSprite;
-  sf::Sprite getBackgroundSprite(sf::RenderWindow &window);
   bool tick(double elapsed);
   void game_loop();
 
@@ -46,7 +77,13 @@ private:
   void notifyKeyPressed(const sf::Keyboard::Key &);
   void notifyKeyReleased(const sf::Keyboard::Key &);
 
-  void onGameStopped();
+  void onGameQuit();
+  void onGameStop();
+
+  void drawAlive(sf::RenderWindow &window);
+  void drawMenu(sf::RenderWindow &window);
+
+  void initGame();
 
 public:
   GameManager(unsigned int seed = 0, unsigned int num_player = 1);
@@ -114,6 +151,9 @@ public:
   void addPlatform(Platform &platform);
 #endif
 
+  void resetGame(unsigned int seed = 0, unsigned int num_players = 1);
+  void quitGame() noexcept;
+
   void startGame();
   void stopGame() noexcept;
   void pauseGame() noexcept;
@@ -127,7 +167,8 @@ public:
   TimeManager &getTimeManager();
   void setTimeManager(const TimeManager &timeManager);
 
-  void addGameStoppedListener(const OnGameStoppedListener &listener);
+  void addGameQuitListener(const OnGameQuitListener &listener);
+  void addGameOverListener(const OnGameOverListener &listener);
 };
 
 #include "Platform.hpp"

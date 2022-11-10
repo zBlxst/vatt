@@ -1,16 +1,18 @@
+#ifndef _GAME_OBJECT_HPP_
+#define _GAME_OBJECT_HPP_
+
 #include <Component.hpp>
 #include <Transform.hpp>
 #include <memory>
 #include <vector>
 
-#ifndef _GAMEOBJECT_HPP_
-#define _GAMEOBJECT_HPP_
-
 class GameObject {
 
 public:
   Transform m_transform;
-  const std::vector<std::shared_ptr<Component>> getComponentList();
+  const std::vector<std::shared_ptr<Component>> getComponentList() const;
+  const typename std::vector<std::shared_ptr<Component>>::size_type
+  getComponentCount() const;
   void addComponent(std::shared_ptr<Component> new_component);
 
 private:

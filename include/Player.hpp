@@ -17,15 +17,11 @@ private:
   bool m_fall_rolling = false;
   bool m_rolling = false;
   double m_speed_y;
+  bool m_bent_down = false;
 
   void fall(GameManager &board, double new_y);
 
-protected:
-  [[deprecated]] sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) override;
-
 public:
-  GraphicComponent m_graphic_component;
-
   Player(double x, double y, double width, double height);
 
   /**

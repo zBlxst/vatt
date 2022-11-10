@@ -16,7 +16,7 @@ public:
 private:
   bool m_input_enabled = true;
   bool m_game_attached = false;
-  bool m_auto_start_game = true;
+  bool m_auto_start_game = false;
   std::vector<OnGameAttachedListener> m_attached_listeners;
 
   void onGameAttached(GameManager &game);
@@ -26,8 +26,7 @@ public:
   bool isInputEnabled() const;
   void enableInput();
   void disableInput();
-  void attachGame(GameManager &game, bool detachOnGameStopped = true,
-                  bool stopGameOnClose = true);
+  void attachGame(GameManager &game, bool detachOnDefeat = false);
   void detachGame();
 
   void addOnGameAttachedListener(const OnGameAttachedListener &listener);

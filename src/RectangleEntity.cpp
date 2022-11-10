@@ -3,6 +3,11 @@
 #include "RectangleEntity.hpp"
 #include "GameManager.hpp"
 
+RectangleEntity::RectangleEntity(const filesystem_path &texture_path, double x,
+                                 double y, double width, double height)
+    : m_x(x), m_y(y), m_width(width), m_height(height),
+      m_graphic_component(texture_path) {}
+
 bool RectangleEntity::isColliding(const RectangleEntity &other) const {
   return m_x + m_width >= other.getX() && m_y + m_height >= other.getY() &&
          other.getX() + other.getWidth() >= m_x &&
@@ -34,20 +39,6 @@ double RectangleEntity::getRight() const { return m_x + m_width; }
 
 double RectangleEntity::getBottom() const { return m_y + m_height; }
 
-sf::FloatRect RectangleEntity::scale(sf::RenderWindow &window) const {
-  sf::Vector2u windowSize = window.getSize();
-  double scale_X = (double)windowSize.x / GameManager::TOTAL_HORIZONTAL_DIV;
-  double scale_Y = (double)windowSize.y / GameManager::TOTAL_VERTICAL_DIV;
-  return sf::FloatRect(scale_X * m_x, scale_Y * m_y, scale_X * m_width,
-                       scale_Y * m_height);
-}
-
-sf::Sprite RectangleEntity::getSprite(sf::RenderWindow &window) {
-  sf::FloatRect scaled_rect = scale(window);
-  //
-  return getScaledSprite(scaled_rect);
-}
-
 const double epsilon = 1e-5;
 
 bool RectangleEntity::isJustAbove(const PlaneEntity &other) const {
@@ -60,4 +51,12 @@ void RectangleEntity::putJustAbove(const PlaneEntity &other) {
 }
 void RectangleEntity::putJustBelow(const PlaneEntity &other) {
   m_y = other.getY() + epsilon;
+}
+
+const sf::Sprite
+RectangleEntity::getSprite(const sf::RenderWindow &window) const {
+  const sf::Vector2u windowSize = window.getSize();
+  double scale_X = (double)windowSize.x / GameManager::TOTAL_HORIZONTAL_DIV;
+  double scale_Y = (double)windowSize.y / GameManager::TOTAL_VERTICAL_DIV;
+  return m_graphic_component.getSprite(*this, {scale_X, scale_Y});
 }

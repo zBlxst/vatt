@@ -1,7 +1,16 @@
-#include <Component.hpp>
+#ifndef _GRAPHIC_COMPONENT_HPP
+#define _GRAPHIC_COMPONENT_HPP
+
+#include "Component.hpp"
 #include <SFML/Graphics.hpp>
 #include <Transform.hpp>
 #include <filesystem>
+
+class RectangleEntity;
+
+namespace sf {
+typedef sf::Vector2<double> Vector2d;
+}
 
 #ifdef _WIN32
 typedef std::string filesystem_path;
@@ -12,17 +21,18 @@ typedef std::filesystem::path filesystem_path;
 class GraphicComponent : public Component {
 
 public:
-  GraphicComponent(filesystem_path path);
+  GraphicComponent(const filesystem_path &path);
 
-  // this is only temporary and we need to create a Transform class asap
   Transform m_transform;
 
-  void loadAssets();
-  sf::Sprite getSprite();
-  sf::Sprite getScaledSprite(sf::FloatRect scale_rect);
+  const sf::Sprite getSprite(const RectangleEntity &entity,
+                             const sf::Vector2d &scale) const;
 
 private:
-  filesystem_path m_path;
-  sf::Sprite m_sprite;
+  const filesystem_path &m_path;
   sf::Texture m_texture;
+
+  void loadAssets();
 };
+
+#endif

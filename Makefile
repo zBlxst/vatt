@@ -20,7 +20,13 @@ override SRC :=	src/GameObject.cpp\
 		src/PlatformGenerator.cpp \
 		src/Platform.cpp \
 		src/GameManager.cpp \
-		src/main.cpp 
+		src/main.cpp \
+		src/menu/IMenu.cpp \
+		src/menu/IMenuItem.cpp \
+		src/menu/GameMenu.cpp \
+		src/menu/ContinueGameMenuItem.cpp \
+		src/menu/NewGameMenuItem.cpp \
+		src/menu/QuitMenuItem.cpp
 
 
 #test files to compile

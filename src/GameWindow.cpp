@@ -1,6 +1,7 @@
 // -*- lsst-c++ -*-
 
 #include "GameWindow.hpp"
+#include <stdexcept>
 #include <unistd.h>
 
 GameWindow::GameWindow() : m_input_enabled(true) {
@@ -14,34 +15,34 @@ GameWindow::GameWindow() : m_input_enabled(true) {
   create(windowSize, "VATT", sf::Style::Close, settings);
 }
 
-void GameWindow::attachGame(GameManager &game, bool detachOnDefeat /* = true */,
-                            bool stopGameOnClose /* = true */) {
+void GameWindow::attachGame(GameManager &game, bool detachOnDefeat /*=true*/) {
+  if (m_game_attached) {
+    throw std::logic_error("Concurrent game attach");
+  }
   bool firstIter = true;
 
   m_game_attached = true;
+  game.addGameQuitListener([this](GameManager &game) { this->detachGame(); });
   if (detachOnDefeat) {
-    game.addGameStoppedListener(
-        [this](GameManager &game) { this->detachGame(); });
+    game.addGameOverListener([this](GameManager &game) { this->detachGame(); });
   }
+
   while (m_game_attached) {
-    if (game.isAlive()) {
-      sf::Event event;
-      while (pollEvent(event)) {
-        if (event.type == sf::Event::Closed) {
-          if (stopGameOnClose) {
-            game.stopGame();
-          }
-          detachGame();
-          close();
-          return;
-        } else if (m_input_enabled) {
-          game.notifyEvent(event);
-        }
+    sf::Event event;
+    while (pollEvent(event)) {
+      if (event.type == sf::Event::Closed) {
+        game.quitGame();
+        detachGame();
+        close();
+        return;
+      } else if (m_input_enabled) {
+        game.notifyEvent(event);
       }
-      game.draw(*this);
-      display();
-      usleep(100);
     }
+    game.draw(*this);
+    display();
+    usleep(100);
+
     if (firstIter) {
       firstIter = false;
       onGameAttached(game);

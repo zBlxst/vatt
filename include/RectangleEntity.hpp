@@ -2,6 +2,7 @@
 #define _RECTANGLE_ENTITY_HPP_
 
 #include <GameObject.hpp>
+#include <GraphicComponent.hpp>
 #include <PlaneEntity.hpp>
 #include <SFML/Graphics.hpp>
 
@@ -13,15 +14,14 @@ private:
   double m_y;
   double m_width;
   double m_height;
+  GraphicComponent m_graphic_component;
 
 protected:
-  RectangleEntity(double x, double y, double width, double height)
-      : m_x(x), m_y(y), m_width(width), m_height(height) {}
-  virtual sf::Sprite getScaledSprite(sf::FloatRect scaled_rect) = 0;
+  RectangleEntity(const filesystem_path &texture_path, double x, double y,
+                  double width, double height);
 
 public:
-  // made public temporarily
-  sf::FloatRect scale(sf::RenderWindow &window) const;
+  const sf::Sprite getSprite(const sf::RenderWindow &window) const;
 
   bool isColliding(const RectangleEntity &other) const;
   void move(double x, double y);
@@ -41,8 +41,6 @@ public:
   void putJustAbove(const PlaneEntity &other);
   void putJustBelow(const PlaneEntity &other);
   bool isJustAbove(const PlaneEntity &other) const;
-
-  sf::Sprite getSprite(sf::RenderWindow &window);
 };
 
 #ifdef _DEBUG

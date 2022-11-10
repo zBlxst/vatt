@@ -19,4 +19,5 @@ private:
   float m_y_pos;
   float m_rotation;
 };
+
 #endif

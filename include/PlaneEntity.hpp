@@ -18,7 +18,6 @@ protected:
       : m_x(x), m_y(y), m_width(width) {}
 
 public:
-  // made public temporarily
   sf::ConvexShape getConvexShape(sf::RenderWindow &window) const;
 
   bool isColliding(const RectangleEntity &other) const;
