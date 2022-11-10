@@ -2,7 +2,7 @@ image: ubuntu:latest
 
 before_script:
   - apt update
-  - apt install build-essential libsfml-dev -y
+  - apt install build-essential libsfml-dev clang-format -y
 
 compile:
   needs: [format]
