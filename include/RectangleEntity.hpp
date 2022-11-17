@@ -2,8 +2,10 @@
 #define _RECTANGLE_ENTITY_HPP_
 
 #include <GameObject.hpp>
+#include <PlaneEntity.hpp>
 #include <SFML/Graphics.hpp>
 
+class PlaneEntity;
 class RectangleEntity : public GameObject {
 
 private:
@@ -36,9 +38,9 @@ public:
   double getRight() const;
   double getBottom() const;
 
-  void putJustAbove(const RectangleEntity &other);
-  void putJustBelow(const RectangleEntity &other);
-  bool isJustAbove(const RectangleEntity &other) const;
+  void putJustAbove(const PlaneEntity &other);
+  void putJustBelow(const PlaneEntity &other);
+  bool isJustAbove(const PlaneEntity &other) const;
 
   sf::Sprite getSprite(sf::RenderWindow &window);
 };

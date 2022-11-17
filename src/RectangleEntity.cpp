@@ -50,14 +50,14 @@ sf::Sprite RectangleEntity::getSprite(sf::RenderWindow &window) {
 
 const double epsilon = 1e-5;
 
-bool RectangleEntity::isJustAbove(const RectangleEntity &other) const {
+bool RectangleEntity::isJustAbove(const PlaneEntity &other) const {
   return m_y < other.getY() - m_height &&
          m_y >= other.getY() - m_height - epsilon;
 }
 
-void RectangleEntity::putJustAbove(const RectangleEntity &other) {
+void RectangleEntity::putJustAbove(const PlaneEntity &other) {
   m_y = other.getY() - m_height - epsilon;
 }
-void RectangleEntity::putJustBelow(const RectangleEntity &other) {
-  m_y = other.getBottom() + epsilon;
+void RectangleEntity::putJustBelow(const PlaneEntity &other) {
+  m_y = other.getY() + epsilon;
 }

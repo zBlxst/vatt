@@ -21,8 +21,6 @@ void GameManager::loadAssets() {
   // https://www.freepik.com/free-vector/silhouette-skyline-illustration_3786385.htm#query=city%20outline&position=3&from_view=keyword
   // Image by rawpixel.com on Freepik
   GameManager::background_texture.loadFromFile("assets/background.jpg");
-
-  Platform::loadAssets();
 }
 
 GameManager::GameManager(unsigned int seed /* = 0 */,
@@ -44,8 +42,8 @@ GameManager::GameManager(unsigned int seed /* = 0 */,
   const int width = GameManager::TOTAL_HORIZONTAL_DIV;
   const int height = GameManager::TOTAL_VERTICAL_DIV;
 
-  const double player_x = width / 50.0;
-  const double player_y = height * 0.9 - PLAYER_HEIGHT;
+  const double player_x = width / 40.0;
+  const double player_y = 0;
   // TODO: In multiplayer mode: Should not use the same start location for each
   // player
 
@@ -55,8 +53,8 @@ GameManager::GameManager(unsigned int seed /* = 0 */,
   }
 
   // Start with an initial platform
-  Platform plat(0, 0, width / 3.0, Platform::PLATFORM_HEIGHT);
-  plat.putJustBelow(m_players[0]);
+  Platform plat(0, height * 0.9 - PLAYER_HEIGHT, width / 3.0);
+  m_players[0].putJustBelow(plat);
   m_platforms.push_back(plat);
 
   //   m_platforms.push_back(Platform(1.5 * width / 3.0, height * 0.7, width

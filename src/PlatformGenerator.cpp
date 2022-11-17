@@ -8,7 +8,7 @@
 #include <unistd.h>
 
 const Length PlatformGenerator::PLAYER_MAX_Y =
-    Length(GameManager::TOTAL_VERTICAL_DIV - Platform::PLATFORM_HEIGHT);
+    Length(GameManager::TOTAL_VERTICAL_DIV);
 const Length PlatformGenerator::PLAYER_MIN_Y =
     Length(GameManager::PLAYER_HEIGHT * 1.5);
 const Speed PlatformGenerator::V_JMP = Speed(-Player::BASE_JUMP_SPEED);
@@ -223,8 +223,7 @@ void PlatformGenerator::generatePlatform() {
     x_0 += GameManager::PLAYER_WIDTH;
   }
 
-  Platform newPlatform(x_0 + left, y.requireRealValue(), right - left,
-                       Platform::PLATFORM_HEIGHT);
+  Platform newPlatform(x_0 + left, y.requireRealValue(), right - left);
 
 #ifdef _TEST
   m_board.addPlatform(newPlatform, will_need_jump, t_0.requireRealValue(),

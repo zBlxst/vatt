@@ -49,7 +49,7 @@ void Player::fall(GameManager &board, double new_y) {
   Player test(getX(), new_y, getWidth(), getHeight());
 
   if (board.isCollidingPlatform(test, &platform)) {
-    if (platform.getBottom() <= getY()) {
+    if (platform.getY() <= getY()) {
       // Below the platform, cannot go through it.
       test.putJustBelow(platform);
     } else if (platform.getY() >= getY()) {
