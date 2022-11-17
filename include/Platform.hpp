@@ -38,9 +38,7 @@ public:
    */
   static Platform nextPlatform(Platform &previousPlatform, GameManager &board);
 
-  sf::Sprite getSprite(sf::RenderWindow &window) {
-    return RectangleEntity::getSprite(window);
-  }
+  sf::Sprite getSprite(sf::RenderWindow &window);
 
 #ifdef _TEST
   unsigned int _test_id;

@@ -28,3 +28,7 @@ sf::Sprite Platform::getScaledSprite(sf::FloatRect scaled_rect) {
       {0, 0, (int)scaled_rect.width, (int)scaled_rect.height});
   return m_sprite;
 }
+
+sf::Sprite Platform::getSprite(sf::RenderWindow &window) {
+  return RectangleEntity::getSprite(window);
+}
