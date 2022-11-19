@@ -206,36 +206,35 @@ sf::Sprite GameManager::getBackgroundSprite(sf::RenderWindow &window) {
   return m_backgroundSprite;
 }
 
+void GameManager::draw(sf::RenderWindow &window) {
 
-void GameManager::draw(sf::RenderWindow &window){
+  window.clear();
 
-    window.clear();
+  sf::Sprite background_sprite = getBackgroundSprite(window);
+  window.draw(background_sprite);
 
-    sf::Sprite background_sprite = getBackgroundSprite(window);
-    window.draw(background_sprite);
-    
-    m_plat_mutex.lock();
-    for(Platform &platform : m_platforms) {
-        sf::Sprite platform_sprite = platform.getSprite(window);
-        window.draw(platform_sprite);
-    }
-    m_plat_mutex.unlock();
+  m_plat_mutex.lock();
+  for (Platform &platform : m_platforms) {
+    sf::Sprite platform_sprite = platform.getSprite(window);
+    window.draw(platform_sprite);
+  }
+  m_plat_mutex.unlock();
 
-    for(Player &player : m_players){
-        sf::FloatRect window_rect = player.scale(window);
-        sf::Sprite player_sprite = player.m_graphic_component.getScaledSprite(window_rect);
-        window.draw(player_sprite); 
-    }
+  for (Player &player : m_players) {
+    sf::FloatRect window_rect = player.scale(window);
+    sf::Sprite player_sprite =
+        player.m_graphic_component.getScaledSprite(window_rect);
+    window.draw(player_sprite);
+  }
 
-    sf::Text text;
-    text.setFont(GameManager::font);
-    text.setString("Score: " + std::to_string((int) getScore()));
-    text.setFillColor(sf::Color::Black);
-    text.setPosition({20, 20});
-    text.setCharacterSize(24);
-    text.setStyle(sf::Text::Bold);
-    window.draw(text);
-
+  sf::Text text;
+  text.setFont(GameManager::font);
+  text.setString("Score: " + std::to_string((int)getScore()));
+  text.setFillColor(sf::Color::Black);
+  text.setPosition({20, 20});
+  text.setCharacterSize(24);
+  text.setStyle(sf::Text::Bold);
+  window.draw(text);
 }
 
 double GameManager::randDouble(double min, double max) {
