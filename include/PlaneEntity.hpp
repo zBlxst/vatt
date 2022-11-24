@@ -19,7 +19,7 @@ protected:
 
 public:
   // made public temporarily
-  sf::ConvexShape scale(sf::RenderWindow &window) const;
+  sf::ConvexShape getConvexShape(sf::RenderWindow &window) const;
 
   bool isColliding(const RectangleEntity &other) const;
   void move(double x, double y);

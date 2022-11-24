@@ -28,7 +28,7 @@ void PlaneEntity::setWidth(double width) { m_width = width; }
 
 double PlaneEntity::getRight() const { return m_x + m_width; }
 
-sf::ConvexShape PlaneEntity::scale(sf::RenderWindow &window) const {
+sf::ConvexShape PlaneEntity::getConvexShape(sf::RenderWindow &window) const {
   sf::Vector2u windowSize = window.getSize();
   double scale_X = (double)windowSize.x / GameManager::TOTAL_HORIZONTAL_DIV;
   double scale_Y = (double)windowSize.y / GameManager::TOTAL_VERTICAL_DIV;
@@ -37,7 +37,7 @@ sf::ConvexShape PlaneEntity::scale(sf::RenderWindow &window) const {
   platform.setPoint(0, sf::Vector2f(0, 0));
   platform.setPoint(1, sf::Vector2f(scale_X * m_width, 0));
   platform.setOutlineColor(sf::Color::Red);
-  platform.setOutlineThickness(5);
+  platform.setOutlineThickness(500);
   platform.setPosition(scale_X * m_x, scale_Y * m_y);
 
   return platform;

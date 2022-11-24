@@ -42,7 +42,7 @@ GameManager::GameManager(unsigned int seed /* = 0 */,
   const int width = GameManager::TOTAL_HORIZONTAL_DIV;
   const int height = GameManager::TOTAL_VERTICAL_DIV;
 
-  const double player_x = width / 40.0;
+  const double player_x = width / 20.0;
   const double player_y = 0;
   // TODO: In multiplayer mode: Should not use the same start location for each
   // player
@@ -53,8 +53,8 @@ GameManager::GameManager(unsigned int seed /* = 0 */,
   }
 
   // Start with an initial platform
-  Platform plat(0, height * 0.9 - PLAYER_HEIGHT, width / 3.0);
-  m_players[0].putJustBelow(plat);
+  Platform plat(0, height * 0.9, width / 3.0);
+  m_players[0].putJustAbove(plat);
   m_platforms.push_back(plat);
 
   //   m_platforms.push_back(Platform(1.5 * width / 3.0, height * 0.7, width
@@ -213,8 +213,7 @@ void GameManager::draw(sf::RenderWindow &window) {
 
   m_plat_mutex.lock();
   for (Platform &platform : m_platforms) {
-    sf::Sprite platform_sprite = platform.getSprite(window);
-    window.draw(platform_sprite);
+    window.draw(platform.getConvexShape(window));
   }
   m_plat_mutex.unlock();
 
