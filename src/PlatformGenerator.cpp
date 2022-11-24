@@ -60,7 +60,7 @@ const Time PlatformGenerator::getCriticalTime(const Time &t_0) {
 const Polynomial4<0, 1, 1, 0> PlatformGenerator::JUMP_HEIGHT =
     Polynomial4<0, 1, 1, 0>(
         -G_0.square() / (8 * T_max.square() * g),
-        G_0 * (2 * g + 3 * G_0) / (6 * g * T_max),
+        G_0 *(2 * g + 3 * G_0) / (6 * g * T_max),
         G_0 / 2 * ((V_JMP - G_0 * T_max) / (g * T_max) - Scalar(1)),
         -G_0 *V_JMP / g, -V_JMP.square() / (2 * g));
 
