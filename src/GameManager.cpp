@@ -206,10 +206,7 @@ sf::Sprite GameManager::getBackgroundSprite(sf::RenderWindow &window) {
 
 void GameManager::draw(sf::RenderWindow &window) {
 
-  window.clear();
-
-  sf::Sprite background_sprite = getBackgroundSprite(window);
-  window.draw(background_sprite);
+  window.clear(sf::Color(20, 20, 60, 255));
 
   m_plat_mutex.lock();
   for (Platform &platform : m_platforms) {
@@ -227,7 +224,7 @@ void GameManager::draw(sf::RenderWindow &window) {
   sf::Text text;
   text.setFont(GameManager::font);
   text.setString("Score: " + std::to_string((int)getScore()));
-  text.setFillColor(sf::Color::Black);
+  text.setFillColor(sf::Color::White);
   text.setPosition({20, 20});
   text.setCharacterSize(24);
   text.setStyle(sf::Text::Bold);
