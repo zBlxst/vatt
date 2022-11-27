@@ -42,6 +42,40 @@ You lose when you fall out of the world.
 
 <br/>
 
+## Compiling the code
+
+The project must be compiled using `make` tool.
+
+* `make` compiles a release version of the code
+
+* `make debug` compiles a debug version of the code. The debug version has the same features as the release version but adds debug messages in the code and information about the source files in the executable.
+
+`make` and `make debug` produce an executable named "vatt" or "vatt.exe" at the root of the project.
+
+* `make clean` cleans all the generated files (including the executable), leaving only the source code. 
+It is not necessary to clean the project between two executions of the same `make` command, but the project must be cleaned before switching from a command to another (this applies to `make`, `make debug` and `make test`).
+
+## Tests
+
+* `make test` compiles a debug version with tests included. This command produces a non-playable executable named "vatt_test" or "vatt_test.exe" at the root of the project.
+
+The name of the tests to execute must be given in the command line. If there are multiple tests, they must be space-separated.
+
+It is possible to give an argument to a test by using the `=` char.
+
+Examples:
+* `./vatt_test test1 test2`
+* `./vatt_test test_name=argument`
+
+Currently, the tests implemented are `jump` (no argument expected) and `plat_gen` (optional argument: the maximum time of the simulation)
+
+For further information about what these tests do, check the documentation in `include/tests/TestJump.hpp` and `include/tests/TestPlatformGeneration.hpp`.
+
+## Other make commands
+
+* `make fmt` formats all the source files with clang. You do not have to use it unless you edit the code and want to push your changes on the GitLab.
+
+
 ## Credits
 
 The key icons used in this documentation file are taken from <a target="_blank" href="https://icons8.com">Icons8</a>.
