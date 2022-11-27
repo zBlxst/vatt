@@ -1,14 +1,27 @@
+// -*- lsst-c++ -*-
+
 #ifndef _POLYNOMCALC_HPP_
 #error "Please include 'PolynomCalc.hpp' instead."
 #endif
-#include "calc/PolynomCalc.hpp"
+#include "calc/PolynomCalc.hpp" //For the IDE only
 
+/**
+ * A polynomial of degree (at most) 4 that provides
+ * a method to retrieve its roots.
+ *
+ * @tparam Lx,Tx,Ly,Ty @see Polynomial @see WithRoots
+ */
 template <int Lx, int Tx, int Ly, int Ty>
 class Polynomial4 : public WithRoots<4, Lx, Tx, Ly, Ty> {
 
 private:
   using parent = WithRoots<4, Lx, Tx, Ly, Ty>;
 
+  /**
+   * Get the greatest real item from the list.
+   *
+   * @tparam L,T The dimensions of the quantities that the list stores.
+   */
   template <int L, int T>
   const Quantity<L, T>
   greatest_real(const std::vector<Quantity<L, T>> &lst) const {
@@ -22,21 +35,26 @@ private:
   }
 
 public:
-  using parent::WithRoots;
+  using parent::WithRoots; // Inherit constructors
   Polynomial4(const parent &p) : parent(p) {}
 
+  /// Coefficient A (of degree 4)
   const Quantity<Ly - 4 * Lx, Ty - 4 * Tx> &coeffA() const {
     return parent::template coeff<4>();
   }
+  /// Coefficient B (of degree 3)
   const Quantity<Ly - 3 * Lx, Ty - 3 * Tx> &coeffB() const {
     return parent::template coeff<3>();
   }
+  /// Coefficient C (of degree 2)
   const Quantity<Ly - 2 * Lx, Ty - 2 * Tx> &coeffC() const {
     return parent::template coeff<2>();
   }
+  /// Coefficient D (of degree 1)
   const Quantity<Ly - Lx, Ty - Tx> &coeffD() const {
     return parent::template coeff<1>();
   }
+  /// Coefficient E (of degree 0)
   const Quantity<Ly, Ty> &coeffE() const { return parent::template coeff<0>(); }
 
   std::vector<Quantity<Lx, Tx>> roots() const override {

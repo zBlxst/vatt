@@ -1,26 +1,38 @@
+// -*- lsst-c++ -*-
+
 #ifndef _POLYNOMCALC_HPP_
 #error "Please include 'PolynomCalc.hpp' instead."
 #endif
-#include "calc/PolynomCalc.hpp"
+#include "calc/PolynomCalc.hpp" //For the IDE only
 
+/**
+ * A polynomial of degree (at most) 3 that provides
+ * a method to retrieve its roots.
+ *
+ * @tparam Lx,Tx,Ly,Ty @see Polynomial @see WithRoots
+ */
 template <int Lx, int Tx, int Ly, int Ty>
 class Polynomial3 : public WithRoots<3, Lx, Tx, Ly, Ty> {
 
   using parent = WithRoots<3, Lx, Tx, Ly, Ty>;
 
 public:
-  using parent::WithRoots;
+  using parent::WithRoots; // Inherit constructors
   Polynomial3(const parent &p) : parent(p) {}
 
+  /// Coefficient A (of degree 3)
   const Quantity<Ly - 3 * Lx, Ty - 3 * Tx> &coeffA() const {
     return parent::template coeff<3>();
   }
+  /// Coefficient B (of degree 2)
   const Quantity<Ly - 2 * Lx, Ty - 2 * Tx> &coeffB() const {
     return parent::template coeff<2>();
   }
+  /// Coefficient C (of degree 1)
   const Quantity<Ly - Lx, Ty - Tx> &coeffC() const {
     return parent::template coeff<1>();
   }
+  /// Coefficient D (of degree 0)
   const Quantity<Ly, Ty> &coeffD() const { return parent::template coeff<0>(); }
 
   std::vector<Quantity<Lx, Tx>> roots() const override {

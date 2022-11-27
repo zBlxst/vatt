@@ -7,6 +7,13 @@
 #include <SFML/Graphics.hpp>
 
 class PlaneEntity;
+
+/**
+ * A rectangle entity is a physical game object whose
+ * shape is an axis-aligned rectangle.
+ *
+ * This class must be inherited.
+ */
 class RectangleEntity : public GameObject {
 
 private:
@@ -17,29 +24,77 @@ private:
   GraphicComponent m_graphic_component;
 
 protected:
+  /**
+   * Construct a new Rectangle Entity object
+   *
+   * @param texture_path The path of the texture that the entity will use to
+   * display.
+   * @param x,y,width,height Self-explanatory. All values must be given in game
+   * unit.
+   */
   RectangleEntity(const filesystem_path &texture_path, double x, double y,
                   double width, double height);
 
 public:
+  /**
+   * Get the sprite to display the entity in 'window'.
+   */
   const sf::Sprite getSprite(const sf::RenderWindow &window) const;
-
-  bool isColliding(const RectangleEntity &other) const;
-  void move(double x, double y);
-
+  /**
+   * Get the X (horizontal) position of the entity, in game unit.
+   */
   double getX() const;
+  /**
+   * Set the X (horizontal) position of the entity, in game unit.
+   */
   void setX(double x);
+  /**
+   * Get the Y (vertical) position of the entity, in game unit.
+   */
   double getY() const;
+  /**
+   * Get the Y (vertical) position of the entity, in game unit.
+   */
   void setY(double y);
-
+  /**
+   * Get the width of the entity, in game unit.
+   */
   double getWidth() const;
+  /**
+   * Set the width of the entity, in game unit.
+   */
   void setWidth(double width);
+  /**
+   * Get the height of the entity, in game unit.
+   */
   double getHeight() const;
+  /**
+   * Set the height of the entity, in game unit.
+   */
   void setHeight(double height);
+  /**
+   * Convenience method to get the right position of the entity, in game unit.
+   * Equivalent to @code{.cpp} getX() + getWidth() @endcode
+   */
   double getRight() const;
+  /**
+   * Convenience method to get the right position of the entity, in game unit.
+   * Equivalent to @code{.cpp} getY() + getHeight() @endcode
+   */
   double getBottom() const;
-
+  /**
+   * Put this entity just above the given plane entity, such that
+   * they do not collide when this method returns.
+   */
   void putJustAbove(const PlaneEntity &other);
+  /**
+   * Put this entity just below the given plane entity, such that
+   * they do not collide when this method returns.
+   */
   void putJustBelow(const PlaneEntity &other);
+  /**
+   * Indicate whether this entity is just above the given plane entity.
+   */
   bool isJustAbove(const PlaneEntity &other) const;
 };
 

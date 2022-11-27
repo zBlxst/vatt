@@ -14,26 +14,36 @@ private:
   const double m_base_height;
   int m_player_id = -1;
   double m_gliding = 0;
-  bool m_fall_rolling = false;
   bool m_rolling = false;
   double m_speed_y;
   bool m_bent_down = false;
 
+  /**
+   * @brief Tries to move the player vertically to new_y, unless a platform
+   * hinders the move.
+   *
+   * @param new_y The vertical coordinate the player must move to, in game unit.
+   * Should be computed with m_speed_y
+   */
   void fall(GameManager &board, double new_y);
 
 public:
+  /**
+   * Construct a new Player object. Arguments are self-explanatory.
+   * All values must be given in game unit.
+   */
   Player(double x, double y, double width, double height);
 
   /**
-   * @brief Initial vertical speed when initiating a jump (in vertical div per
-   * second)
-   *
+   * Initial vertical speed when initiating a jump (in vertical div per
+   * second).
    */
   static double constexpr BASE_JUMP_SPEED =
       0.4 * GameManager::TOTAL_VERTICAL_DIV;
   /**
-   * @brief Glide power, in vertical div per second square
-   *
+   * Glide power, in vertical div per second square.
+   * This is the initial acceleration due to gliding.
+   * @see platform_generation.pdf for more explanation
    */
   static double constexpr BASE_GLIDE_POWER =
       0.9 * GameManager::GRAVITY_ACCELERATION;
@@ -42,34 +52,59 @@ public:
    */
   static double constexpr MAX_GLIDE_DURATION = 1.5;
   /**
-   * @brief One-time fall speed increase when rolling in the air. This adds to
-   * gravity. The fall speed returns to normal when the player stops rolling, in
-   * vertical div per second
+   * Get the id of the player.
    */
-  static double constexpr ROLL_FALL_SPEED = 0 * GameManager::TOTAL_VERTICAL_DIV;
-
   int getPlayerId() const;
 
   /**
-   * @brief Makes the player jump. Then, the player will glide for
-   * T_max or until stopJump is called.
+   * Make the player jump, provided they are on a platform.
+   * If the player is not on a platform, or they are bending down, this method
+   * has no effect.
+   *
+   * If the player actually jumps, they will then be gliding
+   * until one of the following condition is reached:
+   * - the player lands on a platform,
+   * - stopJump is called, or
+   * - the player has been gliding for MAX_GLIDE_DURATION before
+   * the previous conditions were reached.
    */
   void startJump(GameManager &board) noexcept;
 
   /**
-   * @brief Makes the player stop gliding.
-   * @param board
+   * Makes the player stop gliding.
+   * If the player was not gliding, this method has no effect.
    */
   void stopJump(GameManager &board) noexcept;
 
+  /**
+   * Make the player bend down. This is not yet useful.
+   * The player will be bent down until stopRoll is called.
+   *
+   * The player cannot bend down if they are in the air.
+   * If the player is gliding, this method has no effect.
+   * If the player is no longer gliding but is still in the air,
+   * the effect of this method is delayed until the player hits the
+   * ground again.
+   */
   void startRoll(GameManager &board);
 
+  /**
+   * Make the player pick themselves up.
+   * If the player was not bent down, this method has no effect.
+   *
+   * The player cannot pick themselves up if they are in the air.
+   * Therefore, if the player is not on a platform, the effect of this method
+   * is delayed until the player hits the ground again.
+   */
   void stopRoll(GameManager &board);
 
   /**
-   * @brief Updates the player depending on the elapsed time (since last update)
+   * Updates the player depending on the elapsed time (since last update).
    *
-   * @param elapsed
+   * @note For further information about the physics of the game
+   * please read platform_generation.pdf.
+   *
+   * @param elapsed In seconds.
    * @return false If the player has fallen out the game (true otherwise)
    */
   bool tick(GameManager &board, double elapsed);

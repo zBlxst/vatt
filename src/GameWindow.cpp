@@ -54,9 +54,6 @@ void GameWindow::onGameAttached(GameManager &game) {
   if (m_auto_start_game) {
     game.startGame();
   }
-  for (const OnGameAttachedListener &listener : m_attached_listeners) {
-    listener(*this, game);
-  }
 }
 
 void GameWindow::detachGame() { m_game_attached = false; }
@@ -66,11 +63,6 @@ bool GameWindow::isInputEnabled() const { return m_input_enabled; }
 void GameWindow::enableInput() { m_input_enabled = true; }
 
 void GameWindow::disableInput() { m_input_enabled = false; }
-
-void GameWindow::addOnGameAttachedListener(
-    const OnGameAttachedListener &listener) {
-  m_attached_listeners.push_back(listener);
-}
 
 void GameWindow::setAutoStartAttachedGame(bool autoStart) {
   m_auto_start_game = autoStart;

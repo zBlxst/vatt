@@ -6,9 +6,18 @@
 #include "menu/NewGameMenuItem.hpp"
 #include "menu/QuitMenuItem.hpp"
 
+/**
+ * The default game menu.
+ */
 class GameMenu : public IMenu {
 
 public:
+  /**
+   * @brief Construct a new Game Menu object
+   *
+   * @param game The game the menu belongs to
+   * @param font The font to use to display the items
+   */
   GameMenu(GameManager &game, const sf::Font &font);
 };
 

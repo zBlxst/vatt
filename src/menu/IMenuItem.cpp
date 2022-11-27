@@ -67,5 +67,5 @@ void IMenuItem::reset() {
 bool IMenuItem::onClick() {
   // onClick cannot be virtual pure otherwise the compiler complains
   // when IMenuItem is used as a generic base type...
-  throw new std::logic_error("Not implemented");
+  throw std::logic_error("Not implemented");
 }

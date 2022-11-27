@@ -31,6 +31,14 @@ TimeManager::TimeManager(double speed) : m_scale(speed) {
 const TimePoint TimeManager::getCurrentTime() {
   return TimePoint(this, std::chrono::system_clock::now());
 }
+
+/**
+ * Return the elapsed time between the two TimePoints
+ * (in seconds, double precision).
+ * The time points must have been initialized by the same
+ * TimeManager instance.
+ * The returned value already takes into account the speed of the TimeManager.
+ */
 double operator-(const TimePoint &lhs, const TimePoint &rhs) {
   if (lhs.m_parent == NULL || rhs.m_parent == NULL) {
     throw_uninitialized();

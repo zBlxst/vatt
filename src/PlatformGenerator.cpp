@@ -158,9 +158,6 @@ void PlatformGenerator::generatePlatform() {
 
   // ------------------------------------------------
 
-  // TODO: revise the method if the horizontal speed is likely to increase fast.
-  // TODO: revise the method when rolls are implemented.
-
   // -------- GENERAL METHOD [COPIED FROM THE PDF]: --------
   // 1)-  take a random reachable height for the new platform (the maximum
   // height of a jump is a constant,

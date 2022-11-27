@@ -61,9 +61,12 @@ void IMenu::reset() {
 void IMenu::notifyKeyPressed(const sf::Keyboard::Key &key) {
   switch (key) {
   case sf::Keyboard::Up:
+  case sf::Keyboard::Z:
+  case sf::Keyboard::W:
     decrSelection();
     break;
   case sf::Keyboard::Down:
+  case sf::Keyboard::S:
     incrSelection();
     break;
   case sf::Keyboard::Enter:

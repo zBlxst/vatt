@@ -8,7 +8,9 @@
 #include "GameManager.hpp"
 #include "PlatformGenerator.hpp"
 #include <cmath>
+#ifdef _DEBUG
 #include <iostream>
+#endif
 #include <stdexcept>
 #include <time.h>
 
@@ -26,8 +28,7 @@ GameManager::GameState::GameState(GameManager &manager,
     throw std::logic_error("GameManager: There must be at least one player");
   }
   if (num_players != 1) {
-    throw std::logic_error(
-        "GameManager: Multiplayer not yet implemented"); // TODO
+    throw std::logic_error("GameManager: Multiplayer not yet implemented");
   }
 
   if (seed == 0) {
@@ -41,8 +42,6 @@ GameManager::GameState::GameState(GameManager &manager,
 
   const double player_x = width / 20.0;
   const double player_y = 0;
-  // TODO: In multiplayer mode: Should not use the same start location for each
-  // player
 
   for (unsigned int i = 0; i < num_players; i++) {
     m_players.push_back(
@@ -53,9 +52,6 @@ GameManager::GameState::GameState(GameManager &manager,
   Platform plat(0, height * 0.9, width / 3.0);
   m_players[0].putJustAbove(plat);
   m_platforms.push_back(plat);
-
-  //   m_platforms.push_back(Platform(1.5 * width / 3.0, height * 0.7, width
-  //   / 4.0, Platform::PLATFORM_HEIGHT));
 }
 
 GameManager::GameManager(unsigned int seed /* = 0 */,
@@ -81,7 +77,6 @@ double GameManager::getGameSpeed() const {
     return 0;
   }
 #endif
-  return TOTAL_HORIZONTAL_DIV / 10.0; // TODO
   // Initially 10 seconds for the right-most point of the screen to disappear on
   // the left.
   return (1 + log(getScore() / 50 + 1)) * TOTAL_HORIZONTAL_DIV / 10.0;
@@ -115,19 +110,12 @@ bool GameManager::isCollidingPlatform(const Player &player,
   }
   return false;
 }
-/**
- * @brief Updates the game
- *
- * @param elapsed
- * @return true if the game may continue
- * @return false if the player has lost
- */
+
 bool GameManager::tick(double elapsed) {
   double speed = elapsed * getGameSpeed();
 
   bool alive = true;
 
-  // TODO: when implementing multiple users, check who has lost.
   std::vector<Platform> temp;
   m_plat_mutex.lock();
   for (Platform &platform : m_state.m_platforms) {
@@ -252,11 +240,13 @@ bool GameManager::needsPlatformCritical() const {
 
 void GameManager::game_loop() {
   TimePoint last_tick = m_time_manager.getCurrentTime();
-  while (m_state.m_alive) {
+  while (isAlive()) {
     TimePoint cur_time = m_time_manager.getCurrentTime();
     double elapsed = cur_time - last_tick;
     if (!tick(elapsed)) {
+#ifdef _DEBUG
       std::cout << "Lost the game" << std::endl;
+#endif
       m_state.m_alive = false;
     }
 
@@ -346,6 +336,7 @@ void GameManager::notifyKeyPressed(const sf::Keyboard::Key &key) {
     getPlayer(0).startJump(*this);
     break;
   case sf::Keyboard::Down:
+  case sf::Keyboard::S:
     getPlayer(0).startRoll(*this);
     break;
   default:
@@ -360,6 +351,7 @@ void GameManager::notifyKeyReleased(const sf::Keyboard::Key &key) {
       getPlayer(0).stopJump(*this);
       break;
     case sf::Keyboard::Down:
+    case sf::Keyboard::S:
       getPlayer(0).stopRoll(*this);
       break;
     default:

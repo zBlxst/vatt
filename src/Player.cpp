@@ -20,13 +20,6 @@ void Player::startJump(GameManager &board) noexcept {
 
 void Player::stopJump(GameManager &board) noexcept { m_gliding = 0; }
 
-/**
- * @brief Tries to move the player vertically to new_y, unless a platform
- * hinders the move.
- *
- * @param new_y The vertical coordinate the player must move to.
- * Should be computed with m_speed_y
- */
 void Player::fall(GameManager &board, double new_y) {
 
   Platform platform = Platform::dummyPlatform();
@@ -42,12 +35,9 @@ void Player::fall(GameManager &board, double new_y) {
       m_bent_down = false;
     }
     m_speed_y = 0;
-    m_fall_rolling = false;
 
     return;
   }
-
-  m_fall_rolling = m_fall_rolling || m_rolling;
 
   Player test(getX(), new_y, getWidth(), getHeight());
 
@@ -74,12 +64,6 @@ bool Player::tick(GameManager &board, double elapsed) {
     acceleration -= m_gliding;
     m_gliding -= BASE_GLIDE_POWER * elapsed / MAX_GLIDE_DURATION;
   }
-  /*  TODO
-      if(m_rolling && !m_fall_rolling){
-          m_fall_rolling = true;
-          m_speed_y += ROLL_FALL_SPEED;
-      }
-  */
   m_speed_y += acceleration * elapsed;
 
   fall(board, getY() + m_speed_y * elapsed);

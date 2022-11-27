@@ -1,8 +1,16 @@
+// -*- lsst-c++ -*-
+
 #ifndef _POLYNOMCALC_HPP_
 #error "Please include 'PolynomCalc.hpp' instead."
 #endif
-#include "calc/PolynomCalc.hpp"
+#include "calc/PolynomCalc.hpp" //For the IDE only
 
+/**
+ * A polynomial of degree (at most) 1 that provides
+ * a method to retrieve its roots.
+ *
+ * @tparam Lx,Tx,Ly,Ty @see Polynomial @see WithRoots
+ */
 template <int Lx, int Tx, int Ly, int Ty>
 class Polynomial1 : public WithRoots<1, Lx, Tx, Ly, Ty> {
 
@@ -10,12 +18,14 @@ private:
   using parent = WithRoots<1, Lx, Tx, Ly, Ty>;
 
 public:
-  using parent::WithRoots;
+  using parent::WithRoots; // Inherit constructors
   Polynomial1(const parent &p) : parent(p) {}
 
+  /// Coefficient A (of degree 1)
   const Quantity<Ly - Lx, Ty - Tx> &coeffA() const {
     return parent::template coeff<1>();
   }
+  /// Coefficient B (of degree 0)
   const Quantity<Ly, Ty> &coeffB() const { return parent::template coeff<0>(); }
 
   std::vector<Quantity<Lx, Tx>> roots() const override {

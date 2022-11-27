@@ -1,4 +1,5 @@
 #include "GraphicComponent.hpp"
+#include "GameManager.hpp"
 #include "RectangleEntity.hpp"
 #include <SFML/Graphics.hpp>
 #include <filesystem>
@@ -13,8 +14,21 @@ void GraphicComponent::loadAssets() {
   m_texture.loadFromFile(m_path);
 }
 
-const sf::Sprite GraphicComponent::getSprite(const RectangleEntity &entity,
-                                             const sf::Vector2d &scale) const {
+const sf::Vector2d
+GraphicComponent::getScale(const sf::RenderWindow &window) const {
+  const sf::Vector2u windowSize = window.getSize();
+  double scale_X = (double)windowSize.x / GameManager::TOTAL_HORIZONTAL_DIV;
+  double scale_Y = (double)windowSize.y / GameManager::TOTAL_VERTICAL_DIV;
+
+  return sf::Vector2d(scale_X, scale_Y);
+}
+
+const sf::Sprite
+GraphicComponent::getSprite(const RectangleEntity &entity,
+                            const sf::RenderWindow &window) const {
+
+  const sf::Vector2d scale = getScale(window);
+
   sf::Sprite sprite;
   sprite.setTexture(m_texture, true);
   sprite.setPosition(entity.getX() * scale.x, entity.getY() * scale.y);

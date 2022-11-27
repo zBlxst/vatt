@@ -3,9 +3,17 @@
 
 #include "menu/IMenuItem.hpp"
 
+/**
+ * Menu item "Quit game"
+ *
+ */
 class QuitMenuItem : public IMenuItem {
 
 protected:
+  /**
+   * Quit the game
+   * @return true
+   */
   virtual bool onClick() override;
 
 public:

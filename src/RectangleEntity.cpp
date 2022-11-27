@@ -8,17 +8,6 @@ RectangleEntity::RectangleEntity(const filesystem_path &texture_path, double x,
     : m_x(x), m_y(y), m_width(width), m_height(height),
       m_graphic_component(texture_path) {}
 
-bool RectangleEntity::isColliding(const RectangleEntity &other) const {
-  return m_x + m_width >= other.getX() && m_y + m_height >= other.getY() &&
-         other.getX() + other.getWidth() >= m_x &&
-         other.getY() + other.getHeight() >= m_y;
-}
-
-void RectangleEntity::move(double x, double y) {
-  m_x += x;
-  m_y += y;
-}
-
 double RectangleEntity::getX() const { return m_x; }
 
 void RectangleEntity::setX(double x) { m_x = x; }
@@ -55,8 +44,5 @@ void RectangleEntity::putJustBelow(const PlaneEntity &other) {
 
 const sf::Sprite
 RectangleEntity::getSprite(const sf::RenderWindow &window) const {
-  const sf::Vector2u windowSize = window.getSize();
-  double scale_X = (double)windowSize.x / GameManager::TOTAL_HORIZONTAL_DIV;
-  double scale_Y = (double)windowSize.y / GameManager::TOTAL_VERTICAL_DIV;
-  return m_graphic_component.getSprite(*this, {scale_X, scale_Y});
+  return m_graphic_component.getSprite(*this, window);
 }

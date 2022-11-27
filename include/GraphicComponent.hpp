@@ -1,3 +1,5 @@
+// -*- lsst-c++ -*-
+
 #ifndef _GRAPHIC_COMPONENT_HPP
 #define _GRAPHIC_COMPONENT_HPP
 
@@ -18,20 +20,45 @@ typedef std::string filesystem_path;
 typedef std::filesystem::path filesystem_path;
 #endif
 
+/**
+ * This component provides a method to display
+ * a RectangleEntity.
+ * Game objects that are not RectangleEntities
+ * should use another component to display themselves.
+ *
+ */
 class GraphicComponent : public Component {
 
 public:
+  /**
+   * Construct a new GraphicComponent object
+   *
+   * @param path The path of the texture that will appear
+   * at the location of the rectangle entity to display.
+   */
   GraphicComponent(const filesystem_path &path);
 
-  Transform m_transform;
-
+  /**
+   * Return the sprite that will be drawn to display
+   * the rectangle entity.
+   *
+   * @param entity The rectangle entity to display.
+   * @param window The window the entity will be displayed in.
+   */
   const sf::Sprite getSprite(const RectangleEntity &entity,
-                             const sf::Vector2d &scale) const;
+                             const sf::RenderWindow &window) const;
 
 private:
+  /**
+   * Return a vector to scale the rectangle entity.
+   * The vector gives the factors to convert the entity
+   * coordinates from game coordinates to window coordinates.
+   */
+  const sf::Vector2d getScale(const sf::RenderWindow &window) const;
   const filesystem_path &m_path;
   sf::Texture m_texture;
 
+  /// Load the texture.
   void loadAssets();
 };
 

@@ -21,7 +21,7 @@ bool CommandLineParser::isSet(const std::string &name) const {
 
 template <typename T>
 const T CommandLineParser::getValue(const std::string &name) const {
-  return (T)getValue<std::string>(name);
+  throw std::logic_error("Invalid type parameter.");
 }
 template <>
 const std::string CommandLineParser::getValue(const std::string &name) const {
@@ -35,12 +35,7 @@ const int CommandLineParser::getValue(const std::string &name) const {
 template <typename T>
 const T CommandLineParser::optValue(const std::string &name,
                                     const T &defaultValue) const {
-  auto it = values.find(name);
-  if (it != values.end() && it->second) {
-    return (T)*it->second;
-  } else {
-    return defaultValue;
-  }
+  throw std::logic_error("Invalid type parameter.");
 }
 
 template <>
@@ -59,7 +54,11 @@ const int CommandLineParser::optValue(const std::string &name,
                                       const int &defaultValue) const {
   auto it = values.find(name);
   if (it != values.end() && it->second) {
-    return std::stoi(*it->second);
+    try {
+      return std::stoi(*it->second);
+    } catch (std::logic_error &e) {
+      return defaultValue;
+    }
   } else {
     return defaultValue;
   }
