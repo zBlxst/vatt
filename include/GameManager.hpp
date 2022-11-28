@@ -2,8 +2,10 @@
 #ifndef _GAMEMANAGER_HPP_
 #define _GAMEMANAGER_HPP_
 
+#include "Coin.hpp"
 #include "GraphicComponent.hpp"
 #include "PlatformGenerator.hpp"
+#include "Session.hpp"
 #include "TimeManager.hpp"
 #include "menu/GameMenu.hpp"
 #include <SFML/Graphics.hpp>
@@ -50,6 +52,8 @@ private:
     std::vector<Player> m_players;
     /// Should be protected with m_plat_mutex.
     std::vector<Platform> m_platforms;
+    std::vector<Coin> m_coins;
+
     std::default_random_engine m_random_generator;
     std::uniform_real_distribution<> m_real_distrib;
     std::thread m_looper;
@@ -68,20 +72,24 @@ private:
 #endif
       m_players = std::move(state.m_players);
       m_platforms = std::move(state.m_platforms);
+      m_coins = std::move(state.m_coins);
       m_random_generator = state.m_random_generator;
       m_real_distrib = state.m_real_distrib;
       return *this;
     }
   };
 
+  Session &m_session;
   GameState m_state;
   GameMenu m_menu;
   PlatformGenerator m_platform_generator;
   /// Protect the list of platforms from concurrent access.
   std::mutex m_plat_mutex;
   TimeManager m_time_manager;
+
   std::vector<OnGameQuitListener> m_game_quit_listeners;
   std::vector<OnGameOverListener> m_game_over_listeners;
+
   static sf::Font font;
 
   /**
@@ -144,12 +152,14 @@ private:
 public:
   /**
    * Construct a new Game Manager object
-   *
+
+   * @param session The session is the object used to create a save feature.
    * @param seed The seed to initialize the random generator. Leave 0 to use
    * a default value based on the current time.
    * @param num_player The number of players in the game. Must be 1 for now.
    */
-  GameManager(unsigned int seed = 0, unsigned int num_player = 1);
+  GameManager(Session &session, unsigned int seed = 0,
+              unsigned int num_player = 1);
   ~GameManager();
 
   /**
@@ -202,6 +212,9 @@ public:
    * @throws If no player is found with this id.
    */
   Player &getPlayer(int id);
+
+  Session &getSession();
+
   /**
    * @brief Returns true if the player is lying on a platform,
    * false if they are falling or in the air.
@@ -258,6 +271,7 @@ public:
    */
   void addPlatform(Platform &platform);
 #endif
+  void addCoin(Coin &coin);
 
   /**
    * Resets the game. If the game is running, it is automatically stopped.
@@ -276,6 +290,7 @@ public:
    * Technically, if no OnGameQuitListener is set, the game can still be
    * restarted like nothing ever happened.
    */
+
   void quitGame() noexcept;
   /**
    * Start the game.
@@ -284,6 +299,7 @@ public:
    *
    * @throws If the game has already been started.
    */
+
   void startGame();
   /**
    * Stop the game. It is then necessary to call resetGame() before

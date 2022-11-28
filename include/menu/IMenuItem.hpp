@@ -24,7 +24,7 @@ private:
     ItemText(const std::string &text);
   };
 
-  bool m_selected;
+  bool m_selected = false;
   ItemText m_text;
   /// The default foreground color of the item
   sf::Color m_color = sf::Color::White;

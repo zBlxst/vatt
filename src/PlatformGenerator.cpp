@@ -229,6 +229,9 @@ void PlatformGenerator::generatePlatform() {
   m_board.addPlatform(newPlatform);
 #endif
 
+  Coin newCoin(x_0 + left, y.requireRealValue() - Coin::COIN_HEIGHT);
+  m_board.addCoin(newCoin);
+
   generatePlatform();
 }
 

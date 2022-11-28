@@ -36,6 +36,14 @@ protected:
                   double width, double height);
 
 public:
+  void move(double x, double y);
+
+  /**
+   * Indicate whether this entity is colliding with the specified
+   * RectangleEntity.
+   */
+  bool isColliding(const RectangleEntity &other) const;
+
   /**
    * Get the sprite to display the entity in 'window'.
    */

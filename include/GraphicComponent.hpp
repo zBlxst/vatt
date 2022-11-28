@@ -7,6 +7,7 @@
 #include <SFML/Graphics.hpp>
 #include <Transform.hpp>
 #include <filesystem>
+#include <string>
 
 class RectangleEntity;
 
@@ -17,7 +18,7 @@ typedef sf::Vector2<double> Vector2d;
 #ifdef _WIN32
 typedef std::string filesystem_path;
 #else
-typedef std::filesystem::path filesystem_path;
+typedef std::string filesystem_path;
 #endif
 
 /**
@@ -55,7 +56,7 @@ private:
    * coordinates from game coordinates to window coordinates.
    */
   const sf::Vector2d getScale(const sf::RenderWindow &window) const;
-  const filesystem_path &m_path;
+  filesystem_path m_path;
   sf::Texture m_texture;
 
   /// Load the texture.

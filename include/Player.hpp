@@ -3,7 +3,10 @@
 #ifndef PLAYER_INCLUDED
 #define PLAYER_INCLUDED
 
+#include "Coin.hpp"
+#include "Collectible.hpp"
 #include "GameManager.hpp"
+#include "stdexcept"
 #ifdef _TEST
 #include <map>
 #include <tuple>
@@ -18,6 +21,8 @@ private:
   double m_speed_y;
   bool m_bent_down = false;
 
+  GameManager &m_board;
+
   /**
    * @brief Tries to move the player vertically to new_y, unless a platform
    * hinders the move.
@@ -25,14 +30,14 @@ private:
    * @param new_y The vertical coordinate the player must move to, in game unit.
    * Should be computed with m_speed_y
    */
-  void fall(GameManager &board, double new_y);
+  void fall(double new_y);
 
 public:
   /**
    * Construct a new Player object. Arguments are self-explanatory.
    * All values must be given in game unit.
    */
-  Player(double x, double y, double width, double height);
+  Player(double x, double y, double width, double height, GameManager &board);
 
   /**
    * Initial vertical speed when initiating a jump (in vertical div per
@@ -68,13 +73,15 @@ public:
    * - the player has been gliding for MAX_GLIDE_DURATION before
    * the previous conditions were reached.
    */
-  void startJump(GameManager &board) noexcept;
+  void startJump() noexcept;
 
   /**
+
    * Makes the player stop gliding.
    * If the player was not gliding, this method has no effect.
+
    */
-  void stopJump(GameManager &board) noexcept;
+  void stopJump() noexcept;
 
   /**
    * Make the player bend down. This is not yet useful.
@@ -86,7 +93,7 @@ public:
    * the effect of this method is delayed until the player hits the
    * ground again.
    */
-  void startRoll(GameManager &board);
+  void startRoll();
 
   /**
    * Make the player pick themselves up.
@@ -96,7 +103,9 @@ public:
    * Therefore, if the player is not on a platform, the effect of this method
    * is delayed until the player hits the ground again.
    */
-  void stopRoll(GameManager &board);
+  void stopRoll();
+
+  void collect(Coin &coin);
 
   /**
    * Updates the player depending on the elapsed time (since last update).
@@ -107,7 +116,8 @@ public:
    * @param elapsed In seconds.
    * @return false If the player has fallen out the game (true otherwise)
    */
-  bool tick(GameManager &board, double elapsed);
+
+  bool tick(double elapsed);
 };
 
 #endif

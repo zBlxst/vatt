@@ -20,14 +20,19 @@ override SRC :=	src/GameObject.cpp\
 		src/PlatformGenerator.cpp \
 		src/Platform.cpp \
 		src/GameManager.cpp \
+		src/Collectible.cpp \
+		src/Coin.cpp \
+		src/Session.cpp \
 		src/main.cpp \
 		src/menu/IMenu.cpp \
 		src/menu/IMenuItem.cpp \
 		src/menu/GameMenu.cpp \
 		src/menu/ContinueGameMenuItem.cpp \
 		src/menu/NewGameMenuItem.cpp \
-		src/menu/QuitMenuItem.cpp
-
+		src/menu/QuitMenuItem.cpp \
+		src/Collectible.cpp \
+		src/Coin.cpp \
+		src/Session.cpp
 
 #test files to compile
 #only compiled when using "make test"
@@ -104,7 +109,7 @@ $(NAME)_test: $(OBJ) $(TESTS_OBJ)
 
 # cleans up everything nicely
 clean:
-	$(RM) $(BUILDDIR) $(NAME) $(NAME)_test
+	$(RM) $(BUILDDIR) $(NAME) $(NAME)_test save
 
 # formats the code
 fmt:

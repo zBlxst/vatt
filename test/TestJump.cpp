@@ -16,9 +16,9 @@ std::tuple<double, double, double> TestJump::simulateJump(GameManager &game,
   TimePoint jumpStart = game.getTimeManager().getCurrentTime();
   TimePoint maxReached = jumpStart;
 
-  player.startJump(game);
+  player.startJump();
   if (!glide) {
-    player.stopJump(game);
+    player.stopJump();
   }
   while (game.isOnAPlatform(player, NULL))
     ;

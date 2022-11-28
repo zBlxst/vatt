@@ -2,6 +2,7 @@
 
 #include "GameManager.hpp"
 #include "GameWindow.hpp"
+#include "Session.hpp"
 #include <SFML/Graphics.hpp>
 
 #ifdef _TEST
@@ -45,7 +46,9 @@ int main()
   return (test_run && test_success) ? 0 : 1;
 
 #else
-  GameManager board;
+  std::filesystem::create_directory("save");
+  Session session = Session::fromFile("save/test.lfsv");
+  GameManager board(session);
   window.attachGame(board);
   window.close();
   return 0;

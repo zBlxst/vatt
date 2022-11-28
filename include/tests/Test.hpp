@@ -4,6 +4,7 @@
 #define _TEST_HPP_
 
 #include "GameWindow.hpp"
+#include "Session.hpp"
 #include <future>
 #include <unistd.h>
 
@@ -104,7 +105,8 @@ public:
     }
     window.setAutoStartAttachedGame(autoStartGame());
 
-    GameManager game;
+    Session session("test");
+    GameManager game(session);
     if (!onBeforeRun(window, game, arguments...)) {
       testFailed();
       return false;

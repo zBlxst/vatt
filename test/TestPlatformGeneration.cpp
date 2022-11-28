@@ -44,7 +44,7 @@ bool TestPlatformGeneration::_runTest(GameWindow &window, GameManager &game,
       if (platform._test_should_jump &&
           platform.getRight() <= player.getRight()) {
         jump_start = game.getTimeManager().getCurrentTime();
-        player.startJump(game);
+        player.startJump();
       }
     } else {
       if (was_on_a_platform) {
@@ -55,7 +55,7 @@ bool TestPlatformGeneration::_runTest(GameWindow &window, GameManager &game,
       if (platform._test_should_jump &&
           game.getTimeManager().getCurrentTime() - jump_start >=
               platform._test_exp_gliding_time) {
-        player.stopJump(game);
+        player.stopJump();
       }
     }
   }

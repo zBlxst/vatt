@@ -2,8 +2,10 @@
 #ifndef PLATFORM_INCLUDED
 #define PLATFORM_INCLUDED
 
+#include "Coin.hpp"
 #include "PlaneEntity.hpp"
 
+#include "RectangleEntity.hpp"
 class GameManager;
 
 /**

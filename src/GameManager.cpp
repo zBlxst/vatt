@@ -45,7 +45,7 @@ GameManager::GameState::GameState(GameManager &manager,
 
   for (unsigned int i = 0; i < num_players; i++) {
     m_players.push_back(
-        Player(player_x, player_y, PLAYER_WIDTH, PLAYER_HEIGHT));
+        Player(player_x, player_y, PLAYER_WIDTH, PLAYER_HEIGHT, manager));
   }
 
   // Start with an initial platform
@@ -54,10 +54,10 @@ GameManager::GameState::GameState(GameManager &manager,
   m_platforms.push_back(plat);
 }
 
-GameManager::GameManager(unsigned int seed /* = 0 */,
+GameManager::GameManager(Session &session, unsigned int seed /* = 0 */,
                          unsigned int num_players /*= 1*/)
-    : m_state(*this, seed, num_players), m_menu(GameMenu(*this, font)),
-      m_platform_generator(*this) {
+    : m_session(session), m_state(*this, seed, num_players),
+      m_menu(GameMenu(*this, font)), m_platform_generator(*this) {
   initGame();
 }
 
@@ -69,6 +69,7 @@ GameManager::~GameManager() {
     m_state.m_looper.join();
   }
   m_platform_generator.stopGeneration();
+  m_session.save();
 }
 
 double GameManager::getGameSpeed() const {
@@ -116,7 +117,6 @@ bool GameManager::tick(double elapsed) {
 
   bool alive = true;
 
-  std::vector<Platform> temp;
   m_plat_mutex.lock();
   for (Platform &platform : m_state.m_platforms) {
     platform.move(-speed, 0);
@@ -130,12 +130,35 @@ bool GameManager::tick(double elapsed) {
         alive = false;
       }
     }
+  }
 
-    if (platform.getRight() >= -GameManager::TOTAL_HORIZONTAL_DIV) {
-      temp.push_back(platform);
+  for (Coin &coin : m_state.m_coins) {
+    coin.move(-speed, 0);
+
+    for (Player &player : m_state.m_players) {
+      if (coin.isColliding(player) && !coin.collected) {
+        player.collect(coin);
+      }
     }
   }
-  m_state.m_platforms = temp;
+
+  m_state.m_platforms.erase(
+      std::remove_if(m_state.m_platforms.begin(), m_state.m_platforms.end(),
+                     [](Platform &platform) {
+                       return platform.getRight() <
+                              -GameManager::TOTAL_HORIZONTAL_DIV;
+                     }),
+      m_state.m_platforms.end());
+
+  m_state.m_coins.erase(
+      std::remove_if(m_state.m_coins.begin(), m_state.m_coins.end(),
+                     [](Coin &coin) {
+                       return coin.getRight() <
+                                  -GameManager::TOTAL_HORIZONTAL_DIV ||
+                              coin.collected;
+                     }),
+      m_state.m_coins.end());
+
   m_plat_mutex.unlock();
 
   if (!alive) {
@@ -143,7 +166,7 @@ bool GameManager::tick(double elapsed) {
   }
 
   for (Player &player : m_state.m_players) {
-    alive = player.tick(*this, elapsed) && alive;
+    alive = player.tick(elapsed) && alive;
   }
 
   m_state.m_score += elapsed;
@@ -152,6 +175,8 @@ bool GameManager::tick(double elapsed) {
 }
 
 Player &GameManager::getPlayer(int id) { return m_state.m_players[id]; }
+
+Session &GameManager::getSession() { return m_session; }
 
 const Platform &GameManager::getLastPlatform() {
   m_plat_mutex.lock();
@@ -177,6 +202,11 @@ void GameManager::addPlatform(Platform &newPlatform) {
   m_state.m_platforms.push_back(newPlatform);
   m_plat_mutex.unlock();
 }
+void GameManager::addCoin(Coin &coin) {
+  m_plat_mutex.lock();
+  m_state.m_coins.push_back(coin);
+  m_plat_mutex.unlock();
+}
 
 void GameManager::drawAlive(sf::RenderWindow &window) {
 
@@ -184,17 +214,41 @@ void GameManager::drawAlive(sf::RenderWindow &window) {
   for (Platform &platform : m_state.m_platforms) {
     window.draw(platform.getConvexShape(window));
   }
-  m_plat_mutex.unlock();
 
   for (Player &player : m_state.m_players) {
     window.draw(player.getSprite(window));
   }
+
+  for (Coin &coin : m_state.m_coins) {
+    if (!coin.collected) {
+      window.draw(coin.getSprite(window));
+    }
+  }
+
+  m_plat_mutex.unlock();
 
   sf::Text text;
   text.setFont(GameManager::font);
   text.setString("Score: " + std::to_string((int)getScore()));
   text.setFillColor(sf::Color::White);
   text.setPosition({20, 20});
+  text.setCharacterSize(24);
+  text.setStyle(sf::Text::Bold);
+  window.draw(text);
+
+  text.setFont(GameManager::font);
+  text.setString("Best Score: " +
+                 std::to_string((int)getSession().getBestScore()));
+  text.setFillColor(sf::Color::White);
+  text.setPosition({20, 44});
+  text.setCharacterSize(24);
+  text.setStyle(sf::Text::Bold);
+  window.draw(text);
+
+  text.setFont(GameManager::font);
+  text.setString("Coins: " + std::to_string((int)getSession().getCoins()));
+  text.setFillColor(sf::Color::White);
+  text.setPosition({20, 68});
   text.setCharacterSize(24);
   text.setStyle(sf::Text::Bold);
   window.draw(text);
@@ -285,6 +339,7 @@ void GameManager::onGameQuit() {
 }
 
 void GameManager::startGame() {
+
   if (isAlive()) {
     return;
   }
@@ -300,6 +355,8 @@ void GameManager::startGame() {
 
 void GameManager::stopGame() noexcept {
   m_state.m_alive = false;
+  m_session.updateBestScore(getScore());
+
   m_menu.reset();
   if (m_state.m_looper.joinable()) {
     m_state.m_looper.join();
@@ -308,7 +365,7 @@ void GameManager::stopGame() noexcept {
 
 void GameManager::pauseGame() noexcept {
   m_state.m_running = false;
-  getPlayer(0).stopRoll(*this);
+  getPlayer(0).stopRoll();
   m_menu.reset();
 }
 void GameManager::resumeGame() noexcept { m_state.m_running = true; }
@@ -333,11 +390,11 @@ void GameManager::notifyKeyPressed(const sf::Keyboard::Key &key) {
   }
   switch (key) {
   case sf::Keyboard::Space:
-    getPlayer(0).startJump(*this);
+    getPlayer(0).startJump();
     break;
   case sf::Keyboard::Down:
   case sf::Keyboard::S:
-    getPlayer(0).startRoll(*this);
+    getPlayer(0).startRoll();
     break;
   default:
     break;
@@ -348,11 +405,11 @@ void GameManager::notifyKeyReleased(const sf::Keyboard::Key &key) {
   if (isAlive() && m_state.m_running) {
     switch (key) {
     case sf::Keyboard::Space:
-      getPlayer(0).stopJump(*this);
+      getPlayer(0).stopJump();
       break;
     case sf::Keyboard::Down:
     case sf::Keyboard::S:
-      getPlayer(0).stopRoll(*this);
+      getPlayer(0).stopRoll();
       break;
     default:
       break;
@@ -401,7 +458,9 @@ void GameManager::initGame() {
 void GameManager::resetGame(unsigned int seed /*=0*/,
                             unsigned int num_players /*=1*/) {
   stopGame();
+
   m_state = GameState(*this, seed, num_players);
+
   initGame();
 }
 void GameManager::quitGame() noexcept {
