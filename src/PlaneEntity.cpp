@@ -32,14 +32,14 @@ sf::ConvexShape PlaneEntity::getConvexShape(sf::RenderWindow &window) const {
   sf::Vector2u windowSize = window.getSize();
   double scale_X = (double)windowSize.x / GameManager::TOTAL_HORIZONTAL_DIV;
   double scale_Y = (double)windowSize.y / GameManager::TOTAL_VERTICAL_DIV;
-  sf::ConvexShape platform;
-  platform.setPointCount(4);
-  platform.setPoint(0, sf::Vector2f(0, 0));
-  platform.setPoint(1, sf::Vector2f(scale_X * m_width, 0));
-  platform.setPoint(2, sf::Vector2f(scale_X * m_width, 0));
-  platform.setOutlineColor(sf::Color(220, 220, 220));
-  platform.setOutlineThickness(1);
-  platform.setPosition(scale_X * m_x, scale_Y * m_y);
+  sf::ConvexShape line;
+  line.setPointCount(4);
+  line.setPoint(0, sf::Vector2f(0, 0));
+  line.setPoint(1, sf::Vector2f(scale_X * m_width, 0));
+  line.setPoint(2, sf::Vector2f(scale_X * m_width, 0));
+  line.setOutlineColor(sf::Color(220, 220, 220));
+  line.setOutlineThickness(1);
+  line.setPosition(scale_X * m_x, scale_Y * m_y);
 
-  return platform;
+  return line;
 }

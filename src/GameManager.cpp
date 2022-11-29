@@ -221,7 +221,7 @@ void GameManager::drawAlive(sf::RenderWindow &window) {
 
   for (Coin &coin : m_state.m_coins) {
     if (!coin.collected) {
-      window.draw(coin.getSprite(window));
+      window.draw(coin.getCircleShape(window));
     }
   }
 

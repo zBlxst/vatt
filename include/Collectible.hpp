@@ -3,16 +3,12 @@
 #ifndef _COLLECTIBLE_HPP_
 #define _COLLECTIBLE_HPP_
 
-#include "RectangleEntity.hpp"
+#include "CircleEntity.hpp"
 
-class Collectible : public RectangleEntity {
-
-protected:
-  sf::Sprite m_sprite;
+class Collectible : public CircleEntity {
 
 public:
-  Collectible(const filesystem_path &path, double x, double y, double width,
-              double height);
+  Collectible(double x, double y, double radius);
   bool collected = false;
 };
 

@@ -6,14 +6,11 @@
 #include "Collectible.hpp"
 
 class Coin : public Collectible {
-private:
 public:
-  static sf::Texture coin_texture;
-
   Coin(double x, double y);
 
-  static double constexpr COIN_HEIGHT = 50.0;
-  static double constexpr COIN_WIDTH = 50.0;
+  static double constexpr COIN_RADIUS = 10.0;
+  static double constexpr COIN_SPAWN_HEIGHT = 45.0;
 };
 
 #endif

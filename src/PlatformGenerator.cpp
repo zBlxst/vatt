@@ -229,8 +229,13 @@ void PlatformGenerator::generatePlatform() {
   m_board.addPlatform(newPlatform);
 #endif
 
-  Coin newCoin(x_0 + left, y.requireRealValue() - Coin::COIN_HEIGHT);
-  m_board.addCoin(newCoin);
+  if (m_board.randDouble(0, 1) < 0.4) {
+    Coin newCoin(x_0 + m_board.randDouble(left + Coin::COIN_SPAWN_HEIGHT,
+                                          right - Coin::COIN_SPAWN_HEIGHT),
+                 y.requireRealValue() - Coin::COIN_SPAWN_HEIGHT -
+                     Coin::COIN_RADIUS);
+    m_board.addCoin(newCoin);
+  }
 
   generatePlatform();
 }

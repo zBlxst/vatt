@@ -14,6 +14,7 @@ override SRC :=	src/GameObject.cpp\
 		src/TimeManager.cpp \
 		src/GameWindow.cpp \
 		src/PlaneEntity.cpp \
+		src/CircleEntity.cpp \
 		src/RectangleEntity.cpp \
 		src/Player.cpp \
 		src/Platform.cpp \
