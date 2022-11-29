@@ -73,7 +73,7 @@ public:
   void setRadius(double radius);
   /**
    * Convenience method to get the right position of the entity, in game unit.
-   * Equivalent to @code{.cpp} getX() + getWidth() @endcode
+   * Equivalent to @code{.cpp} getX() + getRadius() @endcode
    */
   double getRight() const;
 };

@@ -9,8 +9,10 @@ img.icon{
 
 VATT is a 2D click-and-run game.
 You must go from platform to platform by jumping.
+You can collect coins while playing.
 
 You lose when you fall out of the world.
+Your collection is kept when you lose.
 
 <img src="doc/screenshot.png" style="max-height:10em;" />
 

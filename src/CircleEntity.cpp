@@ -63,8 +63,8 @@ sf::CircleShape CircleEntity::getCircleShape(sf::RenderWindow &window) const {
   sf::CircleShape circle;
   circle.setRadius(m_radius);
   circle.setPointCount(20);
-  circle.setOutlineColor(sf::Color(220, 220, 220));
-  circle.setFillColor(sf::Color(0, 0, 0, 0));
+  circle.setOutlineColor(sf::Color(220, 220, 0, 255));
+  circle.setFillColor(sf::Color(220, 220, 0, 255));
   circle.setOutlineThickness(2);
   circle.setPosition(scale_X * m_x, scale_Y * m_y);
 
