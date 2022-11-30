@@ -7,9 +7,9 @@
 #include <unistd.h>
 
 const Length PlatformGenerator::PLAYER_MAX_Y =
-    Length(GameManager::TOTAL_VERTICAL_DIV * 0.9);
+    Length(GameManager::TOTAL_VERTICAL_DIV * 0.8);
 const Length PlatformGenerator::PLAYER_MIN_Y =
-    Length(GameManager::TOTAL_VERTICAL_DIV * 2 / 3);
+    Length(GameManager::TOTAL_VERTICAL_DIV / 3);
 const Speed PlatformGenerator::V_JMP = Speed(-Player::BASE_JUMP_SPEED);
 
 const Acceleration PlatformGenerator::g =

@@ -44,7 +44,7 @@ GameManager::GameState::GameState(GameManager &manager,
   }
 
   // Start with an initial platform
-  Platform plat(0, height * 0.9, width / 3.0);
+  Platform plat(0, height * 0.7, width / 3.0);
   m_players[0].putJustAbove(plat);
   m_platforms.push_back(plat);
 
