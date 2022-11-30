@@ -199,8 +199,8 @@ public:
    */
   static const int TOTAL_VERTICAL_DIV = 1000;
 
-  static double constexpr PLAYER_WIDTH = TOTAL_HORIZONTAL_DIV / 30.0;
-  static double constexpr PLAYER_HEIGHT = TOTAL_VERTICAL_DIV / 10.0;
+  static double constexpr PLAYER_WIDTH = TOTAL_HORIZONTAL_DIV / 30.0 * 1.2;
+  static double constexpr PLAYER_HEIGHT = TOTAL_VERTICAL_DIV / 11.5 * 1.2;
 
   /**
    * Unit: vertical div per second^2

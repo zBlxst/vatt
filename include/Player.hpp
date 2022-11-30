@@ -44,7 +44,7 @@ public:
    * second).
    */
   static double constexpr BASE_JUMP_SPEED =
-      0.4 * GameManager::TOTAL_VERTICAL_DIV;
+      0.35 * GameManager::TOTAL_VERTICAL_DIV;
   /**
    * Glide power, in vertical div per second square.
    * This is the initial acceleration due to gliding.

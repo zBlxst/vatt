@@ -7,9 +7,9 @@
 #include <unistd.h>
 
 const Length PlatformGenerator::PLAYER_MAX_Y =
-    Length(GameManager::TOTAL_VERTICAL_DIV);
+    Length(GameManager::TOTAL_VERTICAL_DIV * 0.9);
 const Length PlatformGenerator::PLAYER_MIN_Y =
-    Length(GameManager::PLAYER_HEIGHT * 1.5);
+    Length(GameManager::TOTAL_VERTICAL_DIV * 2 / 3);
 const Speed PlatformGenerator::V_JMP = Speed(-Player::BASE_JUMP_SPEED);
 
 const Acceleration PlatformGenerator::g =
@@ -204,7 +204,7 @@ void PlatformGenerator::generatePlatform() {
   // 4)
   double left = expected_hit_dx.requireRealValue();
   double right = expected_hit_dx.requireRealValue() +
-                 m_board.randDouble(GameManager::TOTAL_HORIZONTAL_DIV * 0.1,
+                 m_board.randDouble(GameManager::TOTAL_HORIZONTAL_DIV * 0.15,
                                     GameManager::TOTAL_HORIZONTAL_DIV * 0.4);
 
   double x_0 = m_board.getLastPlatform().getRight() - GameManager::PLAYER_WIDTH;

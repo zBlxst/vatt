@@ -87,7 +87,7 @@ double GameManager::getGameSpeed() const {
 #endif
   // Initially 10 seconds for the right-most point of the screen to disappear on
   // the left.
-  return (1 + log(getScore() / 50 + 1)) * TOTAL_HORIZONTAL_DIV / 10.0;
+  return (sqrt(getScore() / 7 + 1)) * TOTAL_HORIZONTAL_DIV / 10.0;
 }
 
 double GameManager::getScore() const { return m_state.m_score; }
