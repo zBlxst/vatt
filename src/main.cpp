@@ -49,8 +49,8 @@ int main()
   std::filesystem::create_directory("save");
   Session session = Session::fromFile("save/test.lfsv");
   GameManager board(session);
-  window.attachGame(board);
-  window.close();
+  board.attachWindow(window);
+  board.launchManager();
   return 0;
 #endif
 }

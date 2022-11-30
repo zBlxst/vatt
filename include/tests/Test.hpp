@@ -43,7 +43,7 @@ protected:
    * print debug messages.
    *
    * If detachOnDefeat() returns false or the test completes before the game
-   * stops, this method must take care to detach the game before returning.
+   * stops, this method must take care to quit the game before returning.
    *
    * @param window The window in which the game will be displayed during the
    * test
@@ -82,11 +82,11 @@ protected:
    */
   virtual bool autoStartGame() const { return false; }
   /**
-   * Indicate whether the game should be detached from the window when the game
+   * Indicate whether the game manager should quit when the game
    * stops. The default implementation returns true. This method may be
    * overriden to change this behaviour.
    */
-  virtual bool detachOnDefeat() const { return true; }
+  virtual bool quitOnDefeat() const { return true; }
 
   /// The user-friendly name of the test. Used only to print debug messages.
   std::string m_name;
@@ -100,28 +100,36 @@ public:
    */
   bool runTest(GameWindow &window, const Args &...arguments) {
 
-    if (!allowInput()) {
-      window.disableInput();
-    }
-    window.setAutoStartAttachedGame(autoStartGame());
-
-    Session session("test");
+    Session session = Session::temp();
     GameManager game(session);
+
+    if (!allowInput()) {
+      game.disableInput();
+    }
+    if (autoStartGame()) {
+      game.startGame();
+    }
+    if (quitOnDefeat()) {
+      game.addGameOverListener(
+          [game](GameManager &manager) { game.quitGame(); });
+    }
+
     if (!onBeforeRun(window, game, arguments...)) {
       testFailed();
       return false;
     }
 
+    game.attachWindow(window);
+
     std::future<bool> result =
         std::async([this, &window, &game, &arguments...]() {
           usleep(100);
           const bool result = this->_runTest(window, game, arguments...);
-          window.detachGame();
+          game.detachWindow();
           return result;
         });
 
-    window.attachGame(game, detachOnDefeat());
-    game.quitGame();
+    game.launchManager();
 
     if (!result.get()) {
       testFailed();

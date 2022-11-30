@@ -1,7 +1,6 @@
 // -*- lsst-c++ -*-
 
-#include "PlatformGenerator.hpp"
-#include "GameManager.hpp"
+#include "generators/PlatformGenerator.hpp"
 #include "Player.hpp"
 #include <chrono>
 #include <tuple>
@@ -147,13 +146,6 @@ const Time PlatformGenerator::getExpectedGlidingTime(const Time &T_p,
 
 void PlatformGenerator::generatePlatform() {
 
-  while (m_generating && !m_board.needsNewPlatform()) {
-    usleep(1000);
-  }
-  if (!m_generating) {
-    return;
-  }
-
   // SEE THE PDF FOR EXPLANATION OF THE METHOD AND THE IMPLEMENTATION.
 
   // ------------------------------------------------
@@ -228,29 +220,4 @@ void PlatformGenerator::generatePlatform() {
 #else
   m_board.addPlatform(newPlatform);
 #endif
-
-  if (m_board.randDouble(0, 1) < 0.4) {
-    Coin newCoin(x_0 + m_board.randDouble(left + Coin::COIN_SPAWN_HEIGHT,
-                                          right - Coin::COIN_SPAWN_HEIGHT),
-                 y.requireRealValue() - Coin::COIN_SPAWN_HEIGHT -
-                     Coin::COIN_RADIUS);
-    m_board.addCoin(newCoin);
-  }
-
-  generatePlatform();
-}
-
-void PlatformGenerator::startGeneration() noexcept {
-  if (m_generating) {
-    return;
-  }
-  m_generating = true;
-  m_generator = std::thread([this]() { this->generatePlatform(); });
-}
-
-void PlatformGenerator::stopGeneration() noexcept {
-  m_generating = false;
-  if (m_generator.joinable()) {
-    m_generator.join();
-  }
 }

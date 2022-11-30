@@ -1,3 +1,5 @@
+// -*- lsst-c++ -*-
+
 #ifndef _QUIT_ITEM_HPP_
 #define _QUIT_ITEM_HPP_
 

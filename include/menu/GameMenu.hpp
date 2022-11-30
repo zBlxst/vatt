@@ -1,3 +1,5 @@
+// -*- lsst-c++ -*-
+
 #ifndef _GAME_MENU_HPP_
 #define _GAME_MENU_HPP_
 

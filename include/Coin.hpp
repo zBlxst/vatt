@@ -5,6 +5,10 @@
 
 #include "Collectible.hpp"
 
+/**
+ * A coin.
+ * Coins are dispersed in the map and must be collected by the player.
+ */
 class Coin : public Collectible {
 public:
   Coin(double x, double y);

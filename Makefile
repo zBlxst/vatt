@@ -12,13 +12,14 @@ override SRC :=	src/GameObject.cpp\
 		src/Transform.cpp \
 		src/GraphicComponent.cpp \
 		src/TimeManager.cpp \
-		src/GameWindow.cpp \
 		src/PlaneEntity.cpp \
 		src/CircleEntity.cpp \
 		src/RectangleEntity.cpp \
 		src/Player.cpp \
 		src/Platform.cpp \
-		src/PlatformGenerator.cpp \
+		src/generators/PlatformGenerator.cpp \
+		src/generators/CoinGenerator.cpp \
+		src/generators/MapGenerator.cpp \
 		src/Platform.cpp \
 		src/GameManager.cpp \
 		src/Collectible.cpp \
@@ -33,7 +34,8 @@ override SRC :=	src/GameObject.cpp\
 		src/menu/QuitMenuItem.cpp \
 		src/Collectible.cpp \
 		src/Coin.cpp \
-		src/Session.cpp
+		src/Session.cpp \
+		src/GameWindow.cpp
 
 #test files to compile
 #only compiled when using "make test"
@@ -63,7 +65,7 @@ LD := $(CXX)
 # libraries used in the project
 override LDLIBS += -lsfml-system -lsfml-graphics -lsfml-window
 # flags for the linkage
-override LDFLAGS += -pthread
+override LDFLAGS +=
 
 # lmsfhqsdmjf
 override RM := rm -rf

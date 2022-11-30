@@ -1,3 +1,5 @@
+// -*- lsst-c++ -*-
+
 #ifndef _IMENU_HPP_
 #define _IMENU_HPP_
 

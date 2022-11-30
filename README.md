@@ -46,6 +46,8 @@ Your collection is kept when you lose.
 
 ## Compiling the code
 
+**Dependency**: This project requires SFML.
+
 The project must be compiled using `make` tool.
 
 * `make` compiles a release version of the code
@@ -77,6 +79,11 @@ For further information about what these tests do, check the documentation in `i
 
 * `make fmt` formats all the source files with clang. You do not have to use it unless you edit the code and want to push your changes on the GitLab.
 
+## Documentation
+
+Most methods are documented in the code (in the header files).
+Additionnaly, a PDF named "platform_generation.pdf" is available in the directory `doc` and
+explains the physics of the game and the platform generation method.
 
 ## Credits
 

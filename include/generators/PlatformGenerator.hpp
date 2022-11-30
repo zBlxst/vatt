@@ -6,7 +6,6 @@
 #include "Platform.hpp"
 #include "calc/PolynomCalc.hpp"
 #include "calc/Quantity.hpp"
-#include <thread>
 
 /**
  * This class provides methods to generate new
@@ -136,8 +135,7 @@ private:
 
 private:
   GameManager &m_board;
-  std::thread m_generator;
-  bool m_generating = false;
+
   /**
    * Take a random landing time for a player that goes from a platform at height
    * y_0 to a platform at height y. The randomness is provided by the
@@ -156,6 +154,9 @@ private:
   Quantity<L, T> randQuantity(const Quantity<L, T> &min,
                               const Quantity<L, T> &max);
 
+public:
+  PlatformGenerator(GameManager &board) : m_board(board){};
+
   /**
    * Base method to generate platforms, responsible for calling all the
    * auxiliary methods. The generated platforms are not returned, they are
@@ -166,24 +167,6 @@ private:
    * @see platform_generation.pdf
    */
   void generatePlatform();
-
-public:
-  PlatformGenerator(GameManager &board) : m_board(board){};
-  /**
-   * Start the generation of new platforms.
-   * The generation will continue until stopGeneration is called.
-   * If the generation is already started, this method has no effect.
-   *
-   * The generation MUST be stopped before the PlatformGenerator is destroyed.
-   */
-  void startGeneration() noexcept;
-  /**
-   * Stop the generation of new platforms.
-   * If the generation has not been started or is already stopped, this method
-   * has no effect.
-   * This method blocks until the generation is effectively stopped.
-   */
-  void stopGeneration() noexcept;
 };
 
 #endif

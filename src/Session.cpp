@@ -35,6 +35,8 @@ Session Session::fromFile(std::string filename) {
   return Session(filename);
 }
 
+Session Session::temp() { return Session(""); }
+
 void Session::updateBestScore(long score) {
   if (score > m_bestScore)
     m_bestScore = score;
@@ -59,6 +61,9 @@ std::string linefeedFold(std::vector<std::string> stringVect) {
 }
 
 void Session::save() {
+  if (m_filename == "") {
+    return;
+  }
   std::ofstream file(m_filename);
   std::vector<std::string> stringVect;
   stringVect.push_back(std::to_string(m_bestScore));

@@ -6,13 +6,13 @@
 #endif
 
 #include "GameManager.hpp"
-#include "PlatformGenerator.hpp"
 #include <cmath>
 #ifdef _DEBUG
 #include <iostream>
 #endif
 #include <stdexcept>
 #include <time.h>
+#include <unistd.h>
 
 sf::Font GameManager::font;
 
@@ -57,18 +57,10 @@ GameManager::GameState::GameState(GameManager &manager,
 GameManager::GameManager(Session &session, unsigned int seed /* = 0 */,
                          unsigned int num_players /*= 1*/)
     : m_session(session), m_state(*this, seed, num_players),
-      m_menu(GameMenu(*this, font)), m_platform_generator(*this) {
-  initGame();
-}
+      m_menu(GameMenu(*this, font)), m_map_generator(*this) {}
 
 GameManager::~GameManager() {
-  if (isAlive()) {
-    stopGame();
-  }
-  if (m_state.m_looper.joinable()) {
-    m_state.m_looper.join();
-  }
-  m_platform_generator.stopGeneration();
+  quitGame();
   m_session.save();
 }
 
@@ -84,6 +76,8 @@ double GameManager::getGameSpeed() const {
 }
 
 double GameManager::getScore() const { return m_state.m_score; }
+
+double GameManager::getElapsedTime() const { return m_state.m_time; }
 
 bool GameManager::isOnAPlatform(const Player &player,
                                 Platform *ret_platform) const {
@@ -112,12 +106,11 @@ bool GameManager::isCollidingPlatform(const Player &player,
   return false;
 }
 
-bool GameManager::tick(double elapsed) {
+bool GameManager::update(double elapsed) {
   double speed = elapsed * getGameSpeed();
 
   bool alive = true;
 
-  m_plat_mutex.lock();
   for (Platform &platform : m_state.m_platforms) {
     platform.move(-speed, 0);
 
@@ -159,8 +152,6 @@ bool GameManager::tick(double elapsed) {
                      }),
       m_state.m_coins.end());
 
-  m_plat_mutex.unlock();
-
   if (!alive) {
     return false;
   }
@@ -169,9 +160,27 @@ bool GameManager::tick(double elapsed) {
     alive = player.tick(elapsed) && alive;
   }
 
+  m_state.m_time += elapsed;
   m_state.m_score += elapsed;
 
   return alive;
+}
+
+void GameManager::tick() {
+  if (isAlive() && m_state.m_running) {
+    TimePoint current = m_time_manager.getCurrentTime();
+    double elapsed = current - m_state.m_last_update;
+    if (update(elapsed)) {
+      while (needsNewPlatform()) {
+        m_map_generator.generateMap();
+      }
+    } else {
+      m_state.m_alive = false;
+      onGameStop();
+    }
+    m_state.m_last_update = current;
+  }
+  render();
 }
 
 Player &GameManager::getPlayer(int id) { return m_state.m_players[id]; }
@@ -179,10 +188,7 @@ Player &GameManager::getPlayer(int id) { return m_state.m_players[id]; }
 Session &GameManager::getSession() { return m_session; }
 
 const Platform &GameManager::getLastPlatform() {
-  m_plat_mutex.lock();
-  const Platform &plat = m_state.m_platforms.back();
-  m_plat_mutex.unlock();
-  return plat;
+  return m_state.m_platforms.back();
 }
 
 #ifdef _TEST
@@ -191,7 +197,6 @@ void GameManager::addPlatform(Platform &newPlatform, bool should_jump,
 #else
 void GameManager::addPlatform(Platform &newPlatform) {
 #endif
-  m_plat_mutex.lock();
 #ifdef _TEST
   Platform &plat = m_state.m_platforms.back();
   plat._test_should_jump = should_jump;
@@ -200,32 +205,24 @@ void GameManager::addPlatform(Platform &newPlatform) {
   newPlatform._test_id = plat._test_id + 1;
 #endif
   m_state.m_platforms.push_back(newPlatform);
-  m_plat_mutex.unlock();
 }
-void GameManager::addCoin(Coin &coin) {
-  m_plat_mutex.lock();
-  m_state.m_coins.push_back(coin);
-  m_plat_mutex.unlock();
-}
+void GameManager::addCoin(Coin &coin) { m_state.m_coins.push_back(coin); }
 
-void GameManager::drawAlive(sf::RenderWindow &window) {
+void GameManager::drawAlive() {
 
-  m_plat_mutex.lock();
   for (Platform &platform : m_state.m_platforms) {
-    window.draw(platform.getConvexShape(window));
+    m_window->draw(platform.getConvexShape(*m_window));
   }
 
   for (Player &player : m_state.m_players) {
-    window.draw(player.getSprite(window));
+    m_window->draw(player.getSprite(*m_window));
   }
 
   for (Coin &coin : m_state.m_coins) {
     if (!coin.collected) {
-      window.draw(coin.getCircleShape(window));
+      m_window->draw(coin.getCircleShape(*m_window));
     }
   }
-
-  m_plat_mutex.unlock();
 
   sf::Text text;
   text.setFont(GameManager::font);
@@ -234,7 +231,7 @@ void GameManager::drawAlive(sf::RenderWindow &window) {
   text.setPosition({20, 20});
   text.setCharacterSize(24);
   text.setStyle(sf::Text::Bold);
-  window.draw(text);
+  m_window->draw(text);
 
   text.setFont(GameManager::font);
   text.setString("Best Score: " +
@@ -243,7 +240,7 @@ void GameManager::drawAlive(sf::RenderWindow &window) {
   text.setPosition({20, 44});
   text.setCharacterSize(24);
   text.setStyle(sf::Text::Bold);
-  window.draw(text);
+  m_window->draw(text);
 
   text.setFont(GameManager::font);
   text.setString("Coins: " + std::to_string((int)getSession().getCoins()));
@@ -251,17 +248,34 @@ void GameManager::drawAlive(sf::RenderWindow &window) {
   text.setPosition({20, 68});
   text.setCharacterSize(24);
   text.setStyle(sf::Text::Bold);
-  window.draw(text);
+  m_window->draw(text);
 }
-void GameManager::drawMenu(sf::RenderWindow &window) { m_menu.draw(window); }
-void GameManager::draw(sf::RenderWindow &window) {
+void GameManager::drawMenu() { m_menu.draw(*m_window); }
+void GameManager::draw() {
 
-  window.clear(sf::Color(20, 20, 60, 255));
+  m_window->clear(sf::Color(20, 20, 60, 255));
 
   if (isAlive() && m_state.m_running) {
-    drawAlive(window);
+    drawAlive();
   } else {
-    drawMenu(window);
+    drawMenu();
+  }
+}
+
+void GameManager::render() {
+  if (m_window) {
+    draw();
+    m_window->display();
+    sf::Event event;
+    while (m_input_enabled && m_window->pollEvent(event)) {
+      if (event.type == sf::Event::Closed) {
+        m_window->close();
+        detachWindow();
+        quitGame();
+      } else {
+        notifyEvent(event);
+      }
+    }
   }
 }
 
@@ -284,73 +298,41 @@ bool GameManager::needsNewPlatform() const {
          2 * GameManager::TOTAL_HORIZONTAL_DIV;
 }
 
-bool GameManager::needsPlatformCritical() const {
-#if _PLAT_GEN_NO_ENFORCEMENT
-  return false;
-#endif
-  return m_state.m_platforms.back().getRight() <=
-         GameManager::TOTAL_HORIZONTAL_DIV;
-}
+void GameManager::manager_loop() {
 
-void GameManager::game_loop() {
-  TimePoint last_tick = m_time_manager.getCurrentTime();
-  while (isAlive()) {
-    TimePoint cur_time = m_time_manager.getCurrentTime();
-    double elapsed = cur_time - last_tick;
-    if (!tick(elapsed)) {
-#ifdef _DEBUG
-      std::cout << "Lost the game" << std::endl;
-#endif
-      m_state.m_alive = false;
-    }
-
-    if (isAlive() && !m_state.m_running) {
-      while (isAlive() && !m_state.m_running)
-        ;
-      last_tick = m_time_manager.getCurrentTime();
-    } else {
-      last_tick = cur_time;
-    }
-
-    while (isAlive() && needsPlatformCritical())
-#ifdef _DEBUG
-    {
-      std::cout << "Unexpectedly waiting for platforms to be generated!"
-                << std::endl;
-    }
-#else
-      ;
-#endif
+  while (m_launched) {
+    tick();
   }
-  m_menu.reset();
-  onGameStop();
 }
 
 void GameManager::onGameStop() {
-  m_platform_generator.stopGeneration();
+  m_menu.reset();
   for (OnGameOverListener &listener : m_game_over_listeners) {
     listener(*this);
   }
 }
 void GameManager::onGameQuit() {
+  m_launched = false;
+  if (m_window) {
+    if (m_close_on_quit) {
+      m_window->close();
+    }
+    detachWindow();
+  }
   for (OnGameQuitListener &listener : m_game_quit_listeners) {
     listener(*this);
   }
 }
 
-void GameManager::startGame() {
+void GameManager::startGame() noexcept {
 
   if (isAlive()) {
     return;
   }
-  if (m_state.m_looper.joinable()) {
-    throw std::logic_error("GameManager::startGame: Game already started");
-  }
 
+  m_state.m_last_update = m_time_manager.getCurrentTime();
   m_state.m_alive = true;
   m_state.m_running = true;
-
-  m_state.m_looper = std::thread([this]() { this->game_loop(); });
 }
 
 void GameManager::stopGame() noexcept {
@@ -358,17 +340,20 @@ void GameManager::stopGame() noexcept {
   m_session.updateBestScore(getScore());
 
   m_menu.reset();
-  if (m_state.m_looper.joinable()) {
-    m_state.m_looper.join();
-  }
 }
 
 void GameManager::pauseGame() noexcept {
+  if (isAlive()) {
+    tick();
+  }
   m_state.m_running = false;
   getPlayer(0).stopRoll();
   m_menu.reset();
 }
-void GameManager::resumeGame() noexcept { m_state.m_running = true; }
+void GameManager::resumeGame() noexcept {
+  m_state.m_last_update = m_time_manager.getCurrentTime();
+  m_state.m_running = true;
+}
 void GameManager::pauseOrResumeGame() noexcept {
   if (m_state.m_running) {
     pauseGame();
@@ -377,7 +362,7 @@ void GameManager::pauseOrResumeGame() noexcept {
   }
 }
 
-bool GameManager::isAlive() { return m_state.m_alive; }
+bool GameManager::isAlive() { return m_launched && m_state.m_alive; }
 
 void GameManager::notifyKeyPressed(const sf::Keyboard::Key &key) {
   if (key == sf::Keyboard::Escape) {
@@ -433,6 +418,10 @@ void GameManager::notifyEvent(const sf::Event &event) {
 TimeManager &GameManager::getTimeManager() { return m_time_manager; }
 
 void GameManager::setTimeManager(const TimeManager &timeManager) {
+  if (isAlive()) {
+    throw std::logic_error(
+        "Cannot change the time manager when a game is started");
+  }
   m_time_manager = timeManager;
 }
 
@@ -447,23 +436,42 @@ void GameManager::addGameOverListener(const OnGameOverListener &listener) {
 void GameManager::stopRunning() { m_state.m_player_running = false; }
 #endif
 
-void GameManager::initGame() {
-  m_platform_generator.startGeneration();
-#if !_PLAT_GEN_NO_ENFORCEMENT
-  while (needsNewPlatform())
-    ;
-#endif
-}
-
 void GameManager::resetGame(unsigned int seed /*=0*/,
                             unsigned int num_players /*=1*/) {
   stopGame();
-
   m_state = GameState(*this, seed, num_players);
-
-  initGame();
 }
+
+void GameManager::launchManager() {
+  if (m_launched) {
+    throw std::logic_error("This GameManager is already launched.");
+  }
+  m_launched = true;
+  if (m_state.m_alive) {
+    m_state.m_last_update = m_time_manager.getCurrentTime();
+  }
+  manager_loop();
+}
+
 void GameManager::quitGame() noexcept {
   stopGame();
   onGameQuit();
+}
+
+void GameManager::attachWindow(sf::RenderWindow &window) {
+  m_window = OptionalRef<sf::RenderWindow &>(window);
+}
+
+void GameManager::detachWindow() {
+  m_window = OptionalRef<sf::RenderWindow &>();
+}
+
+bool GameManager::isInputEnabled() const { return m_input_enabled; }
+
+void GameManager::enableInput() { m_input_enabled = true; }
+
+void GameManager::disableInput() { m_input_enabled = false; }
+bool GameManager::willCloseWindowOnQuit() const { return m_close_on_quit; }
+void GameManager::setCloseWindowOnQuit(bool closeOnQuit) {
+  m_close_on_quit = closeOnQuit;
 }

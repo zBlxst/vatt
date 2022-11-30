@@ -1,3 +1,5 @@
+// -*- lsst-c++ -*-
+
 #ifndef _CONTINUE_GAME_ITEM_HPP_
 #define _CONTINUE_GAME_ITEM_HPP_
 

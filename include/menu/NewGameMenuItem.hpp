@@ -1,3 +1,5 @@
+// -*- lsst-c++ -*-
+
 #ifndef _NEW_GAME_ITEM_HPP_
 #define _NEW_GAME_ITEM_HPP_
 

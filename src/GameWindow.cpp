@@ -4,7 +4,7 @@
 #include <stdexcept>
 #include <unistd.h>
 
-GameWindow::GameWindow() : m_input_enabled(true) {
+GameWindow::GameWindow() {
 
   sf::ContextSettings settings;
   settings.antialiasingLevel = 8.0;
@@ -12,59 +12,7 @@ GameWindow::GameWindow() : m_input_enabled(true) {
   sf::VideoMode screen = sf::VideoMode::getDesktopMode();
   sf::VideoMode windowSize(screen.width * 0.9, screen.height * 0.9);
 
+  setFramerateLimit(60);
+
   create(windowSize, "VATT", sf::Style::Close, settings);
 }
-
-void GameWindow::attachGame(GameManager &game, bool detachOnDefeat /*=true*/) {
-  if (m_game_attached) {
-    throw std::logic_error("Concurrent game attach");
-  }
-  bool firstIter = true;
-
-  m_game_attached = true;
-  game.addGameQuitListener([this](GameManager &game) { this->detachGame(); });
-  if (detachOnDefeat) {
-    game.addGameOverListener([this](GameManager &game) { this->detachGame(); });
-  }
-
-  while (m_game_attached) {
-    sf::Event event;
-    while (pollEvent(event)) {
-      if (event.type == sf::Event::Closed) {
-        game.quitGame();
-        detachGame();
-        close();
-        return;
-      } else if (m_input_enabled) {
-        game.notifyEvent(event);
-      }
-    }
-    game.draw(*this);
-    display();
-    usleep(100);
-
-    if (firstIter) {
-      firstIter = false;
-      onGameAttached(game);
-    }
-  }
-}
-
-void GameWindow::onGameAttached(GameManager &game) {
-  if (m_auto_start_game) {
-    game.startGame();
-  }
-}
-
-void GameWindow::detachGame() { m_game_attached = false; }
-
-bool GameWindow::isInputEnabled() const { return m_input_enabled; }
-
-void GameWindow::enableInput() { m_input_enabled = true; }
-
-void GameWindow::disableInput() { m_input_enabled = false; }
-
-void GameWindow::setAutoStartAttachedGame(bool autoStart) {
-  m_auto_start_game = autoStart;
-}
-bool GameWindow::getAutoStartAttachedGame() const { return m_auto_start_game; }
