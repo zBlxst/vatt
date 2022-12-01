@@ -1,7 +1,7 @@
 // -*- lsst-c++ -*-
 
 #include "generators/PlatformGenerator.hpp"
-#include "Player.hpp"
+#include "objects/Player.hpp"
 #include <chrono>
 #include <tuple>
 #include <unistd.h>

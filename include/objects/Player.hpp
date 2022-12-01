@@ -3,14 +3,11 @@
 #ifndef PLAYER_INCLUDED
 #define PLAYER_INCLUDED
 
-#include "Coin.hpp"
 #include "Collectible.hpp"
 #include "GameManager.hpp"
-#include "stdexcept"
-#ifdef _TEST
-#include <map>
-#include <tuple>
-#endif
+#include "components/GraphicComponent.hpp"
+#include "objects/Coin.hpp"
+#include <stdexcept>
 
 class Player : public RectangleEntity {
 private:
@@ -20,11 +17,12 @@ private:
   bool m_rolling = false;
   double m_speed_y;
   bool m_bent_down = false;
-  int m_tick_count = 0;
+  bool m_is_on_a_platform = true;
 
   GameManager &m_board;
 
-  static std::vector<filesystem_path> texture_paths;
+  static std::vector<filesystem_path> animation_frames;
+  GraphicComponent m_graphic_component;
 
   /**
    * @brief Tries to move the player vertically to new_y, unless a platform
@@ -34,6 +32,15 @@ private:
    * Should be computed with m_speed_y
    */
   void fall(double new_y);
+  /**
+   * Update the texture depending on the state of the player.
+   * This method must be called only when the state of the player
+   * changes in a way that affects their appearance.
+   */
+  void updateTexture();
+
+protected:
+  virtual void specializeRectangleShape(sf::RectangleShape &shape) override;
 
 public:
   /**

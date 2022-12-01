@@ -1,13 +1,11 @@
 // -*- lsst-c++ -*-
 
-#include "RectangleEntity.hpp"
+#include "objects/RectangleEntity.hpp"
 #include "GameManager.hpp"
 
-RectangleEntity::RectangleEntity(std::vector<filesystem_path> &texture_path,
-                                 double x, double y, double width,
+RectangleEntity::RectangleEntity(double x, double y, double width,
                                  double height)
-    : m_x(x), m_y(y), m_width(width), m_height(height),
-      m_graphic_component(texture_path) {}
+    : m_x(x), m_y(y), m_width(width), m_height(height) {}
 
 bool RectangleEntity::isColliding(const RectangleEntity &other) const {
   return m_x + m_width >= other.getX() && m_y + m_height >= other.getY() &&
@@ -54,7 +52,13 @@ void RectangleEntity::putJustBelow(const PlaneEntity &other) {
   m_y = other.getY() + epsilon;
 }
 
-const sf::Sprite
-RectangleEntity::getSprite(const sf::RenderWindow &window) const {
-  return m_graphic_component.getSprite(*this, window);
+const sf::RectangleShape
+RectangleEntity::getShape(const sf::RenderWindow &window) {
+  sf::Vector2d scale = getScaleVector(window);
+  sf::RectangleShape rectangle;
+  rectangle.setPosition(scale.x * m_x, scale.y * m_y);
+  rectangle.setSize({(float)(scale.x * m_width), (float)(scale.y * m_height)});
+  specializeRectangleShape(rectangle);
+
+  return rectangle;
 }

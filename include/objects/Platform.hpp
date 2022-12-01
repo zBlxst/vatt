@@ -2,10 +2,10 @@
 #ifndef PLATFORM_INCLUDED
 #define PLATFORM_INCLUDED
 
-#include "Coin.hpp"
-#include "PlaneEntity.hpp"
+#include "objects/Coin.hpp"
+#include "objects/PlaneEntity.hpp"
 
-#include "RectangleEntity.hpp"
+#include "objects/RectangleEntity.hpp"
 class GameManager;
 
 /**
@@ -13,6 +13,9 @@ class GameManager;
  * to jump in not to fall out of the world.
  */
 class Platform : public PlaneEntity {
+
+protected:
+  virtual void specializeConvexShape(sf::ConvexShape &shape) override;
 
 public:
   /**

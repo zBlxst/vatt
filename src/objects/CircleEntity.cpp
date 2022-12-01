@@ -1,6 +1,6 @@
 // -*- lsst-c++ -*-
 
-#include "CircleEntity.hpp"
+#include "objects/CircleEntity.hpp"
 #include "GameManager.hpp"
 
 bool CircleEntity::isColliding(const RectangleEntity &other) const {
@@ -56,17 +56,13 @@ void CircleEntity::setRadius(double radius) { m_radius = radius; }
 
 double CircleEntity::getRight() const { return m_x + m_radius; }
 
-sf::CircleShape CircleEntity::getCircleShape(sf::RenderWindow &window) const {
-  sf::Vector2u windowSize = window.getSize();
-  double scale_X = (double)windowSize.x / GameManager::TOTAL_HORIZONTAL_DIV;
-  double scale_Y = (double)windowSize.y / GameManager::TOTAL_VERTICAL_DIV;
+const sf::CircleShape CircleEntity::getShape(const sf::RenderWindow &window) {
+  const sf::Vector2d scale = getScaleVector(window);
   sf::CircleShape circle;
   circle.setRadius(m_radius);
-  circle.setPointCount(20);
-  circle.setOutlineColor(sf::Color(220, 220, 0, 255));
-  circle.setFillColor(sf::Color(220, 220, 0, 255));
-  circle.setOutlineThickness(2);
-  circle.setPosition(scale_X * m_x, scale_Y * m_y);
+  circle.setPointCount(m_point_count);
+  circle.setPosition(scale.x * m_x, scale.y * m_y);
+  specializeCircleShape(circle);
 
   return circle;
 }

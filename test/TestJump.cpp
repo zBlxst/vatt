@@ -1,8 +1,8 @@
 // -*- lsst-c++ -*-
 
 #include "tests/TestJump.hpp"
-#include "Player.hpp"
 #include "TimeManager.hpp"
+#include "objects/Player.hpp"
 #include <iostream>
 
 TestJump::TestJump() : Test("Jump") {}

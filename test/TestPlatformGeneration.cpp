@@ -1,8 +1,8 @@
 // -*- lsst-c++ -*-
 
 #include "tests/TestPlatformGeneration.hpp"
-#include "Player.hpp"
 #include "TimeManager.hpp"
+#include "objects/Player.hpp"
 #include <iostream>
 
 TestPlatformGeneration::TestPlatformGeneration() : Test("PlatformGeneration") {}

@@ -1,23 +1,24 @@
 // -*- lsst-c++ -*-
 
-#include "Player.hpp"
+#include "objects/Player.hpp"
 
-std::vector<filesystem_path> Player::texture_paths;
+std::vector<filesystem_path> Player::animation_frames;
 
 void Player::loadAssets() {
-  texture_paths.clear();
-
-  texture_paths.push_back("assets/player-1.png");
-  texture_paths.push_back("assets/player-2.png");
-  texture_paths.push_back("assets/player-3.png");
-  texture_paths.push_back("assets/player-4.png");
-  texture_paths.push_back("assets/player-5.png");
+  animation_frames.clear();
+  animation_frames.push_back("assets/player-1.png");
+  animation_frames.push_back("assets/player-2.png");
+  animation_frames.push_back("assets/player-3.png");
+  animation_frames.push_back("assets/player-4.png");
+  animation_frames.push_back("assets/player-5.png");
 }
 
 Player::Player(double x, double y, double width, double height,
                GameManager &board)
-    : RectangleEntity(texture_paths, x, y, width, height),
-      m_base_height(height), m_speed_y(0), m_board(board) {}
+    : RectangleEntity(x, y, width, height), m_base_height(height), m_speed_y(0),
+      m_board(board) {
+  updateTexture();
+}
 
 void Player::startJump() noexcept {
   if (m_rolling) {
@@ -42,14 +43,23 @@ void Player::fall(double new_y) {
       setHeight(m_base_height / 2);
       putJustAbove(platform);
       m_bent_down = true;
+      updateTexture();
     } else if (!m_rolling && m_bent_down) {
       setHeight(m_base_height);
       putJustAbove(platform);
       m_bent_down = false;
+      updateTexture();
     }
     m_speed_y = 0;
+    if (!m_is_on_a_platform) {
+      m_is_on_a_platform = true;
+      updateTexture();
+    }
 
     return;
+  } else if (m_is_on_a_platform) {
+    m_is_on_a_platform = false;
+    updateTexture();
   }
 
   double old_y = getY();
@@ -62,6 +72,8 @@ void Player::fall(double new_y) {
     } else if (platform.getY() >= old_y) {
       // The player is on a platform again
       putJustAbove(platform);
+      m_is_on_a_platform = true;
+      updateTexture();
     }
     stopJump();
     m_speed_y = 0;
@@ -80,11 +92,7 @@ bool Player::tick(double elapsed) {
 
   fall(getY() + m_speed_y * elapsed);
 
-  m_tick_count++;
-  if (m_tick_count % ANIMATION_FRAMES_DURATION == 0) {
-    m_tick_count = 0;
-    m_graphic_component.nextSprite();
-  }
+  m_graphic_component.nextFrame();
 
   return getY() <= GameManager::TOTAL_VERTICAL_DIV;
 }
@@ -100,7 +108,23 @@ void Player::stopRoll() { m_rolling = false; }
 
 void Player::collect(Coin &coin) {
   m_board.getSession().addCoin(1);
-  coin.collected = true;
+  coin.markCollected();
 }
 
 int Player::getPlayerId() const { return m_player_id; }
+
+void Player::specializeRectangleShape(sf::RectangleShape &shape) {
+  sf::Texture *texture = &m_graphic_component.getTexture();
+  shape.setTexture(texture);
+}
+
+void Player::updateTexture() {
+  if (m_bent_down) {
+    m_graphic_component.setTexture("assets/player-bent.png");
+  } else if (m_is_on_a_platform) {
+    m_graphic_component.animate(animation_frames,
+                                Player::ANIMATION_FRAMES_DURATION);
+  } else {
+    m_graphic_component.setTexture("assets/player-jumping.png");
+  }
+}

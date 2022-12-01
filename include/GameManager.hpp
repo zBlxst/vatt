@@ -2,13 +2,12 @@
 #ifndef _GAMEMANAGER_HPP_
 #define _GAMEMANAGER_HPP_
 
-#include "Coin.hpp"
-#include "GraphicComponent.hpp"
 #include "OptionalRef.hpp"
 #include "Session.hpp"
 #include "TimeManager.hpp"
 #include "generators/MapGenerator.hpp"
 #include "menu/GameMenu.hpp"
+#include "objects/Coin.hpp"
 #include <SFML/Graphics.hpp>
 #include <functional>
 #include <mutex>
@@ -440,7 +439,7 @@ public:
   void setCloseWindowOnQuit(bool closeOnQuit);
 };
 
-#include "Platform.hpp"
-#include "Player.hpp"
+#include "objects/Platform.hpp"
+#include "objects/Player.hpp"
 
 #endif

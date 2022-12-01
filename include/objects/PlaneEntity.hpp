@@ -1,24 +1,25 @@
 #ifndef _PLANE_ENTITY_HPP_
 #define _PLANE_ENTITY_HPP_
 
-#include <GameObject.hpp>
-#include <RectangleEntity.hpp>
+#include "objects/RectangleEntity.hpp"
+#include "objects/ShapedEntity.hpp"
 #include <SFML/Graphics.hpp>
 
 class RectangleEntity;
 
 /**
  * A plane entity is a physical game object whose
- * shape is an horizontal line.
+ * shape is an axis-aligned horizontal line.
  *
  * This class must be inherited.
  */
-class PlaneEntity : public GameObject {
+class PlaneEntity : public ShapedEntity<sf::ConvexShape> {
 
 private:
   double m_x;
   double m_y;
   double m_width;
+  size_t m_point_count;
 
 protected:
   /**
@@ -28,13 +29,28 @@ protected:
   PlaneEntity(double x, double y, double width)
       : m_x(x), m_y(y), m_width(width) {}
 
-public:
+  /**
+   * Specializes the convex shape such that it effectively contains
+   * the specific appearance of the object.
+   *
+   * This method must be overriden.
+   *
+   * @param shape The convex shape to specialize, whose width and
+   * position already match those of the current entity.
+   * The shape must be changed in-place. Its position, its width and its being
+   * an axis-aligned horizontal line should not be touched.
+   */
+  virtual void specializeConvexShape(sf::ConvexShape &shape) = 0;
+
+protected:
   /**
    * Get the convex shape that should be drawn in 'window' to
    * display the object.
    */
-  sf::ConvexShape getConvexShape(sf::RenderWindow &window) const;
+  virtual const sf::ConvexShape
+  getShape(const sf::RenderWindow &window) override final;
 
+public:
   /**
    * Indicate whether this entity is colliding with the specified
    * RectangleEntity.

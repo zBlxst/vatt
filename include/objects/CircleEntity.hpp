@@ -1,8 +1,10 @@
+// -*- lsst-c++ -*-
+
 #ifndef _CIRCLE_ENTITY_HPP_
 #define _CIRCLE_ENTITY_HPP_
 
-#include <GameObject.hpp>
-#include <RectangleEntity.hpp>
+#include "objects/RectangleEntity.hpp"
+#include "objects/ShapedEntity.hpp"
 #include <SFML/Graphics.hpp>
 
 class RectangleEntity;
@@ -13,28 +15,44 @@ class RectangleEntity;
  *
  * This class must be inherited.
  */
-class CircleEntity : public GameObject {
+class CircleEntity : public ShapedEntity<sf::CircleShape> {
 
 private:
   double m_x;
   double m_y;
   double m_radius;
+  size_t m_point_count;
 
 protected:
   /**
-   * Construct a new circle entity. Arguments are self-explanatory.
-   * All values should be given in game unit.
+   * Construct a new circle entity.
+   * @param x,y,radius Self-explanatory. (In game unit.)
+   * @param point_count The number of points to use to draw the circle.
    */
-  CircleEntity(double x, double y, double radius)
-      : m_x(x), m_y(y), m_radius(radius) {}
+  CircleEntity(double x, double y, double radius, size_t point_count)
+      : m_x(x), m_y(y), m_radius(radius), m_point_count(point_count) {}
 
-public:
+  /**
+   * Specializes the circle shape such that it effectively contains
+   * the specific appearance of the object.
+   *
+   * This method must be overriden.
+   *
+   * @param shape The circle shape to specialize, whose the position and the
+   * radius already match those of the current entity. The shape must be changed
+   * in-place. Its position and radius should not be touched.
+   */
+  virtual void specializeCircleShape(sf::CircleShape &shape) = 0;
+
+protected:
   /**
    * Get the circle shape that should be drawn in 'window' to
    * display the object.
    */
-  sf::CircleShape getCircleShape(sf::RenderWindow &window) const;
+  virtual const sf::CircleShape
+  getShape(const sf::RenderWindow &window) override final;
 
+public:
   /**
    * Indicate whether this entity is colliding with the specified
    * RectangleEntity.

@@ -3,7 +3,7 @@
 #ifndef _COIN_GENERATOR_HPP_
 #define _COIN_GENERATOR_HPP_
 
-#include "Coin.hpp"
+#include "objects/Coin.hpp"
 
 class GameManager;
 

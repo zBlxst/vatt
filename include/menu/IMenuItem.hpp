@@ -3,7 +3,7 @@
 #ifndef _IMENU_ITEM_HPP_
 #define _IMENU_ITEM_HPP_
 
-#include "Component.hpp"
+#include "components/Component.hpp"
 #include <SFML/Graphics.hpp>
 #include <string>
 

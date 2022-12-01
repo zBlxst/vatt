@@ -3,9 +3,9 @@
 #ifndef _PLATFORM_GENERATOR_HPP_
 #define _PLATFORM_GENERATOR_HPP_
 
-#include "Platform.hpp"
 #include "calc/PolynomCalc.hpp"
 #include "calc/Quantity.hpp"
+#include "objects/Platform.hpp"
 
 /**
  * This class provides methods to generate new

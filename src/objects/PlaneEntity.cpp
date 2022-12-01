@@ -1,6 +1,6 @@
 // -*- lsst-c++ -*-
 
-#include "PlaneEntity.hpp"
+#include "objects/PlaneEntity.hpp"
 #include "GameManager.hpp"
 
 bool PlaneEntity::isColliding(const RectangleEntity &other) const {
@@ -28,18 +28,16 @@ void PlaneEntity::setWidth(double width) { m_width = width; }
 
 double PlaneEntity::getRight() const { return m_x + m_width; }
 
-sf::ConvexShape PlaneEntity::getConvexShape(sf::RenderWindow &window) const {
-  sf::Vector2u windowSize = window.getSize();
-  double scale_X = (double)windowSize.x / GameManager::TOTAL_HORIZONTAL_DIV;
-  double scale_Y = (double)windowSize.y / GameManager::TOTAL_VERTICAL_DIV;
+const sf::ConvexShape PlaneEntity::getShape(const sf::RenderWindow &window) {
+  sf::Vector2d scale = getScaleVector(window);
   sf::ConvexShape line;
   line.setPointCount(4);
   line.setPoint(0, sf::Vector2f(0, 0));
-  line.setPoint(1, sf::Vector2f(scale_X * m_width, 0));
-  line.setPoint(2, sf::Vector2f(scale_X * m_width, 0));
-  line.setOutlineColor(sf::Color(220, 220, 220));
+  line.setPoint(1, sf::Vector2f(scale.x * m_width, 0));
+  line.setPoint(2, sf::Vector2f(scale.x * m_width, 0));
   line.setOutlineThickness(1);
-  line.setPosition(scale_X * m_x, scale_Y * m_y);
+  line.setPosition(scale.x * m_x, scale.y * m_y);
+  specializeConvexShape(line);
 
   return line;
 }

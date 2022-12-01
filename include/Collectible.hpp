@@ -3,17 +3,22 @@
 #ifndef _COLLECTIBLE_HPP_
 #define _COLLECTIBLE_HPP_
 
-#include "CircleEntity.hpp"
+#include "objects/CircleEntity.hpp"
 
 /**
  * An entity that can be collected by the user. *
  */
-class Collectible : public CircleEntity {
+class Collectible {
+
+private:
+  bool m_collected = false;
 
 public:
-  Collectible(double x, double y, double radius);
+  Collectible();
   /// Whether the entity has been collected.
-  bool collected = false;
+
+  bool isCollected() const;
+  void markCollected();
 };
 
 #endif

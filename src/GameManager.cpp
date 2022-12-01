@@ -147,7 +147,7 @@ bool GameManager::update(double elapsed) {
     coin.move(-speed, 0);
 
     for (Player &player : m_state.m_players) {
-      if (coin.isColliding(player) && !coin.collected) {
+      if (coin.isColliding(player) && !coin.isCollected()) {
         player.collect(coin);
       }
     }
@@ -167,7 +167,7 @@ bool GameManager::update(double elapsed) {
                      [](Coin &coin) {
                        return coin.getRight() <
                                   -GameManager::TOTAL_HORIZONTAL_DIV ||
-                              coin.collected;
+                              coin.isCollected();
                      }),
       m_state.m_coins.end());
   m_mutex.unlock();
@@ -251,16 +251,16 @@ void GameManager::drawAlive() {
 
   m_mutex.lock();
   for (Platform &platform : m_state.m_platforms) {
-    m_window->draw(platform.getConvexShape(*m_window));
+    platform.draw(*m_window);
   }
 
   for (Player &player : m_state.m_players) {
-    m_window->draw(player.getSprite(*m_window));
+    player.draw(*m_window);
   }
 
   for (Coin &coin : m_state.m_coins) {
-    if (!coin.collected) {
-      m_window->draw(coin.getCircleShape(*m_window));
+    if (!coin.isCollected()) {
+      coin.draw(*m_window);
     }
   }
   m_mutex.unlock();

@@ -3,8 +3,7 @@
 #ifndef _GAME_OBJECT_HPP_
 #define _GAME_OBJECT_HPP_
 
-#include <Component.hpp>
-#include <Transform.hpp>
+#include "components/Component.hpp"
 #include <memory>
 #include <vector>
 

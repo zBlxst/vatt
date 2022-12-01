@@ -7,40 +7,45 @@ BUILDDIR:= target
 
 # the files to compile
 # ADD NEWLY CREATED FILES HERE:
-override SRC :=	src/GameObject.cpp\
-		src/Component.cpp\
-		src/Transform.cpp \
-		src/GraphicComponent.cpp \
-		src/TimeManager.cpp \
-		src/PlaneEntity.cpp \
-		src/CircleEntity.cpp \
-		src/RectangleEntity.cpp \
-		src/Player.cpp \
-		src/Platform.cpp \
+override SRC :=	\
+		src/main.cpp \
+		src/GameManager.cpp \
+		src/Session.cpp \
+		src/GameWindow.cpp \
+		\
+		src/objects/GameObject.cpp \
+		src/objects/DisplayableEntity.cpp \
+		src/objects/PlaneEntity.cpp \
+		src/objects/CircleEntity.cpp \
+		src/objects/RectangleEntity.cpp \
+		\
+		src/objects/Player.cpp \
+		src/objects/Platform.cpp \
+		src/objects/Coin.cpp \
+		\
+		src/components/Component.cpp\
+		src/components/GraphicComponent.cpp \
+		\
 		src/generators/PlatformGenerator.cpp \
 		src/generators/CoinGenerator.cpp \
 		src/generators/MapGenerator.cpp \
-		src/Platform.cpp \
-		src/GameManager.cpp \
+		\
 		src/Collectible.cpp \
-		src/Coin.cpp \
-		src/Session.cpp \
-		src/main.cpp \
+		src/Transform.cpp \
+		src/TimeManager.cpp \
+		\
 		src/menu/IMenu.cpp \
 		src/menu/IMenuItem.cpp \
 		src/menu/GameMenu.cpp \
 		src/menu/ContinueGameMenuItem.cpp \
 		src/menu/NewGameMenuItem.cpp \
-		src/menu/QuitMenuItem.cpp \
-		src/Collectible.cpp \
-		src/Coin.cpp \
-		src/Session.cpp \
-		src/GameWindow.cpp
+		src/menu/QuitMenuItem.cpp
 
 #test files to compile
 #only compiled when using "make test"
 # ADD NEWLY CREATED TESTS HERE:
-override TESTS := test/CommandLineParser.cpp \
+override TESTS := \
+		test/CommandLineParser.cpp \
 		test/TestPlatformGeneration.cpp \
 		test/TestJump.cpp
 

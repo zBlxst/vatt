@@ -2,5 +2,7 @@
 
 #include "Collectible.hpp"
 
-Collectible::Collectible(double x, double y, double radius)
-    : CircleEntity(x, y, radius), collected(false) {}
+Collectible::Collectible() {}
+
+void Collectible::markCollected() { m_collected = true; }
+bool Collectible::isCollected() const { return m_collected; }

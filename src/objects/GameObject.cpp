@@ -1,4 +1,4 @@
-#include <GameObject.hpp>
+#include "objects/GameObject.hpp"
 #include <memory>
 #include <vector>
 

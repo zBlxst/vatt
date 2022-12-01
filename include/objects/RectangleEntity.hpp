@@ -1,9 +1,8 @@
 #ifndef _RECTANGLE_ENTITY_HPP_
 #define _RECTANGLE_ENTITY_HPP_
 
-#include <GameObject.hpp>
-#include <GraphicComponent.hpp>
-#include <PlaneEntity.hpp>
+#include "objects/PlaneEntity.hpp"
+#include "objects/ShapedEntity.hpp"
 #include <SFML/Graphics.hpp>
 
 class PlaneEntity;
@@ -14,7 +13,7 @@ class PlaneEntity;
  *
  * This class must be inherited.
  */
-class RectangleEntity : public GameObject {
+class RectangleEntity : public ShapedEntity<sf::RectangleShape> {
 
 private:
   double m_x;
@@ -26,16 +25,36 @@ protected:
   /**
    * Construct a new Rectangle Entity object
    *
-   * @param texture_path The path of the texture that the entity will use to
-   * display.
    * @param x,y,width,height Self-explanatory. All values must be given in game
    * unit.
    */
-  RectangleEntity(std::vector<filesystem_path> &texture_path, double x,
-                  double y, double width, double height);
+  RectangleEntity(double x, double y, double width, double height);
+
+  /**
+   * Specializes the rectangle shape such that it effectively contains
+   * the specific appearance of the object.
+   *
+   * This method must be overriden.
+   *
+   * @param shape The rectangle shape to specialize, whose size and
+   * position already match those of the current entity.
+   * The shape must be changed in-place. Its position and size should not be
+   * touched.
+   */
+  virtual void specializeRectangleShape(sf::RectangleShape &shape) = 0;
+
+protected:
+  /**
+   * Get the rectangle shape that should be drawn in 'window' to
+   * display the object.
+   */
+  const sf::RectangleShape
+  getShape(const sf::RenderWindow &window) override final;
 
 public:
-  GraphicComponent m_graphic_component;
+  /**
+   * Move the entity by the given offset (in game unit).
+   */
   void move(double x, double y);
 
   /**
@@ -44,10 +63,6 @@ public:
    */
   bool isColliding(const RectangleEntity &other) const;
 
-  /**
-   * Get the sprite to display the entity in 'window'.
-   */
-  const sf::Sprite getSprite(const sf::RenderWindow &window) const;
   /**
    * Get the X (horizontal) position of the entity, in game unit.
    */

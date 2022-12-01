@@ -3,8 +3,8 @@
 #ifndef _IMENU_HPP_
 #define _IMENU_HPP_
 
-#include "GameObject.hpp"
 #include "IMenuItem.hpp"
+#include "objects/GameObject.hpp"
 
 /**
  * Base class for menus that display a list of selectable/clickable items.
