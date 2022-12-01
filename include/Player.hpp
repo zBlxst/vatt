@@ -20,8 +20,11 @@ private:
   bool m_rolling = false;
   double m_speed_y;
   bool m_bent_down = false;
+  int m_tick_count = 0;
 
   GameManager &m_board;
+
+  static std::vector<filesystem_path> texture_paths;
 
   /**
    * @brief Tries to move the player vertically to new_y, unless a platform
@@ -37,8 +40,12 @@ public:
    * Construct a new Player object. Arguments are self-explanatory.
    * All values must be given in game unit.
    */
-  Player(double x, double y, double width, double height, GameManager &board,
-         std::vector<filesystem_path> &texture_paths);
+  Player(double x, double y, double width, double height, GameManager &board);
+
+  /**
+   * The duration (in number of ticks) of each frame of the animation.
+   */
+  const static unsigned int ANIMATION_FRAMES_DURATION = 5;
 
   /**
    * Initial vertical speed when initiating a jump (in vertical div per
@@ -118,6 +125,15 @@ public:
    */
 
   bool tick(double elapsed);
+
+  /**
+   * Load the assets
+   * This static method should be called once and for all at the beginning of
+   * the program.
+   * If a player is created before this method is called, the behaviour is
+   * unspecified.
+   */
+  static void loadAssets();
 };
 
 #endif

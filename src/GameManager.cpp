@@ -13,6 +13,7 @@ sf::Font GameManager::font;
 
 void GameManager::loadAssets() {
   GameManager::font.loadFromFile("assets/arial.ttf");
+  Player::loadAssets();
 }
 
 GameManager::GameState::GameState(GameManager &manager,
@@ -39,15 +40,8 @@ GameManager::GameState::GameState(GameManager &manager,
   const double player_y = 0;
 
   for (unsigned int i = 0; i < num_players; i++) {
-    std::vector<filesystem_path> player_textures;
-    player_textures.push_back("assets/player.png");
-    player_textures.push_back("assets/player-1.png");
-    player_textures.push_back("assets/player-2.png");
-    player_textures.push_back("assets/player-3.png");
-    player_textures.push_back("assets/player-4.png");
-    player_textures.push_back("assets/player-5.png");
-    m_players.push_back(Player(player_x, player_y, PLAYER_WIDTH, PLAYER_HEIGHT,
-                               manager, player_textures));
+    m_players.push_back(
+        Player(player_x, player_y, PLAYER_WIDTH, PLAYER_HEIGHT, manager));
   }
 
   // Start with an initial platform
@@ -60,7 +54,6 @@ GameManager::GameState::GameState(GameManager &manager,
 
 GameManager::GameState &GameManager::GameState::operator=(GameState &&state) {
   m_seed = state.m_seed;
-  m_last_update = state.m_last_update;
   m_score = state.m_score;
   m_alive = state.m_alive;
   m_running = state.m_running;
@@ -79,7 +72,9 @@ GameManager::GameState &GameManager::GameState::operator=(GameState &&state) {
 GameManager::GameManager(Session &session, unsigned int seed /* = 0 */,
                          unsigned int num_players /*= 1*/)
     : m_session(session), m_map_generator(*this),
-      m_state(*this, seed, num_players), m_menu(GameMenu(*this, font)) {}
+      m_state(*this, seed, num_players), m_menu(GameMenu(*this, font)) {
+  m_last_tick = m_time_manager.getCurrentTime();
+}
 
 GameManager::~GameManager() {
   detachWindow();
@@ -133,8 +128,6 @@ bool GameManager::update(double elapsed) {
   double speed = elapsed * getGameSpeed();
 
   bool alive = true;
-
-  m_current_frame += 1;
 
   for (Platform &platform : m_state.m_platforms) {
     platform.move(-speed, 0);
@@ -194,19 +187,32 @@ bool GameManager::update(double elapsed) {
 }
 
 void GameManager::tick() {
-  if (isRunning() || (isAlive() && m_state.m_tick_pending)) {
-    TimePoint current = m_time_manager.getCurrentTime();
-    double elapsed = current - m_state.m_last_update;
-    if (update(elapsed)) {
-      generateMap();
-    } else {
-      m_state.m_alive = false;
-      onGameStop();
+
+  TimePoint current = m_time_manager.getCurrentTime();
+  double elapsed = current - m_last_tick;
+
+  while (elapsed >= TICK_INTERVAL) {
+    // Running a tick (or multiple ticks if some ticks have been missed)
+
+    if (isRunning() || (isAlive() && m_state.m_tick_pending)) {
+      if (update(TICK_INTERVAL)) {
+        generateMap();
+      } else {
+        m_state.m_alive = false;
+        onGameStop();
+      }
+      m_state.m_tick_pending = false;
     }
-    m_state.m_last_update = current;
-    m_state.m_tick_pending = false;
+
+    render();
+
+    m_last_tick += TICK_INTERVAL;
+    elapsed -= TICK_INTERVAL;
   }
-  render();
+
+  // TICK_INTERVAL - elapsed is guaranteed to be positive because
+  // the while loop has complete.
+  usleep(TICK_INTERVAL - elapsed);
 }
 
 Player &GameManager::getPlayer(int id) { return m_state.m_players[id]; }
@@ -249,9 +255,6 @@ void GameManager::drawAlive() {
   }
 
   for (Player &player : m_state.m_players) {
-    if (m_current_frame % 20 == 0) {
-      player.m_graphic_component.nextSprite();
-    }
     m_window->draw(player.getSprite(*m_window));
   }
 
@@ -373,7 +376,7 @@ void GameManager::startGame() {
     return;
   }
 
-  m_state.m_last_update = m_time_manager.getCurrentTime();
+  m_last_tick = m_time_manager.getCurrentTime();
   m_state.m_alive = true;
   m_state.m_running = true;
 }
@@ -392,7 +395,7 @@ void GameManager::pauseGame() noexcept {
   m_menu.reset();
 }
 void GameManager::resumeGame() noexcept {
-  m_state.m_last_update = m_time_manager.getCurrentTime();
+  m_last_tick = m_time_manager.getCurrentTime();
   m_state.m_running = true;
 }
 void GameManager::pauseOrResumeGame() noexcept {
@@ -490,10 +493,7 @@ void GameManager::launchManager() {
     throw std::logic_error("This GameManager is already launched.");
   }
   m_launched = true;
-  m_current_frame = 0;
-  if (m_state.m_alive) {
-    m_state.m_last_update = m_time_manager.getCurrentTime();
-  }
+
   manager_loop();
 }
 

@@ -118,6 +118,7 @@ clean:
 fmt:
 	find . src -name "*.cpp" -exec clang-format -i --Werror {} +
 	find . include -name "*.hpp" -exec clang-format -i --Werror {} +
+	find . test -name "*.cpp" -exec clang-format -i -Werror {} +
 
 # rules in order to correctly take into account the .hpp files
 $(BUILDDIR)/%.o: override CPPFLAGS += -MT $@ -MMD -MP -MF $(@:.o=.d)

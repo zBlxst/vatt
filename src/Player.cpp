@@ -2,8 +2,20 @@
 
 #include "Player.hpp"
 
+std::vector<filesystem_path> Player::texture_paths;
+
+void Player::loadAssets() {
+  texture_paths.clear();
+
+  texture_paths.push_back("assets/player-1.png");
+  texture_paths.push_back("assets/player-2.png");
+  texture_paths.push_back("assets/player-3.png");
+  texture_paths.push_back("assets/player-4.png");
+  texture_paths.push_back("assets/player-5.png");
+}
+
 Player::Player(double x, double y, double width, double height,
-               GameManager &board, std::vector<filesystem_path> &texture_paths)
+               GameManager &board)
     : RectangleEntity(texture_paths, x, y, width, height),
       m_base_height(height), m_speed_y(0), m_board(board) {}
 
@@ -40,23 +52,20 @@ void Player::fall(double new_y) {
     return;
   }
 
-  std::vector<filesystem_path> player_textures;
-  player_textures.push_back("assets/player.png");
-  Player test(getX(), new_y, getWidth(), getHeight(), m_board, player_textures);
+  double old_y = getY();
+  setY(new_y);
 
-  if (m_board.isCollidingPlatform(test, &platform)) {
-    if (platform.getY() <= getY()) {
+  if (m_board.isCollidingPlatform(*this, &platform)) {
+    if (platform.getY() <= old_y) {
       // Below the platform, cannot go through it.
-      test.putJustBelow(platform);
-    } else if (platform.getY() >= getY()) {
+      putJustBelow(platform);
+    } else if (platform.getY() >= old_y) {
       // The player is on a platform again
-      test.putJustAbove(platform);
+      putJustAbove(platform);
     }
     stopJump();
     m_speed_y = 0;
   }
-
-  setY(test.getY());
 }
 
 bool Player::tick(double elapsed) {
@@ -70,6 +79,12 @@ bool Player::tick(double elapsed) {
   m_speed_y += acceleration * elapsed;
 
   fall(getY() + m_speed_y * elapsed);
+
+  m_tick_count++;
+  if (m_tick_count % ANIMATION_FRAMES_DURATION == 0) {
+    m_tick_count = 0;
+    m_graphic_component.nextSprite();
+  }
 
   return getY() <= GameManager::TOTAL_VERTICAL_DIV;
 }

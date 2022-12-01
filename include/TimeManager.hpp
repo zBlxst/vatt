@@ -13,7 +13,6 @@ class TimePoint {
   friend class TimeManager;
 
 private:
-  friend double operator-(const TimePoint &lhs, const TimePoint &rhs);
   TimeManager *m_parent;
   std::chrono::system_clock::time_point m_time;
   TimePoint(TimeManager *parent,
@@ -32,6 +31,24 @@ public:
    * point and the clock's epoch (typically Thu Jan 1 00:00:00 1970).
    */
   unsigned int time_since_epoch() const;
+
+  /**
+   * Return the time elapsed (in seconds) between the two time points.
+   * The two time points must have been initialized by the same
+   * time manager.
+   * The time elapsed takes into account the speed of the time manager.
+   */
+  double operator-(const TimePoint &rhs) const;
+  /**
+   * Return a new time point that is 'time' seconds ahead of
+   * the current time point.
+   */
+  const TimePoint operator+(double time) const;
+  /**
+   * Adds in-place the given duration (in seconds) to this
+   * time point.
+   */
+  TimePoint &operator+=(double time);
 };
 
 /**

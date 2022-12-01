@@ -33,9 +33,16 @@ public:
 
 private:
   /**
+   * The max tick rate. This affects both the update rate and the frame rate.
+   */
+  const static unsigned int MAX_TICK_RATE = 60;
+  constexpr static double TICK_INTERVAL = 1.0 / MAX_TICK_RATE;
+
+  TimePoint m_last_tick;
+
+  /**
    * This class contains the state of the current game.
    */
-  unsigned long m_current_frame;
   class GameState {
     friend class GameManager;
 
@@ -44,7 +51,6 @@ private:
               unsigned int num_player = 1);
 
     unsigned int m_seed;
-    TimePoint m_last_update;
     double m_score = 0;
     bool m_alive = false;
     bool m_running = false;
@@ -94,12 +100,13 @@ private:
   bool update(double elapsed);
 
   /**
-   * Do routine stuff.
+   * Do routine stuff if appropriate.
    * The routine stuff includes:
    * - updating the game, if a game is running
    * - rendering the game, if a window is attached
    */
   void tick();
+
   /**
    * This method is responsible to run tick repeatedly until
    * the game is quitted.
@@ -188,6 +195,8 @@ public:
    * Load the assets (e.g. the font).
    * This static method should be called once and for all at the beginning of
    * the program.
+   * If a GameManager is created before this method is called, the behaviour is
+   * unspecified.
    */
   static void loadAssets();
 

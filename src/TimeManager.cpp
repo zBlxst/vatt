@@ -2,8 +2,15 @@
 #include <chrono>
 #include <stdexcept>
 
-TimePoint::TimePoint(TimeManager *parent,
-                     const std::chrono::system_clock::time_point &time)
+typedef std::chrono::system_clock __clock;
+const auto __clock_period = __clock::period::den;
+typedef std::chrono::duration<int64_t, __clock::period> __duration;
+
+__duration durationFromDoubleSeconds(double seconds) {
+  return __duration((int)(seconds * __clock_period));
+}
+
+TimePoint::TimePoint(TimeManager *parent, const __clock::time_point &time)
     : m_parent(parent), m_time(time) {}
 
 TimePoint::TimePoint() : m_parent(NULL) {}
@@ -29,23 +36,26 @@ TimeManager::TimeManager(double speed) : m_scale(speed) {
 }
 
 const TimePoint TimeManager::getCurrentTime() {
-  return TimePoint(this, std::chrono::system_clock::now());
+  return TimePoint(this, __clock::now());
 }
 
-/**
- * Return the elapsed time between the two TimePoints
- * (in seconds, double precision).
- * The time points must have been initialized by the same
- * TimeManager instance.
- * The returned value already takes into account the speed of the TimeManager.
- */
-double operator-(const TimePoint &lhs, const TimePoint &rhs) {
-  if (lhs.m_parent == NULL || rhs.m_parent == NULL) {
+double TimePoint::operator-(const TimePoint &rhs) const {
+  if (m_parent == NULL || rhs.m_parent == NULL) {
     throw_uninitialized();
   }
-  if (lhs.m_parent != rhs.m_parent) {
+  if (m_parent != rhs.m_parent) {
     throw std::logic_error("Incomparables time points");
   }
-  const std::chrono::duration<double> duration = lhs.m_time - rhs.m_time;
-  return lhs.m_parent->m_scale * duration.count();
+
+  const __duration duration = m_time - rhs.m_time;
+  return m_parent->m_scale * (double)duration.count() / (double)__clock_period;
+}
+
+const TimePoint TimePoint::operator+(double time) const {
+  return TimePoint(m_parent, m_time + durationFromDoubleSeconds(time));
+}
+
+TimePoint &TimePoint::operator+=(double time) {
+  this->m_time += durationFromDoubleSeconds(time);
+  return *this;
 }

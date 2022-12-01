@@ -39,7 +39,7 @@ public:
    */
   GraphicComponent(std::vector<filesystem_path> &);
 
-  // tells the graphicComponent to change sprite
+  /// Tell the graphicComponent to change sprite
   void nextSprite();
 
   /**

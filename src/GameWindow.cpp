@@ -15,4 +15,7 @@ GameWindow::GameWindow() {
   setFramerateLimit(60);
 
   create(windowSize, "VATT", sf::Style::Close, settings);
+
+  sf::Vector2i position(screen.width * 0.05, screen.height * 0.05);
+  setPosition(position);
 }

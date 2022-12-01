@@ -20,9 +20,7 @@ void GraphicComponent::loadAssets() {
 
 void GraphicComponent::nextSprite() {
   m_current_animation_frame += 1;
-  if (m_current_animation_frame >= m_textures.size()) {
-    m_current_animation_frame = 0;
-  }
+  m_current_animation_frame %= m_textures.size();
 }
 
 const sf::Vector2d
