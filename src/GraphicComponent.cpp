@@ -5,7 +5,7 @@
 #include <filesystem>
 
 GraphicComponent::GraphicComponent(
-    std::vector<std::filesystem::path> &filesystem_path)
+    std::vector<filesystem_path> &filesystem_path)
     : m_paths(filesystem_path) {
   loadAssets();
   m_current_animation_frame = 0;

@@ -18,7 +18,7 @@ typedef sf::Vector2<double> Vector2d;
 #ifdef _WIN32
 typedef std::string filesystem_path;
 #else
-typedef std::string filesystem_path;
+typedef filesystem_path filesystem_path;
 #endif
 
 /**
@@ -37,7 +37,7 @@ public:
    * @param path The path of the texture that will appear
    * at the location of the rectangle entity to display.
    */
-  GraphicComponent(std::vector<std::filesystem::path> &);
+  GraphicComponent(std::vector<filesystem_path> &);
 
   // tells the graphicComponent to change sprite
   void nextSprite();
@@ -59,7 +59,7 @@ private:
    * coordinates from game coordinates to window coordinates.
    */
   const sf::Vector2d getScale(const sf::RenderWindow &window) const;
-  std::vector<std::filesystem::path> m_paths;
+  std::vector<filesystem_path> m_paths;
   std::vector<sf::Texture> m_textures;
 
   /// Load the texture.

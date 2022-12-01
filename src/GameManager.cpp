@@ -39,7 +39,7 @@ GameManager::GameState::GameState(GameManager &manager,
   const double player_y = 0;
 
   for (unsigned int i = 0; i < num_players; i++) {
-    std::vector<std::filesystem::path> player_textures;
+    std::vector<filesystem_path> player_textures;
     player_textures.push_back("assets/player.png");
     player_textures.push_back("assets/player-1.png");
     player_textures.push_back("assets/player-2.png");

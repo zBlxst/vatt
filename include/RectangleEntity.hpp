@@ -31,7 +31,7 @@ protected:
    * @param x,y,width,height Self-explanatory. All values must be given in game
    * unit.
    */
-  RectangleEntity(std::vector<std::filesystem::path> &texture_path, double x,
+  RectangleEntity(std::vector<filesystem_path> &texture_path, double x,
                   double y, double width, double height);
 
 public:

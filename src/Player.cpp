@@ -4,7 +4,7 @@
 
 Player::Player(double x, double y, double width, double height,
                GameManager &board,
-               std::vector<std::filesystem::path> &texture_paths)
+               std::vector<filesystem_path> &texture_paths)
     : RectangleEntity(texture_paths, x, y, width, height),
       m_base_height(height), m_speed_y(0), m_board(board) {}
 
@@ -41,7 +41,7 @@ void Player::fall(double new_y) {
     return;
   }
 
-  std::vector<std::filesystem::path> player_textures;
+  std::vector<filesystem_path> player_textures;
   player_textures.push_back("assets/player.png");
   Player test(getX(), new_y, getWidth(), getHeight(), m_board, player_textures);
 
