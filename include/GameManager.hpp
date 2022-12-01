@@ -267,7 +267,6 @@ public:
 
   /**
    * Return the last (typically the right-most) platform.
-   * Thread safe.
    */
   const Platform &getLastPlatform();
 
