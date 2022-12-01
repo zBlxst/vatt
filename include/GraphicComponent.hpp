@@ -18,7 +18,7 @@ typedef sf::Vector2<double> Vector2d;
 #ifdef _WIN32
 typedef std::string filesystem_path;
 #else
-typedef filesystem_path filesystem_path;
+typedef std::filesystem_path filesystem_path;
 #endif
 
 /**

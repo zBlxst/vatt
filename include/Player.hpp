@@ -38,7 +38,7 @@ public:
    * All values must be given in game unit.
    */
   Player(double x, double y, double width, double height, GameManager &board,
-         std::vector<std::filesystem::path> &texture_paths);
+         std::vector<filesystem_path> &texture_paths);
 
   /**
    * Initial vertical speed when initiating a jump (in vertical div per

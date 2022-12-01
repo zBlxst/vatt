@@ -4,7 +4,7 @@
 #include "GameManager.hpp"
 
 RectangleEntity::RectangleEntity(
-    std::vector<std::filesystem::path> &texture_path, double x, double y,
+    std::vector<filesystem_path> &texture_path, double x, double y,
     double width, double height)
     : m_x(x), m_y(y), m_width(width), m_height(height),
       m_graphic_component(texture_path) {}
