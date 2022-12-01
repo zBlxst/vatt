@@ -34,8 +34,8 @@ private:
   /**
    * The max tick rate. This affects both the update rate and the frame rate.
    */
-  const static unsigned int MAX_TICK_RATE = 60;
-  constexpr static double TICK_INTERVAL = 1.0 / MAX_TICK_RATE;
+  const static unsigned int TICK_RATE = 60;
+  constexpr static double TICK_INTERVAL = 1.0 / TICK_RATE;
 
   TimePoint m_last_tick;
 
