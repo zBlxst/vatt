@@ -12,7 +12,7 @@ void GraphicComponent::nextFrame() {
   }
 }
 
-sf::Texture &GraphicComponent::getTexture() {
+const sf::Texture &GraphicComponent::getTexture() {
   if (m_paths.size() == 0) {
     throw std::logic_error("No texture set.");
   }
@@ -32,8 +32,8 @@ void GraphicComponent::setTexture(const filesystem_path &path) {
 }
 
 void GraphicComponent::animate(const std::vector<filesystem_path> &paths,
-                               int framesPerTexture) {
-  if (framesPerTexture <= 0) {
+                               unsigned int framesPerTexture) {
+  if (framesPerTexture == 0) {
     throw std::logic_error("framesPerTexture must be strictly greater than 0.");
   }
 
@@ -46,10 +46,7 @@ void GraphicComponent::animate(const std::vector<filesystem_path> &paths,
   m_frame_count = 0;
 }
 
-void GraphicComponent::setAnimationFrame(int id) {
-  if (id <= 0) {
-    throw std::logic_error("id must be positive.");
-  }
+void GraphicComponent::setAnimationTexture(unsigned int id) {
   m_current_animation_frame = id % m_paths.size();
   m_frame_count = 0;
 }

@@ -114,7 +114,7 @@ void Player::collect(Coin &coin) {
 int Player::getPlayerId() const { return m_player_id; }
 
 void Player::specializeRectangleShape(sf::RectangleShape &shape) {
-  sf::Texture *texture = &m_graphic_component.getTexture();
+  const sf::Texture *texture = &m_graphic_component.getTexture();
   shape.setTexture(texture);
 }
 

@@ -6,7 +6,9 @@
 #include "objects/CircleEntity.hpp"
 
 /**
- * An entity that can be collected by the user. *
+ * An entity that can be collected by the user.
+ * This class should be inherited.
+ * The subclass should also inherit GameObject for consistency reasons.
  */
 class Collectible {
 
@@ -15,9 +17,13 @@ private:
 
 public:
   Collectible();
-  /// Whether the entity has been collected.
-
+  /**
+   * Check whether the entity has been collected.
+   */
   bool isCollected() const;
+  /**
+   * Mark the entity has being collected.
+   */
   void markCollected();
 };
 
