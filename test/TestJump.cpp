@@ -36,12 +36,15 @@ std::tuple<double, double, double> TestJump::simulateJump(GameManager &game,
   return {jumpDuration, h - initialPos, maxReachTime};
 }
 
-bool TestJump::onBeforeRun(GameWindow &window, GameManager &game) {
+bool TestJump::onBeforeRun(GameManager &game) {
   game.stopRunning();
   return true;
 }
 
-bool TestJump::_runTest(GameWindow &window, GameManager &game) {
+const double DURATION_THRESHOLD = 0.3;
+const double HEIGHT_THRESHOLD = 2;
+
+bool TestJump::_runTest(GameManager &game) {
 
   const double EXP_H_MIN = PlatformGenerator::H_MIN.requireRealValue();
   const double EXP_H_MAX = PlatformGenerator::H_MAX.requireRealValue();
@@ -80,9 +83,11 @@ bool TestJump::_runTest(GameWindow &window, GameManager &game) {
   std::cout << "Maximum reached in " << s_t_2 << " (expected: " << T_2 << ")"
             << std::endl;
 
-  return std::abs(smallDuration - SMALL_DURATION) < 0.3 &&
-         std::abs(h_min - EXP_H_MIN) < 2 && std::abs(s_t_1 - T_1) < 0.3 &&
+  return std::abs(smallDuration - SMALL_DURATION) < DURATION_THRESHOLD &&
+         std::abs(h_min - EXP_H_MIN) < HEIGHT_THRESHOLD &&
+         std::abs(s_t_1 - T_1) < DURATION_THRESHOLD &&
 
-         std::abs(longDuration - LONG_DURATION) < 0.3 &&
-         std::abs(h_max - EXP_H_MAX) < 2 && std::abs(s_t_2 - T_2) < 0.3;
+         std::abs(longDuration - LONG_DURATION) < DURATION_THRESHOLD &&
+         std::abs(h_max - EXP_H_MAX) < HEIGHT_THRESHOLD &&
+         std::abs(s_t_2 - T_2) < DURATION_THRESHOLD;
 }

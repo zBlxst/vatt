@@ -112,7 +112,7 @@ $(NAME)_test: $(OBJ) $(TESTS_OBJ)
 
 # cleans up everything nicely
 clean:
-	$(RM) $(BUILDDIR) $(NAME) $(NAME)_test save
+	$(RM) $(BUILDDIR) $(NAME) $(NAME).exe $(NAME)_test $(NAME)_test.exe save
 
 # formats the code
 fmt:

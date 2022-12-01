@@ -51,6 +51,8 @@ int main()
   GameManager board(session);
   board.attachWindow(window);
   board.launchManager();
+  board.detachWindow();
+  window.close();
   return 0;
 #endif
 }

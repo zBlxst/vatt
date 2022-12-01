@@ -436,12 +436,6 @@ public:
       }
     }
     sort(copy.begin(), copy.end());
-#ifdef _DEBUG
-    if (copy.size() == 0) {
-      std::cout << "Warning: " << *this << " has no positive roots."
-                << std::endl;
-    }
-#endif
     return copy;
   }
 };

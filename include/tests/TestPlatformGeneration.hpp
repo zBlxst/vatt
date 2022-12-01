@@ -10,10 +10,10 @@
  * A test to check that the platform are generated properly,
  * and the physical model is consistent with the actual results.
  *
- * This test makes play an AI until it loses or the score limit is reached
- * (-1 means no score limit).
+ * This test makes play an AI until it loses or the time limit is reached
+ * (-1 means no time limit).
  * The test succeeds if the AI does not lose.
- * If no score limit is set, the test cannot succeed and must be stopped
+ * If no time limit is set, the test cannot succeed and must be stopped
  * manually (with Ctrl + C).
  *
  * @see platform_generation.pdf
@@ -24,8 +24,7 @@ public:
   TestPlatformGeneration();
 
 protected:
-  bool _runTest(GameWindow &window, GameManager &game,
-                const int &score_limit) override;
+  bool _runTest(GameManager &game, const int &time_limit) override;
 };
 
 #endif

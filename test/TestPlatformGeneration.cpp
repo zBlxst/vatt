@@ -7,8 +7,8 @@
 
 TestPlatformGeneration::TestPlatformGeneration() : Test("PlatformGeneration") {}
 
-bool TestPlatformGeneration::_runTest(GameWindow &window, GameManager &game,
-                                      const int &score_limit) {
+bool TestPlatformGeneration::_runTest(GameManager &game,
+                                      const int &time_limit) {
 
   Player &player = game.getPlayer(0);
   Platform platform = Platform::dummyPlatform();
@@ -22,7 +22,8 @@ bool TestPlatformGeneration::_runTest(GameWindow &window, GameManager &game,
 
   game.startGame();
 
-  while (game.isAlive() && (score_limit < 0 || game.getScore() < score_limit)) {
+  while (game.isAlive() &&
+         (time_limit < 0 || game.getElapsedTime() < time_limit)) {
 
     if (game.isOnAPlatform(player, &platform)) {
       if (!was_on_a_platform) {

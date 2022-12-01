@@ -47,6 +47,7 @@ private:
     double m_score = 0;
     bool m_alive = false;
     bool m_running = false;
+    bool m_tick_pending = false;
 #ifdef _TEST
     bool m_player_running = true;
 #endif
@@ -60,31 +61,17 @@ private:
     std::default_random_engine m_random_generator;
     std::uniform_real_distribution<> m_real_distrib;
 
-    GameState &operator=(GameState &&state) {
-      m_seed = state.m_seed;
-      m_last_update = state.m_last_update;
-      m_score = state.m_score;
-      m_alive = state.m_alive;
-      m_running = state.m_running;
-      m_time = state.m_time;
-#ifdef _TEST
-      m_player_running = state.m_player_running;
-#endif
-      m_players = std::move(state.m_players);
-      m_platforms = std::move(state.m_platforms);
-      m_coins = std::move(state.m_coins);
-      m_random_generator = state.m_random_generator;
-      m_real_distrib = state.m_real_distrib;
-      return *this;
-    }
+    GameState &operator=(GameState &&state);
   };
 
   bool m_launched = false;
 
+  std::mutex m_mutex;
+
   Session &m_session;
+  MapGenerator m_map_generator;
   GameState m_state;
   GameMenu m_menu;
-  MapGenerator m_map_generator;
   TimeManager m_time_manager;
 
   OptionalRef<sf::RenderWindow &> m_window;
@@ -165,10 +152,23 @@ private:
    * Calling this method requires that a window should be attached.
    */
   void draw();
+
+  /**
+   * Draw the game in the attached window, if any, and process input events,
+   * if input is enabled.
+   * If no window is attached, this method has no effect.
+   */
+  void render();
+
   /**
    * Indicates whether new platforms should be generated.
    */
-  bool needsNewPlatform() const;
+  bool needsNewPlatform();
+
+  /**
+   * Generate the map if needed.
+   */
+  void generateMap();
 
 public:
   /**
@@ -251,14 +251,14 @@ public:
    * @param platform If provided, and the player is on a
    * platform, the pointer will be assigned this platform.
    */
-  bool isOnAPlatform(const Player &player, Platform *platform) const;
+  bool isOnAPlatform(const Player &player, Platform *platform);
   /**
    * @brief Returns true if the player is colliding any of the platforms.
    *
    * @param platform If provided, and the player is in collision with a
    * platform, the pointer will be assigned the collided platform.
    */
-  bool isCollidingPlatform(const Player &player, Platform *platform) const;
+  bool isCollidingPlatform(const Player &player, Platform *platform);
 
   /**
    * Return a pseudo-random double value between min and max.
@@ -295,10 +295,9 @@ public:
 
   /**
    * Launch the game manager. This call BLOCKS until the manager is shut down.
+   * This method should be called in the thread that owns the attached window
+   * (preferably the main thread).
    *
-   * To make the game start automatically, call startGame before launching the
-   * manager. The game will not be updating until the manager is launched. It
-   * may be displayed manually by calling the 'render' method.
    * @throws If the game manager is already launched.
    */
   void launchManager();
@@ -313,8 +312,11 @@ public:
   /**
    * Start the game. If the game has already been started, this method has no
    * effect.
+   * The manager must be launched before the game is started.
+   *
+   * @throws If the manager is not launched.
    */
-  void startGame() noexcept;
+  void startGame();
   /**
    * Stop the game. It is then necessary to call resetGame() before
    * starting the game again.
@@ -350,11 +352,19 @@ public:
    * @param num_player The number of players in the game. Must be 1 for now.
    */
   void resetGame(unsigned int seed = 0, unsigned int num_player = 1);
+
   /**
    * Indicate whether the player is alive.
    * It is equivalent to asking whether the game is started.
    */
   bool isAlive();
+
+  /**
+   * Indicate whether the game is running.
+   * The game is running if it is started, not paused and the
+   * manager is launched.
+   */
+  bool isRunning();
 
   /**
    * Return the time manager associated to this game manager.
@@ -381,18 +391,12 @@ public:
    * menu).
    */
   void addGameOverListener(const OnGameOverListener &listener);
-  /**
-   * Draw the game in the attached window, if any, and process input events,
-   * if input is enabled.
-   * If no window is attached, this method has no effect.
-   */
-  void render();
 
   /**
    * Attach a window to the game manager.
    * The attached window will be used to display the game and to send
    * input events to the game.
-   * If a window is already attached, it is detached and replace with
+   * If a window is already attached, it is detached and replaced with
    * the new one.
    */
   void attachWindow(sf::RenderWindow &window);

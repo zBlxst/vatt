@@ -24,8 +24,8 @@ public:
   TestJump();
 
 protected:
-  bool _runTest(GameWindow &window, GameManager &game) override;
-  bool onBeforeRun(GameWindow &window, GameManager &game) override;
+  bool _runTest(GameManager &game) override;
+  bool onBeforeRun(GameManager &game) override;
 
 private:
   /**

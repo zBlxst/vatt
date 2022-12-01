@@ -41,32 +41,23 @@ protected:
    * Run the test after it has been initialized.
    * In addition to the return value, this method might
    * print debug messages.
+   * This method has to start the game if needed.
    *
-   * If detachOnDefeat() returns false or the test completes before the game
-   * stops, this method must take care to quit the game before returning.
-   *
-   * @param window The window in which the game will be displayed during the
-   * test
    * @param game  The game manager that will be used for the test
    * @param arguments The additional arguments that will be used by the test.
-   * @return true
-   * @return false
    */
-  virtual bool _runTest(GameWindow &window, GameManager &game,
-                        const Args &...arguments) = 0;
+  virtual bool _runTest(GameManager &game, const Args &...arguments) = 0;
   /**
    * Initialize the test before it is run.
    * Subclasses may override this method.
    *
-   * @param window The window in which the game will be displayed during the
-   * test
    * @param game The game manager that will be used for the test
    * @param arguments The additional arguments that will be used by the test.
    * @return true if the test is ready to be run, false to cancel the
-   * execution of the test.
+   * execution of the test. If this method returns false, it should also
+   * print a message to explain why the test cannot be run.
    */
-  virtual bool onBeforeRun(GameWindow &window, GameManager &game,
-                           const Args &...arguments) {
+  virtual bool onBeforeRun(GameManager &game, const Args &...arguments) {
     return true;
   }
   /**
@@ -75,18 +66,6 @@ protected:
    * This method may be overriden to change this behaviour.
    */
   virtual bool allowInput() const { return false; }
-  /**
-   * Indicate whether the game should be started before _runTest is called.
-   * The default implementation returns false.
-   * This method may be overriden to change this behaviour.
-   */
-  virtual bool autoStartGame() const { return false; }
-  /**
-   * Indicate whether the game manager should quit when the game
-   * stops. The default implementation returns true. This method may be
-   * overriden to change this behaviour.
-   */
-  virtual bool quitOnDefeat() const { return true; }
 
   /// The user-friendly name of the test. Used only to print debug messages.
   std::string m_name;
@@ -106,30 +85,23 @@ public:
     if (!allowInput()) {
       game.disableInput();
     }
-    if (autoStartGame()) {
-      game.startGame();
-    }
-    if (quitOnDefeat()) {
-      game.addGameOverListener(
-          [game](GameManager &manager) { game.quitGame(); });
-    }
 
-    if (!onBeforeRun(window, game, arguments...)) {
+    if (!onBeforeRun(game, arguments...)) {
       testFailed();
       return false;
     }
 
     game.attachWindow(window);
 
-    std::future<bool> result =
-        std::async([this, &window, &game, &arguments...]() {
-          usleep(100);
-          const bool result = this->_runTest(window, game, arguments...);
-          game.detachWindow();
-          return result;
-        });
+    std::future<bool> result = std::async([this, &game, &arguments...]() {
+      usleep(100);
+      const bool result = this->_runTest(game, arguments...);
+      game.quitGame();
+      return result;
+    });
 
     game.launchManager();
+    game.detachWindow();
 
     if (!result.get()) {
       testFailed();

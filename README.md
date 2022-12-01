@@ -46,7 +46,8 @@ Your collection is kept when you lose.
 
 ## Compiling the code
 
-**Dependency**: This project requires SFML.
+**Dependency**: This project requires SFML 2.5.1.
+(https://www.sfml-dev.org/license.php)
 
 The project must be compiled using `make` tool.
 
