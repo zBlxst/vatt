@@ -3,8 +3,7 @@
 #include "Player.hpp"
 
 Player::Player(double x, double y, double width, double height,
-               GameManager &board,
-               std::vector<filesystem_path> &texture_paths)
+               GameManager &board, std::vector<filesystem_path> &texture_paths)
     : RectangleEntity(texture_paths, x, y, width, height),
       m_base_height(height), m_speed_y(0), m_board(board) {}
 
