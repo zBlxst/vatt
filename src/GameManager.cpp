@@ -39,8 +39,15 @@ GameManager::GameState::GameState(GameManager &manager,
   const double player_y = 0;
 
   for (unsigned int i = 0; i < num_players; i++) {
-    m_players.push_back(
-        Player(player_x, player_y, PLAYER_WIDTH, PLAYER_HEIGHT, manager));
+    std::vector<std::filesystem::path> player_textures;
+    player_textures.push_back("assets/player.png");
+    player_textures.push_back("assets/player-1.png");
+    player_textures.push_back("assets/player-2.png");
+    player_textures.push_back("assets/player-3.png");
+    player_textures.push_back("assets/player-4.png");
+    player_textures.push_back("assets/player-5.png");
+    m_players.push_back(Player(player_x, player_y, PLAYER_WIDTH, PLAYER_HEIGHT,
+                               manager, player_textures));
   }
 
   // Start with an initial platform
@@ -126,6 +133,8 @@ bool GameManager::update(double elapsed) {
   double speed = elapsed * getGameSpeed();
 
   bool alive = true;
+
+  m_current_frame += 1;
 
   for (Platform &platform : m_state.m_platforms) {
     platform.move(-speed, 0);
@@ -240,6 +249,9 @@ void GameManager::drawAlive() {
   }
 
   for (Player &player : m_state.m_players) {
+    if (m_current_frame % 20 == 0) {
+      player.m_graphic_component.nextSprite();
+    }
     m_window->draw(player.getSprite(*m_window));
   }
 
@@ -478,6 +490,7 @@ void GameManager::launchManager() {
     throw std::logic_error("This GameManager is already launched.");
   }
   m_launched = true;
+  m_current_frame = 0;
   if (m_state.m_alive) {
     m_state.m_last_update = m_time_manager.getCurrentTime();
   }

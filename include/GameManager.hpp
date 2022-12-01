@@ -35,6 +35,7 @@ private:
   /**
    * This class contains the state of the current game.
    */
+  unsigned long m_current_frame;
   class GameState {
     friend class GameManager;
 

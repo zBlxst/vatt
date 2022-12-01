@@ -3,8 +3,9 @@
 #include "Player.hpp"
 
 Player::Player(double x, double y, double width, double height,
-               GameManager &board)
-    : RectangleEntity("assets/player.png", x, y, width, height),
+               GameManager &board,
+               std::vector<std::filesystem::path> &texture_paths)
+    : RectangleEntity(texture_paths, x, y, width, height),
       m_base_height(height), m_speed_y(0), m_board(board) {}
 
 void Player::startJump() noexcept {
@@ -40,7 +41,9 @@ void Player::fall(double new_y) {
     return;
   }
 
-  Player test(getX(), new_y, getWidth(), getHeight(), m_board);
+  std::vector<std::filesystem::path> player_textures;
+  player_textures.push_back("assets/player.png");
+  Player test(getX(), new_y, getWidth(), getHeight(), m_board, player_textures);
 
   if (m_board.isCollidingPlatform(test, &platform)) {
     if (platform.getY() <= getY()) {

@@ -4,14 +4,25 @@
 #include <SFML/Graphics.hpp>
 #include <filesystem>
 
-GraphicComponent::GraphicComponent(const filesystem_path &path) : m_path(path) {
+GraphicComponent::GraphicComponent(
+    std::vector<std::filesystem::path> &filesystem_path)
+    : m_paths(filesystem_path) {
   loadAssets();
+  m_current_animation_frame = 0;
 }
 
 void GraphicComponent::loadAssets() {
-  // for now we assume that the graphic component only has a single sprite and a
-  // single texture to load
-  m_texture.loadFromFile(m_path);
+  m_textures.resize(m_paths.size());
+  for (unsigned long i = 0; i < m_paths.size(); i++) {
+    m_textures[i].loadFromFile(m_paths[i]);
+  }
+}
+
+void GraphicComponent::nextSprite() {
+  m_current_animation_frame += 1;
+  if (m_current_animation_frame >= m_textures.size()) {
+    m_current_animation_frame = 0;
+  }
 }
 
 const sf::Vector2d
@@ -30,7 +41,7 @@ GraphicComponent::getSprite(const RectangleEntity &entity,
   const sf::Vector2d scale = getScale(window);
 
   sf::Sprite sprite;
-  sprite.setTexture(m_texture, true);
+  sprite.setTexture(m_textures[m_current_animation_frame], true);
   sprite.setPosition(entity.getX() * scale.x, entity.getY() * scale.y);
 
   sf::FloatRect size = sprite.getGlobalBounds();

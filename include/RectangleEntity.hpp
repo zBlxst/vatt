@@ -21,7 +21,6 @@ private:
   double m_y;
   double m_width;
   double m_height;
-  GraphicComponent m_graphic_component;
 
 protected:
   /**
@@ -32,10 +31,11 @@ protected:
    * @param x,y,width,height Self-explanatory. All values must be given in game
    * unit.
    */
-  RectangleEntity(const filesystem_path &texture_path, double x, double y,
-                  double width, double height);
+  RectangleEntity(std::vector<std::filesystem::path> &texture_path, double x,
+                  double y, double width, double height);
 
 public:
+  GraphicComponent m_graphic_component;
   void move(double x, double y);
 
   /**

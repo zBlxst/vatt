@@ -37,7 +37,8 @@ public:
    * Construct a new Player object. Arguments are self-explanatory.
    * All values must be given in game unit.
    */
-  Player(double x, double y, double width, double height, GameManager &board);
+  Player(double x, double y, double width, double height, GameManager &board,
+         std::vector<std::filesystem::path> &texture_paths);
 
   /**
    * Initial vertical speed when initiating a jump (in vertical div per

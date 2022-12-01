@@ -37,7 +37,10 @@ public:
    * @param path The path of the texture that will appear
    * at the location of the rectangle entity to display.
    */
-  GraphicComponent(const filesystem_path &path);
+  GraphicComponent(std::vector<std::filesystem::path> &);
+
+  // tells the graphicComponent to change sprite
+  void nextSprite();
 
   /**
    * Return the sprite that will be drawn to display
@@ -56,11 +59,15 @@ private:
    * coordinates from game coordinates to window coordinates.
    */
   const sf::Vector2d getScale(const sf::RenderWindow &window) const;
-  filesystem_path m_path;
-  sf::Texture m_texture;
+  std::vector<std::filesystem::path> m_paths;
+  std::vector<sf::Texture> m_textures;
 
   /// Load the texture.
   void loadAssets();
+
+  // enable the object to keep track of which sprite is the current one to
+  // display
+  unsigned long m_current_animation_frame;
 };
 
 #endif
