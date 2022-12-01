@@ -3,3 +3,4 @@ object/*
 .vscode/*
 vatt*
 target/*
+save/*
