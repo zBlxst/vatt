@@ -5,6 +5,7 @@
 #ifdef _DEBUG
 #include <iostream>
 #endif
+#include <iostream>
 #include <stdexcept>
 #include <time.h>
 
@@ -424,6 +425,17 @@ void GameManager::notifyKeyPressed(const sf::Keyboard::Key &key) {
   if (key == sf::Keyboard::Escape) {
     pauseOrResumeGame();
     return;
+  } else if (m_window && key == sf::Keyboard::F11) {
+    bool shouldResume = false;
+    if (isRunning()) {
+      shouldResume = true;
+      pauseGame();
+    }
+    m_window->toggleFullScreen();
+    invalidateDisplay();
+    if (shouldResume) {
+      resumeGame();
+    }
   }
   if (!isRunning()) {
     m_menu.notifyKeyPressed(key);
@@ -466,6 +478,10 @@ void GameManager::notifyEvent(const sf::Event &event) {
   case sf::Event::KeyReleased:
     notifyKeyReleased(event.key.code);
     break;
+  case sf::Event::Resized:
+    m_window->setView(
+        sf::View(sf::FloatRect(0, 0, event.size.width, event.size.height)));
+    invalidateDisplay();
   default:
     break;
   }
@@ -513,14 +529,12 @@ void GameManager::quitGame() noexcept {
   m_launched = false;
 }
 
-void GameManager::attachWindow(sf::RenderWindow &window) {
-  m_window = OptionalRef<sf::RenderWindow &>(window);
+void GameManager::attachWindow(GameWindow &window) {
+  m_window = OptionalRef<GameWindow &>(window);
   invalidateDisplay();
 }
 
-void GameManager::detachWindow() {
-  m_window = OptionalRef<sf::RenderWindow &>();
-}
+void GameManager::detachWindow() { m_window = OptionalRef<GameWindow &>(); }
 
 bool GameManager::isInputEnabled() const { return m_input_enabled; }
 

@@ -2,6 +2,7 @@
 #ifndef _GAMEMANAGER_HPP_
 #define _GAMEMANAGER_HPP_
 
+#include "GameWindow.hpp"
 #include "OptionalRef.hpp"
 #include "Session.hpp"
 #include "TimeManager.hpp"
@@ -82,7 +83,7 @@ private:
   GameMenu m_menu;
   TimeManager m_time_manager;
 
-  OptionalRef<sf::RenderWindow &> m_window;
+  OptionalRef<GameWindow &> m_window;
   bool m_close_on_quit = true;
   bool m_input_enabled = true;
 
@@ -414,7 +415,7 @@ public:
    * If a window is already attached, it is detached and replaced with
    * the new one.
    */
-  void attachWindow(sf::RenderWindow &window);
+  void attachWindow(GameWindow &window);
   /**
    * Detach the currently attached window. If no window is attached,
    * this method has no effect.

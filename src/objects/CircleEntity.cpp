@@ -60,6 +60,7 @@ const sf::CircleShape CircleEntity::getShape(const sf::RenderWindow &window) {
   const sf::Vector2d scale = getScaleVector(window);
   sf::CircleShape circle;
   circle.setRadius(m_radius);
+  circle.setScale({(float)scale.x, (float)scale.y});
   circle.setPointCount(m_point_count);
   circle.setPosition(scale.x * m_x, scale.y * m_y);
   specializeCircleShape(circle);
