@@ -410,6 +410,9 @@ void GameManager::resumeGame() noexcept {
   invalidateDisplay();
 }
 void GameManager::pauseOrResumeGame() noexcept {
+  if (!isAlive()) {
+    return;
+  }
   if (m_state.m_running) {
     pauseGame();
   } else {

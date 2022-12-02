@@ -21,6 +21,8 @@ Your collection is kept when you lose.
 
 * <img class="icon" src="doc/keys/esc.png" /> Pauses or resumes the game.
 
+* <img class="icon" src="doc/keys/f11.png" /> Toggle fullscreen mode.
+
 ### In-game
 
 * <img class="icon" src="doc/keys/space.png" style="padding: 0 1px;" /> 
@@ -103,3 +105,5 @@ The key icons used in this documentation file are taken from <a target="_blank" 
 <a target="_blank" href="https://icons8.com/icon/l7U9yG7Ne51B/z-key">Z Key</a> 
 
 <a target="_blank" href="https://icons8.com/icon/MxQ4e307CtvQ/down-arrow">Down Arrow</a>
+
+<a target="_blank" href="https://icons8.com/icon/jWOSIpuUaulH/f11-key">F11 Key</a>
