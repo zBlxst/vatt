@@ -20,9 +20,9 @@ std::tuple<double, double, double> TestJump::simulateJump(GameManager &game,
   if (!glide) {
     player.stopJump();
   }
-  while (game.isOnAPlatform(player, NULL))
+  while (game.isAlive() && game.isOnAPlatform(player, NULL))
     ;
-  while (!game.isOnAPlatform(player, NULL)) {
+  while (game.isAlive() && !game.isOnAPlatform(player, NULL)) {
     double y = player.getY();
     if (y < h) {
       h = y;
@@ -42,7 +42,7 @@ bool TestJump::onBeforeRun(GameManager &game) {
 }
 
 const double DURATION_THRESHOLD = 0.3;
-const double HEIGHT_THRESHOLD = 2;
+const double HEIGHT_THRESHOLD = 3;
 
 bool TestJump::_runTest(GameManager &game) {
 

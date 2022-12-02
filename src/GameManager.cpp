@@ -7,7 +7,6 @@
 #endif
 #include <stdexcept>
 #include <time.h>
-#include <unistd.h>
 
 sf::Font GameManager::font;
 
@@ -201,6 +200,7 @@ void GameManager::tick() {
         m_state.m_alive = false;
         onGameStop();
       }
+      invalidateDisplay();
       m_state.m_tick_pending = false;
     }
 
@@ -210,9 +210,11 @@ void GameManager::tick() {
     elapsed -= TICK_INTERVAL;
   }
 
-  // TICK_INTERVAL - elapsed is guaranteed to be positive because
-  // the while loop has complete.
-  usleep(TICK_INTERVAL - elapsed);
+  double sleep_time =
+      (TICK_INTERVAL - (m_time_manager.getCurrentTime() - m_last_tick));
+  if (sleep_time > 0) {
+    sf::sleep(sf::milliseconds((float)(5e2 * sleep_time)));
+  }
 }
 
 Player &GameManager::getPlayer(int id) { return m_state.m_players[id]; }
@@ -301,12 +303,15 @@ void GameManager::draw() {
   } else {
     drawMenu();
   }
+  m_need_redraw = false;
 }
 
 void GameManager::render() {
   if (m_window) {
-    draw();
-    m_window->display();
+    if (shouldRedraw()) {
+      draw();
+      m_window->display();
+    }
     sf::Event event;
     while (m_window && m_window->pollEvent(event)) {
       if (event.type == sf::Event::Closed) {
@@ -318,6 +323,9 @@ void GameManager::render() {
     }
   }
 }
+
+bool GameManager::shouldRedraw() { return m_need_redraw; }
+void GameManager::invalidateDisplay() { m_need_redraw = true; }
 
 double GameManager::randDouble(double min, double max) {
   if (min == max) {
@@ -379,6 +387,7 @@ void GameManager::startGame() {
   m_last_tick = m_time_manager.getCurrentTime();
   m_state.m_alive = true;
   m_state.m_running = true;
+  invalidateDisplay();
 }
 
 void GameManager::stopGame() noexcept {
@@ -397,6 +406,7 @@ void GameManager::pauseGame() noexcept {
 void GameManager::resumeGame() noexcept {
   m_last_tick = m_time_manager.getCurrentTime();
   m_state.m_running = true;
+  invalidateDisplay();
 }
 void GameManager::pauseOrResumeGame() noexcept {
   if (m_state.m_running) {
@@ -486,6 +496,7 @@ void GameManager::resetGame(unsigned int seed /*=0*/,
                             unsigned int num_players /*=1*/) {
   stopGame();
   m_state = GameState(*this, seed, num_players);
+  invalidateDisplay();
 }
 
 void GameManager::launchManager() {
@@ -504,6 +515,7 @@ void GameManager::quitGame() noexcept {
 
 void GameManager::attachWindow(sf::RenderWindow &window) {
   m_window = OptionalRef<sf::RenderWindow &>(window);
+  invalidateDisplay();
 }
 
 void GameManager::detachWindow() {

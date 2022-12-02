@@ -1,10 +1,11 @@
 #include "menu/IMenu.hpp"
+#include "GameManager.hpp"
 
 void IMenu::addItem(const std::shared_ptr<IMenuItem> &item) {
   addComponent(item);
 }
 
-IMenu::IMenu() {}
+IMenu::IMenu(GameManager &manager) : m_manager(manager) {}
 
 void IMenu::draw(sf::RenderWindow &window) {
   sf::Vector2u windowSize = window.getSize();
@@ -44,6 +45,7 @@ void IMenu::setSelection(size_type selection) {
   getItem(m_selected_index)->unselected();
   m_selected_index = selection;
   getItem(m_selected_index)->selected();
+  m_manager.invalidateDisplay();
 }
 
 void IMenu::reset() {

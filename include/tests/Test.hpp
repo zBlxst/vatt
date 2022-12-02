@@ -79,6 +79,12 @@ public:
    */
   bool runTest(GameWindow &window, const Args &...arguments) {
 
+    if (!window.isOpen()) {
+      std::cout << "Cannot run the test " << m_name
+                << " because the window was closed." << std::endl;
+      return false;
+    }
+
     Session session = Session::temp();
     GameManager game(session);
 

@@ -1,4 +1,5 @@
 #include "menu/IMenuItem.hpp"
+#include "GameManager.hpp"
 
 IMenuItem::IMenuItem(GameManager &game, const std::string &text)
     : m_text(ItemText(text)), m_game(game) {
@@ -14,7 +15,10 @@ IMenuItem::ItemText::ItemText(const std::string &text) { setString(text); }
 
 void IMenuItem::setFont(const sf::Font &font) { m_text.setFont(font); }
 const sf::Font *IMenuItem::getFont() const { return m_text.getFont(); }
-void IMenuItem::setText(const std::string &text) { m_text.setString(text); }
+void IMenuItem::setText(const std::string &text) {
+  m_text.setString(text);
+  m_game.invalidateDisplay();
+}
 const std::string IMenuItem::getText() const { return m_text.getString(); }
 void IMenuItem::draw(sf::RenderWindow &window, const sf::FloatRect &clipRect) {
   m_text.setPosition({clipRect.left, clipRect.top});
@@ -32,12 +36,14 @@ void IMenuItem::selected() {
   if (isActive()) {
     m_selected = true;
     m_text.setFillColor(m_selected_color);
+    m_game.invalidateDisplay();
   }
 }
 void IMenuItem::unselected() {
   if (isActive()) {
     m_selected = false;
     m_text.setFillColor(m_color);
+    m_game.invalidateDisplay();
   }
 }
 bool IMenuItem::raiseOnClick() {
@@ -57,11 +63,13 @@ void IMenuItem::setActive(bool active) {
   } else {
     m_text.setFillColor(m_inactive_color);
   }
+  m_game.invalidateDisplay();
 }
 
 void IMenuItem::reset() {
   unselected();
   setActive(true); // to update color
+  m_game.invalidateDisplay();
 }
 
 bool IMenuItem::onClick() {

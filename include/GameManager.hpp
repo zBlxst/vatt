@@ -32,7 +32,8 @@ public:
 
 private:
   /**
-   * The max tick rate. This affects both the update rate and the frame rate.
+   * The tick rate. This affects both the update rate and the frame rate.
+   * The actual frame rate may be lower depending on the host computer.
    */
   const static unsigned int TICK_RATE = 60;
   constexpr static double TICK_INTERVAL = 1.0 / TICK_RATE;
@@ -71,6 +72,7 @@ private:
   };
 
   bool m_launched = false;
+  bool m_need_redraw = true;
 
   std::mutex m_mutex;
 
@@ -166,6 +168,11 @@ private:
    * If no window is attached, this method has no effect.
    */
   void render();
+
+  /**
+   * Indicate whether the manager should redraw the game.
+   */
+  bool shouldRedraw();
 
   /**
    * Indicates whether new platforms should be generated.
@@ -437,6 +444,11 @@ public:
    * when the game is quitted.
    */
   void setCloseWindowOnQuit(bool closeOnQuit);
+
+  /**
+   * Tell the GameManager that it should redraw the game at next tick.
+   */
+  void invalidateDisplay();
 };
 
 #include "objects/Platform.hpp"

@@ -17,6 +17,7 @@ class IMenu : GameObject {
 
 private:
   int m_selected_index = 0;
+  GameManager &m_manager;
   /**
    * Set the selected item.
    * This method does not check whether the selected item is active.
@@ -50,7 +51,7 @@ protected:
    */
   IMenuItem *getItem(size_type index) const;
 
-  IMenu();
+  IMenu(GameManager &manager);
 
 public:
   /**
