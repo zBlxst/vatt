@@ -20,23 +20,20 @@ format:
     - echo "formatting successful!"
 
 
-before_tests:
-  needs: [compile]
-  script: 
-    - make clean
-    - make test
 
 jump_test:
-  needs: [before_tests]
+  needs: [compile]
   script:
+    - make test
     - ls
     - echo "testing jump"
     - ./vatt_test jump
     - echo "jump test successful"
     
 plat_gen_test:
-  needs: [before_tests]
+  needs: [compile]
   script: 
+    - make test
     - echo "testing platform generation"
     - timeout 30s ./vatt_test plat_gen
     - echo "platform generation test successful"
