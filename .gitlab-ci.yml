@@ -21,6 +21,7 @@ format:
 
 
 before_tests:
+  needs: [compile]
   script: 
     - make clean
     - make test
