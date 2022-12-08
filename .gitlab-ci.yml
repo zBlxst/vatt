@@ -18,3 +18,24 @@ format:
     - find . src -name "*.cpp" -exec clang-format --dry-run --Werror {} +
     - find . include -name "*.hpp" -exec clang-format --dry-run --Werror {} +
     - echo "formatting successful!"
+
+
+before_tests:
+  script: 
+    - make clean
+    - make test
+
+jump_test:
+  needs: [before_tests]
+  script:
+    - echo "testing jump"
+    - ./vatt_test jump
+    - echo "jump test successful"
+    
+plat_gen_test:
+  needs: [before_tests]
+  script: 
+    - echo "testing platform generation"
+    - timeout 30s ./vatt_test plat_gen
+    - echo "platform generation test successful"
+
