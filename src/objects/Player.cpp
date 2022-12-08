@@ -40,7 +40,7 @@ void Player::fall(double new_y) {
 
   if (m_board.isOnAPlatform(*this, &platform) && m_speed_y > 0) {
     if (m_rolling && !m_bent_down) {
-      setHeight(m_base_height / 2);
+      setHeight(m_base_height * BENT_HEIGHT_FACTOR);
       putJustAbove(platform);
       m_bent_down = true;
       updateTexture();

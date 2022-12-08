@@ -67,9 +67,15 @@ public:
   static double constexpr BASE_GLIDE_POWER =
       0.9 * GameManager::GRAVITY_ACCELERATION;
   /**
-   * @brief Maximum gliding duration (in seconds).
+   * Maximum gliding duration (in seconds).
    */
   static double constexpr MAX_GLIDE_DURATION = 1.5;
+
+  /**
+   * Factor by which the height of the player is to be multiplied when they
+   * are bent.
+   */
+  static double constexpr BENT_HEIGHT_FACTOR = 0.75;
   /**
    * Get the id of the player.
    */
