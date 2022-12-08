@@ -5,7 +5,7 @@ before_script:
   - apt install build-essential libsfml-dev clang-format -y
 
 compile:
-  needs: [format]
+  needs:
   script:
     - echo "compiling code ..."
     - make CXXFLAGS=-Werror
@@ -29,6 +29,7 @@ before_tests:
 jump_test:
   needs: [before_tests]
   script:
+    - ls
     - echo "testing jump"
     - ./vatt_test jump
     - echo "jump test successful"
