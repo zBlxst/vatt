@@ -62,7 +62,7 @@ public:
   /**
    * Glide power, in vertical div per second square.
    * This is the initial acceleration due to gliding.
-   * @see platform_generation.pdf for more explanation
+   * @see game_mechanics.pdf for more explanation
    */
   static double constexpr BASE_GLIDE_POWER =
       0.9 * GameManager::GRAVITY_ACCELERATION;
@@ -131,7 +131,7 @@ public:
    * Updates the player depending on the elapsed time (since last update).
    *
    * @note For further information about the physics of the game
-   * please read platform_generation.pdf.
+   * please read game_mechanics.pdf.
    *
    * @param elapsed In seconds.
    * @return false If the player has fallen out the game (true otherwise)

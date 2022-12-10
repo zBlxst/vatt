@@ -28,10 +28,11 @@ public:
   template <int, int> friend class Quantity;
   friend class Scalar;
 
-  explicit Quantity(const std::complex<double> val) : m_value(val){};
-  explicit Quantity(double val) : m_value(std::complex<double>(val, 0)){};
+  Quantity() : m_value(0, 0) {}
+  explicit Quantity(const std::complex<double> &val) : m_value(val) {}
+  explicit Quantity(double val) : m_value(val, 0) {}
   Quantity(const Quantity<LengthDim, TimeDim> &other)
-      : m_value(other.m_value){};
+      : m_value(other.m_value) {}
 
   /**
    * Get the raw value of this quantity.
@@ -255,6 +256,22 @@ public:
    * Compute the principal value of the arc cosine of this scalar value.
    */
   const Scalar acos() const { return Scalar(std::acos(m_value)); }
+
+  /**
+   * Raise this scalar to the power of 'power' and return the result.
+   * This instance is untouched.
+   * The implementation uses std::pow.
+   */
+  const Scalar pow(double power) const {
+    return Scalar(std::pow(m_value, power));
+  }
+
+  const Scalar operator+(const Scalar &rhs) const {
+    return Scalar(Quantity::operator+(rhs));
+  }
+  const Scalar operator-(const Scalar &rhs) const {
+    return Scalar(Quantity::operator-(rhs));
+  }
 
   const Scalar operator+(const double &rhs) const {
     return Scalar(m_value + rhs);

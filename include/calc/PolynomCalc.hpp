@@ -78,6 +78,18 @@ public:
   operator-(const Quantity<Ly, Ty> &rhs) const {
     return Polynomial<0, Lx, Tx, Ly, Ty>(-rhs);
   }
+
+  template <int D>
+  const Polynomial<D, Lx, Tx, Ly, Ty>
+  operator+(const Polynomial<D, Lx, Tx, Ly, Ty> &rhs) const {
+    return rhs;
+  }
+
+  template <int D>
+  const Polynomial<D, Lx, Tx, Ly, Ty>
+  operator-(const Polynomial<D, Lx, Tx, Ly, Ty> &rhs) const {
+    return rhs;
+  }
 };
 
 /**
@@ -92,7 +104,7 @@ public:
  */
 template <int D, int Lx, int Tx, int Ly, int Ty>
 class Polynomial
-    : flatten<const Quantity<Ly - D * Lx, Ty - D * Tx>,
+    : flatten<Quantity<Ly - D * Lx, Ty - D * Tx>,
               typename Polynomial<D - 1, Lx, Tx, Ly, Ty>::type>::type {
 
   friend class Polynomial<D + 1, Lx, Tx, Ly, Ty>;
@@ -100,8 +112,8 @@ class Polynomial
 private:
   /// The polynomial of degree D-1
   using inferior = Polynomial<D - 1, Lx, Tx, Ly, Ty>;
-  using flat = flatten<const Quantity<Ly - D * Lx, Ty - D * Tx>,
-                       typename inferior::type>;
+  using flat =
+      flatten<Quantity<Ly - D * Lx, Ty - D * Tx>, typename inferior::type>;
   /**
    * The tuple type this polynomial extends.
    * This should exactly match the inherited type.
@@ -175,6 +187,7 @@ private:
 
 public:
   using type::tuple; // Inherit constructors
+
   /**
    * Construct a new polynomial with the specified coefficients.
    * The first coefficient is the highest-degree one.
@@ -293,6 +306,13 @@ public:
    */
   const Quantity<Ly, Ty> eval(const Quantity<Lx, Tx> &point) const {
     return __eval_impl<D>(point);
+  }
+
+  /**
+   * Shortcut for eval(Quantity).
+   */
+  const Quantity<Ly, Ty> operator()(const Quantity<Lx, Tx> &point) const {
+    return eval(point);
   }
   /**
    * Get the derivative of this polynomial.

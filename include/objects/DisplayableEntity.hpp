@@ -15,13 +15,13 @@ class DisplayableEntity : public GameObject {
 protected:
   DisplayableEntity();
 
+public:
   /**
    * Returns a vector to scale the entity.
    * The vector contains the factors to convert from game units to screen units.
    */
   const sf::Vector2d getScaleVector(const sf::RenderWindow &window) const;
 
-public:
   /**
    * Draw this entity in 'window'.
    * This method must be overriden.

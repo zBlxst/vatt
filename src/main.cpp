@@ -19,6 +19,8 @@ int main()
   GameManager::loadAssets();
   GameWindow window;
 
+  JumpTrajectory t(false, Time(0), Length(0), Length(0), Time(0), Time(0));
+
 #ifdef _TEST
   bool test_run = false;
   bool test_success = true;

@@ -12,11 +12,23 @@
  * @tparam a The type of the elements that the tuple stores. Empty list is
  * supported.
  */
+template <typename... a> class tuple;
+
+template <> class tuple<> : public std::tuple<> {
+private:
+  using parent = typename std::tuple<>;
+
+public:
+  tuple() = default;
+  tuple(const std::tuple<> &tpl) : parent(tpl) {}
+};
+
 template <typename... a> class tuple : public std::tuple<a...> {
 private:
   using parent = typename std::tuple<a...>;
 
 public:
+  tuple() = default;
   tuple(const std::tuple<a...> &tpl) : parent(tpl) {}
   tuple(const a &...values) : parent(values...) {}
 };

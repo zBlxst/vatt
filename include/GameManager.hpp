@@ -6,12 +6,12 @@
 #include "OptionalRef.hpp"
 #include "Session.hpp"
 #include "TimeManager.hpp"
+#include "components/SpeedModel.hpp"
 #include "generators/MapGenerator.hpp"
 #include "menu/GameMenu.hpp"
 #include "objects/Coin.hpp"
 #include <SFML/Graphics.hpp>
 #include <functional>
-#include <mutex>
 #include <random>
 #include <vector>
 
@@ -22,14 +22,37 @@ class Platform;
  * A wrapper for the game.
  *
  * Note on coordinates:
- * The size of the game is independent of the size of the display screen.
+ * The size of the game is independent from the size of the display screen.
  * All physical objects should use coordinates in game unit.
  * The conversion to screen unit should be done at display time only.
+ *
+ * The coordinate system is in rectilinear (horizontal) translation at speed
+ * getGameSpeed() in relation to any coordinate system that is fixed in the
+ * terrestrial reference frame.
  */
 class GameManager {
 public:
   typedef std::function<void(GameManager &)> OnGameQuitListener;
   typedef std::function<void(GameManager &)> OnGameOverListener;
+  typedef std::function<void(GameManager &)> OnTickListener;
+  typedef std::function<void(GameManager &)> OnManagerLaunchedListener;
+
+  /**
+   * Screen-independent width of the game.
+   */
+  static const int TOTAL_HORIZONTAL_DIV = 1800;
+  /**
+   * Screen-independent height of the game.
+   */
+  static const int TOTAL_VERTICAL_DIV = 1000;
+
+  static double constexpr PLAYER_WIDTH = TOTAL_HORIZONTAL_DIV / 30.0;
+  static double constexpr PLAYER_HEIGHT = TOTAL_VERTICAL_DIV / 11.45;
+
+  /**
+   * Unit: vertical div per second^2
+   */
+  static double constexpr GRAVITY_ACCELERATION = TOTAL_VERTICAL_DIV / 2.0;
 
 private:
   /**
@@ -62,7 +85,6 @@ private:
     long double m_time = 0;
 
     std::vector<Player> m_players;
-    /// Should be protected with m_plat_mutex.
     std::vector<Platform> m_platforms;
     std::vector<Coin> m_coins;
 
@@ -75,9 +97,8 @@ private:
   bool m_launched = false;
   bool m_need_redraw = true;
 
-  std::mutex m_mutex;
-
   Session &m_session;
+  HorizontalSpeedModel m_speed_model;
   MapGenerator m_map_generator;
   GameState m_state;
   GameMenu m_menu;
@@ -89,6 +110,8 @@ private:
 
   std::vector<OnGameQuitListener> m_game_quit_listeners;
   std::vector<OnGameOverListener> m_game_over_listeners;
+  std::vector<OnTickListener> m_tick_listeners;
+  std::vector<OnManagerLaunchedListener> m_manager_launched_listener;
 
   static sf::Font font;
 
@@ -108,6 +131,12 @@ private:
    * - rendering the game, if a window is attached
    */
   void tick();
+
+  /**
+   * Called after the game has been updated.
+   * Responsible for calling listeners.
+   */
+  void onTick();
 
   /**
    * This method is responsible to run tick repeatedly until
@@ -208,27 +237,24 @@ public:
   static void loadAssets();
 
   /**
-   * Screen-independent width of the game.
-   */
-  static const int TOTAL_HORIZONTAL_DIV = 1800;
-  /**
-   * Screen-independent height of the game.
-   */
-  static const int TOTAL_VERTICAL_DIV = 1000;
-
-  static double constexpr PLAYER_WIDTH = TOTAL_HORIZONTAL_DIV / 30.0;
-  static double constexpr PLAYER_HEIGHT = TOTAL_VERTICAL_DIV / 11.45;
-
-  /**
-   * Unit: vertical div per second^2
-   */
-  static double constexpr GRAVITY_ACCELERATION = TOTAL_VERTICAL_DIV / 2.0;
-
-  /**
    * Returns the current horizontal speed of the game, in
    * horizontal-div-per-second.
    */
   double getGameSpeed() const;
+
+  /**
+   * Convert an abscissa x from the global Cartesian
+   * coordinate system to the game coordinate system.
+   *
+   * Note: the game coordinate system is in rectilinear (horizontal) translation
+   * at speed v_x(iota) = getGameSpeed() in relation to the global (fixed)
+   * coordinate system.
+   *
+   * @see game_mechanics.pdf
+   */
+  double getLocalX(const Length &x) const;
+
+  const ISpeedModel &getGameSpeedModel() const;
 
 #ifdef _TEST
   /**
@@ -265,17 +291,21 @@ public:
   /**
    * @brief Returns true if the player is lying on a platform,
    * false if they are falling or in the air.
-   * @param platform If provided, and the player is on a
-   * platform, the pointer will be assigned this platform.
+   * @param platform If the player is on a
+   * platform, the OptionalRef will contain the platform the player is lying on.
+   * Else, the OptionalRef is left with its initial value.
    */
-  bool isOnAPlatform(const Player &player, Platform *platform);
+  bool isOnAPlatform(const Player &player,
+                     OptionalRef<const Platform &> &platform);
   /**
    * @brief Returns true if the player is colliding any of the platforms.
    *
-   * @param platform If provided, and the player is in collision with a
-   * platform, the pointer will be assigned the collided platform.
+   * @param platform If the player is in collision with a
+   * platform, the OptionalRef will contain the collided platform.
+   * Else, the OptionalRef is left with its initial value.
    */
-  bool isCollidingPlatform(const Player &player, Platform *platform);
+  bool isCollidingPlatform(const Player &player,
+                           OptionalRef<const Platform &> &platform);
 
   /**
    * Return a pseudo-random double value between min and max.
@@ -286,28 +316,24 @@ public:
    * Return the last (typically the right-most) platform.
    */
   const Platform &getLastPlatform();
+  /**
+   * Get the trajectory that a player is expected to follow when going
+   * from the penultimate platform to the last one.
+   * getLastPlatform must have been called at least once before this method
+   * may be called.
+   */
+  const JumpTrajectory &getLastJumpTrajectory();
 
-#ifdef _TEST
-  /**
-   * Add a platform to the game.
-   * @param platform The platform to add
-   * @param should_jump Indicate whether the player should jump to reach this
-   * platform
-   * @param t_0 If the player should jump, indicate the time the player should
-   * glide for
-   * @param T_p Indicate the time after which the player should land on this
-   * platform from the moment they leaves the previous platform.
-   */
-  void addPlatform(Platform &platform, bool should_jump, double t_0,
-                   double T_p);
-#else
   /**
    * Add a platform to the game.
    * @param platform The platform to add
    */
-  void addPlatform(Platform &platform);
-#endif
-  void addCoin(Coin &coin);
+  void addPlatform(const Platform &platform,
+                   const JumpTrajectory &jumpTrajectory);
+  /**
+   * Add a coin to the game.
+   */
+  void addCoin(const Coin &coin);
 
   /**
    * Launch the game manager. This call BLOCKS until the manager is shut down.
@@ -407,6 +433,20 @@ public:
    * menu).
    */
   void addGameOverListener(const OnGameOverListener &listener);
+
+  /**
+   * Register a listener to be invoked when the manager is launched.
+   */
+  void addManagerLaunchedListener(const OnManagerLaunchedListener &listener);
+
+  /**
+   * Register a listener to be invoked every tick.
+   * The listeners are called only if a game is running.
+   *
+   * Note: the listener should execute fast because no more tick
+   * can be run before all the listeners have returned.
+   */
+  void addTickListener(const OnTickListener &listener);
 
   /**
    * Attach a window to the game manager.

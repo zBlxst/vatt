@@ -1,79 +1,69 @@
 // -*- lsst-c++ -*-
 
 #include "tests/TestPlatformGeneration.hpp"
-#include "TimeManager.hpp"
 #include "objects/Player.hpp"
 #include <iostream>
 
 TestPlatformGeneration::TestPlatformGeneration() : Test("PlatformGeneration") {}
 
-bool TestPlatformGeneration::_runTest(GameManager &game,
-                                      const int &time_limit) {
+void TestPlatformGeneration::detailFailure() const {
+  std::cout << "-- SIMULATION FAILED AFTER UNEXPECTED EVENT --" << std::endl
+            << (m_expected_trajectory->shouldJump() ? "Should have jumped"
+                                                    : "Should have fallen")
+            << std::endl
+            << "Expected gliding time "
+            << m_expected_trajectory->getExpectedGlidingTime() << std::endl
+            << "Expected landing time "
+            << m_expected_trajectory->getExpectedLandingTime() << std::endl;
+}
+
+bool TestPlatformGeneration::onTick(GameManager &game, const int &time_limit) {
+
+  m_successful = false;
+  if (!game.isAlive()) {
+    detailFailure();
+    return false;
+  }
 
   Player &player = game.getPlayer(0);
-  Platform platform = Platform::dummyPlatform();
+  OptionalRef<const Platform &> platform;
 
-  bool was_on_a_platform = true;
+  if (game.isOnAPlatform(player, platform)) {
+    // On a platform:
+    // Store the expected trajectory when the player will leave the platform
+    // Jump if needed, or do nothing
 
-  TimePoint jump_start = game.getTimeManager().getCurrentTime();
-  TimePoint leave_platform_time = game.getTimeManager().getCurrentTime();
+    m_expected_trajectory = platform->getJumpTrajectory();
 
-  double expected_landing_time;
-
-  game.startGame();
-
-  while (game.isAlive() &&
-         (time_limit < 0 || game.getElapsedTime() < time_limit)) {
-
-    if (game.isOnAPlatform(player, &platform)) {
-      if (!was_on_a_platform) {
-        const double landingTime =
-            game.getTimeManager().getCurrentTime() - leave_platform_time;
-        if (std::abs(landingTime - expected_landing_time) > 0.1) {
-          std::cout << "Landing on the platform " << platform._test_id
-                    << " in T_p=" << landingTime << "s (should have been "
-                    << expected_landing_time << "s)" << std::endl;
-        }
-        const double x_p = player.getX() - platform.getX();
-        if (std::abs(x_p) > 5) {
-          std::cout << "Landing on the platform " << platform._test_id
-                    << " at: X=" << x_p << " (should have been around 0)"
-                    << std::endl;
-        }
-      }
-      was_on_a_platform = true;
-      if (platform._test_should_jump &&
-          platform.getRight() <= player.getRight()) {
-        jump_start = game.getTimeManager().getCurrentTime();
+    bool should_jump = m_expected_trajectory->shouldJump();
+    if (should_jump) {
+      const double iota = game.getElapsedTime();
+      const double T_init =
+          m_expected_trajectory->getBeginningOfEvent().requireRealValue();
+      if (iota >= T_init) {
         player.startJump();
       }
-    } else {
-      if (was_on_a_platform) {
-        leave_platform_time = game.getTimeManager().getCurrentTime();
-        expected_landing_time = platform._test_exp_landing_time;
-      }
-      was_on_a_platform = false;
-      if (platform._test_should_jump &&
-          game.getTimeManager().getCurrentTime() - jump_start >=
-              platform._test_exp_gliding_time) {
-        player.stopJump();
-      }
+    }
+
+  } else if (m_expected_trajectory->shouldJump()) {
+    // Not on a platform
+    // Check if the player should stop gliding now
+    // Or do nothing
+
+    const double iota = game.getElapsedTime();
+    const Time T_init = m_expected_trajectory->getBeginningOfEvent();
+    const Time t_0 = m_expected_trajectory->getExpectedGlidingTime();
+
+    if (iota >= (T_init + t_0).requireRealValue()) {
+      player.stopJump();
     }
   }
 
-  bool alive = game.isAlive();
+  m_successful = time_limit > 0 && game.getElapsedTime() > time_limit;
+  return !m_successful;
+}
 
-  if (!alive) {
-    std::cout << "-- SIMULATION FAILED AFTER UNEXPECTED EVENT --" << std::endl
-              << "Last platform: " << platform._test_id << std::endl
-              << (platform._test_should_jump ? "Should have jumped"
-                                             : "Should have fallen")
-              << std::endl
-              << "Expected gliding time " << platform._test_exp_gliding_time
-              << std::endl
-              << "Expected landing time " << platform._test_exp_landing_time
-              << std::endl;
-  }
-
-  return alive;
+bool TestPlatformGeneration::wasSuccessfull(GameManager &game,
+                                            const int &time_limit) {
+  return m_successful;
 }

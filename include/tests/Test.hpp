@@ -5,7 +5,6 @@
 
 #include "GameWindow.hpp"
 #include "Session.hpp"
-#include <future>
 #include <unistd.h>
 
 #ifndef _TEST
@@ -38,28 +37,40 @@ private:
 
 protected:
   /**
-   * Run the test after it has been initialized.
-   * In addition to the return value, this method might
-   * print debug messages.
-   * This method has to start the game if needed.
+   * This method is called after every tick.
    *
-   * @param game  The game manager that will be used for the test
-   * @param arguments The additional arguments that will be used by the test.
+   * @param game  The game manager that is used for the test
+   * @param arguments The additional arguments that are used by the test.
+   *
+   * @return true to continue the test, false to stop it (no matter whether
+   * the test has succeeded or not).
    */
-  virtual bool _runTest(GameManager &game, const Args &...arguments) = 0;
+  virtual bool onTick(GameManager &game, const Args &...arguments) = 0;
   /**
-   * Initialize the test before it is run.
+   * Initialize the test before it is run. The base method only starts the game.
    * Subclasses may override this method.
+   * If this method is overriden, the overriding method is responsible for
+   * starting the game if needed.
    *
-   * @param game The game manager that will be used for the test
+   * @param game The game manager that will be used for the test. The manager is
+   * already launched.
    * @param arguments The additional arguments that will be used by the test.
    * @return true if the test is ready to be run, false to cancel the
    * execution of the test. If this method returns false, it should also
    * print a message to explain why the test cannot be run.
    */
   virtual bool onBeforeRun(GameManager &game, const Args &...arguments) {
+    game.startGame();
     return true;
   }
+  /**
+   * Indicate whether the test completed successfully.
+   * If onBeforeRun has returned false, this method should return false as well.
+   *
+   * @param game  The game manager that is used for the test
+   * @param arguments The additional arguments that are used by the test.
+   */
+  virtual bool wasSuccessfull(GameManager &game, const Args &...arguments) = 0;
   /**
    * Indicate whether the window should accept user input during the test.
    * The default implementation returns false.
@@ -80,7 +91,7 @@ public:
   bool runTest(GameWindow &window, const Args &...arguments) {
 
     if (!window.isOpen()) {
-      std::cout << "Cannot run the test " << m_name
+      std::cout << "Giving up running the test " << m_name
                 << " because the window was closed." << std::endl;
       return false;
     }
@@ -92,29 +103,28 @@ public:
       game.disableInput();
     }
 
-    if (!onBeforeRun(game, arguments...)) {
-      testFailed();
-      return false;
-    }
-
     game.attachWindow(window);
 
-    std::future<bool> result = std::async([this, &game, &arguments...]() {
-      usleep(100);
-      const bool result = this->_runTest(game, arguments...);
-      game.quitGame();
-      return result;
+    game.addManagerLaunchedListener([this, arguments...](GameManager &game) {
+      if (!this->onBeforeRun(game, arguments...)) {
+        game.quitGame();
+      }
+    });
+    game.addTickListener([this, arguments...](GameManager &game) {
+      if (!this->onTick(game, arguments...)) {
+        game.quitGame();
+      }
     });
 
     game.launchManager();
     game.detachWindow();
 
-    if (!result.get()) {
-      testFailed();
-      return false;
-    } else {
+    if (wasSuccessfull(game, arguments...)) {
       testSucceeded();
       return true;
+    } else {
+      testFailed();
+      return false;
     }
   }
 };

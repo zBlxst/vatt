@@ -24,8 +24,8 @@ void Player::startJump() noexcept {
   if (m_rolling) {
     return;
   }
-
-  if (m_board.isOnAPlatform(*this, NULL)) {
+  OptionalRef<const Platform &> _;
+  if (m_board.isOnAPlatform(*this, _)) {
     m_gliding = BASE_GLIDE_POWER;
     m_speed_y = -BASE_JUMP_SPEED;
   }
@@ -36,17 +36,16 @@ void Player::stopJump() noexcept { m_gliding = 0; }
 
 void Player::fall(double new_y) {
 
-  Platform platform = Platform::dummyPlatform();
-
-  if (m_board.isOnAPlatform(*this, &platform) && m_speed_y > 0) {
+  OptionalRef<const Platform &> platform;
+  if (m_board.isOnAPlatform(*this, platform) && m_speed_y > 0) {
     if (m_rolling && !m_bent_down) {
       setHeight(m_base_height * BENT_HEIGHT_FACTOR);
-      putJustAbove(platform);
+      putJustAbove(*platform);
       m_bent_down = true;
       updateTexture();
     } else if (!m_rolling && m_bent_down) {
       setHeight(m_base_height);
-      putJustAbove(platform);
+      putJustAbove(*platform);
       m_bent_down = false;
       updateTexture();
     }
@@ -65,13 +64,13 @@ void Player::fall(double new_y) {
   double old_y = getY();
   setY(new_y);
 
-  if (m_board.isCollidingPlatform(*this, &platform)) {
-    if (platform.getY() <= old_y) {
+  if (m_board.isCollidingPlatform(*this, platform)) {
+    if (platform->getY() <= old_y) {
       // Below the platform, cannot go through it.
-      putJustBelow(platform);
-    } else if (platform.getY() >= old_y) {
+      putJustBelow(*platform);
+    } else if (platform->getY() >= old_y) {
       // The player is on a platform again
-      putJustAbove(platform);
+      putJustAbove(*platform);
       m_is_on_a_platform = true;
       updateTexture();
     }

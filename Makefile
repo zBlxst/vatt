@@ -25,10 +25,12 @@ override SRC :=	\
 		\
 		src/components/Component.cpp\
 		src/components/GraphicComponent.cpp \
+		src/components/SpeedModel.cpp \
 		\
 		src/generators/PlatformGenerator.cpp \
 		src/generators/CoinGenerator.cpp \
 		src/generators/MapGenerator.cpp \
+		src/generators/JumpTrajectory.cpp \
 		\
 		src/Collectible.cpp \
 		src/Transform.cpp \

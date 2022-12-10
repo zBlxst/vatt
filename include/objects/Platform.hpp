@@ -2,10 +2,12 @@
 #ifndef PLATFORM_INCLUDED
 #define PLATFORM_INCLUDED
 
+#include "generators/JumpTrajectory.hpp"
 #include "objects/Coin.hpp"
 #include "objects/PlaneEntity.hpp"
-
 #include "objects/RectangleEntity.hpp"
+#include <optional>
+
 class GameManager;
 
 /**
@@ -14,34 +16,48 @@ class GameManager;
  */
 class Platform : public PlaneEntity {
 
+private:
+  std::optional<JumpTrajectory> m_jump_trajectory;
+  Length m_actual_X_p;
+
 protected:
   virtual void specializeConvexShape(sf::ConvexShape &shape) override;
 
 public:
   /**
-   * Construct a new platform. Arguments are self-explanatory.
-   * All values must be given in game unit.
+   * Construct a new platform.
+   *
+   * @param actual_X_p The position of the platform in the global (fixed)
+   * coordinate system.
+   * @param x,y,width Arguments are self-explanatory. All values must be given
+   * in game unit.
    */
-  Platform(double x, double y, double width);
+  Platform(const Length &actual_X_p, double x, double y, double width);
 
   /**
-   * Creates a dummy platform.
-   * Useful to initialize a valid pointer to a platform.
-   * A dummy platform is not intended to be added to the GameManager.
+   * Set the jump trajectory that a player is expected to follow
+   * when going from this platform to the next one.
    */
-  static Platform dummyPlatform();
-
-#ifdef _TEST
-  /// The id of the platform (for debug purposes)
-  unsigned int _test_id;
-  /// Indicates whether the player should jump at the right of the platform.
-  bool _test_should_jump;
-  /// The time the player is expected to glide for to land on the next platform.
-  double _test_exp_gliding_time;
-  /// The time the player is expected to stay in the air before landing on the
-  /// next platform.
-  double _test_exp_landing_time;
-#endif
+  void setJumpTrajectory(const JumpTrajectory &jumpTrajectory);
+  /**
+   * Indicate whether a jump trajectory has been associated with
+   * this platform. A platform should always have an associated jump
+   * trajectory, unless it is the right-most platform of the game.
+   */
+  bool hasJumpTrajectory() const;
+  /**
+   * Get the trajectory that a player is expected to follow when
+   * going from this platform to the next one.
+   *
+   * @throw If there is no such trajectory available (this should
+   * happen only if the platform is the right-most platform of the game).
+   * @see hasJumpTrajectory
+   */
+  const JumpTrajectory &getJumpTrajectory() const;
+  /**
+   * Get the X position of the platform in the global (fixed) coordinate system.
+   */
+  const Length &getActualX() const;
 };
 
 #endif
