@@ -85,7 +85,7 @@ For further information about what these tests do, check the documentation in `i
 ## Documentation
 
 Most methods are documented in the code (in the header files).
-Additionnaly, a PDF named "platform_generation.pdf" is available in the directory `doc` and
+Additionnaly, a PDF named "game_mechanics.pdf" is available in the directory `doc` and
 explains the physics of the game and the platform generation method.
 
 ## Credits
