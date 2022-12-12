@@ -27,8 +27,6 @@ GameManager::GameState::GameState(GameManager &manager,
     throw std::logic_error("GameManager: Multiplayer not yet implemented");
   }
 
-  m_time = 250;
-
   if (seed == 0) {
     seed = manager.getTimeManager().getCurrentTime().time_since_epoch();
     m_random_generator.seed(seed);
