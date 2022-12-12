@@ -70,9 +70,13 @@ The name of the tests to execute must be given in the command line. If there are
 
 It is possible to give an argument to a test by using the `=` char.
 
+The `--fast` argument may be added to run the test as fast as possible. This will cause the
+program to ignore delays between ticks without altering the virtual (in-game) tick interval.
+
 Examples:
 * `./vatt_test test1 test2`
 * `./vatt_test test_name=argument`
+* `./vatt_test test_name --fast`
 
 Currently, the tests implemented are `jump` (no argument expected) and `plat_gen` (optional argument: the maximum time of the simulation)
 

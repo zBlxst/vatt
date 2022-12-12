@@ -46,9 +46,7 @@ public:
    * the double data type, and return this value.
    * @throw If the quantity has a non-real value.
    */
-  double requireRealValue() const {
-    return (double)requireLongRealValue();
-  }
+  double requireRealValue() const { return (double)requireLongRealValue(); }
   /**
    * Assume that the quantity has a real value, and return this value.
    * @throw If the quantity has a non-real value.
@@ -60,7 +58,7 @@ public:
     }
     return m_value.real();
   }
-  
+
   /**
    * Return true if and only if this quantity is null.
    */
@@ -320,22 +318,26 @@ typedef Quantity<1, -1> Speed;
 typedef Quantity<1, -2> Acceleration;
 
 template <int L, int T>
-const Quantity<L, T> operator*(const std::complex<typename Quantity<L, T>::dtype> &lhs,
-                               const Quantity<L, T> &rhs) {
+const Quantity<L, T>
+operator*(const std::complex<typename Quantity<L, T>::dtype> &lhs,
+          const Quantity<L, T> &rhs) {
   return Quantity<L, T>(lhs * rhs.getValue());
 }
 template <int L, int T>
-const Quantity<-L, -T> operator/(const std::complex<typename Quantity<L, T>::dtype> &lhs,
-                                 const Quantity<L, T> &rhs) {
+const Quantity<-L, -T>
+operator/(const std::complex<typename Quantity<L, T>::dtype> &lhs,
+          const Quantity<L, T> &rhs) {
   return Quantity<-L, -T>(lhs / rhs.getValue());
 }
 
 template <int L, int T>
-const Quantity<L, T> operator*(typename Quantity<L, T>::dtype lhs, const Quantity<L, T> &rhs) {
+const Quantity<L, T> operator*(typename Quantity<L, T>::dtype lhs,
+                               const Quantity<L, T> &rhs) {
   return Quantity<L, T>(lhs * rhs.getValue());
 }
 template <int L, int T>
-const Quantity<-L, -T> operator/(typename Quantity<L, T>::dtype lhs, const Quantity<L, T> &rhs)
+const Quantity<-L, -T> operator/(typename Quantity<L, T>::dtype lhs,
+                                 const Quantity<L, T> &rhs)
 
 {
   return Quantity<-L, -T>(lhs / rhs.getValue());

@@ -27,16 +27,19 @@ int main()
 
   CommandLineParser parser;
   parser.parse(argc, argv);
+  bool fast_mode = parser.isSet("--fast");
+
   if (parser.isSet("jump")) {
     test_run = true;
     TestJump test;
-    test_success = test.runTest(window) && test_success;
+    test_success = test.runTest(window, fast_mode) && test_success;
   }
   if (parser.isSet("plat_gen")) {
     test_run = true;
     TestPlatformGeneration test;
     test_success =
-        test.runTest(window, parser.optValue("plat_gen", -1)) && test_success;
+        test.runTest(window, fast_mode, parser.optValue("plat_gen", -1)) &&
+        test_success;
   }
 
   if (!test_run) {

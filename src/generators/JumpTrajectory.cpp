@@ -165,7 +165,7 @@ const Length JumpTrajectory::getX(const ISpeedModel &speedModel,
   return speedModel.getX(m_x_0, m_T_init, t);
 }
 const long double JumpTrajectory::getX(const ISpeedModel &speedModel,
-                                  double t) const {
+                                       double t) const {
   return getX(speedModel, Time(t)).requireLongRealValue();
 }
 

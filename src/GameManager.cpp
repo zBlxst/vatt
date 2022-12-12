@@ -45,7 +45,11 @@ GameManager::GameState::GameState(GameManager &manager,
   }
 
   // Start with an initial platform
-  Platform plat(Length(manager.getGameSpeedModel().getX(Time(manager.getElapsedTime())).requireLongRealValue()-m_players[0].getX()), 0, height * 0.7, width / 3.0);
+  Platform plat(Length(manager.getGameSpeedModel()
+                           .getX(Time(manager.getElapsedTime()))
+                           .requireLongRealValue() -
+                       m_players[0].getX()),
+                0, height * 0.7, width / 3.0);
   m_players[0].putJustAbove(plat);
   m_platforms.push_back(plat);
 
@@ -185,8 +189,18 @@ bool GameManager::update(double elapsed) {
 
 void GameManager::tick() {
 
+#ifdef _TEST
+  double elapsed;
+  if (m_fast_mode) {
+    elapsed = TICK_INTERVAL;
+  } else {
+    TimePoint current = m_time_manager.getCurrentTime();
+    elapsed = current - m_last_tick;
+  }
+#else
   TimePoint current = m_time_manager.getCurrentTime();
   double elapsed = current - m_last_tick;
+#endif
 
   while (elapsed >= TICK_INTERVAL) {
     // Running a tick (or multiple ticks if some ticks have been missed)
@@ -209,11 +223,17 @@ void GameManager::tick() {
     elapsed -= TICK_INTERVAL;
   }
 
-  double sleep_time =
-      (TICK_INTERVAL - (m_time_manager.getCurrentTime() - m_last_tick));
-  if (sleep_time > 0) {
-    sf::sleep(sf::milliseconds((float)(5e2 * sleep_time)));
+#ifdef _TEST
+  if (!m_fast_mode) {
+#endif
+    double sleep_time =
+        (TICK_INTERVAL - (m_time_manager.getCurrentTime() - m_last_tick));
+    if (sleep_time > 0) {
+      sf::sleep(sf::milliseconds((float)(5e2 * sleep_time)));
+    }
+#ifdef _TEST
   }
+#endif
 }
 
 void GameManager::onTick() {
@@ -507,6 +527,7 @@ void GameManager::addManagerLaunchedListener(
 
 #ifdef _TEST
 void GameManager::stopRunning() { m_state.m_player_running = false; }
+void GameManager::runInFastMode() { m_fast_mode = true; };
 #endif
 
 void GameManager::resetGame(unsigned int seed /*=0*/,

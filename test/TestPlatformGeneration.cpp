@@ -11,8 +11,7 @@ void TestPlatformGeneration::detailFailure(GameManager &game) const {
             << (m_expected_trajectory->shouldJump() ? "Should have jumped"
                                                     : "Should have fallen")
             << std::endl
-            << "Score: " << game.getScore()
-            << std::endl
+            << "Score: " << game.getScore() << std::endl
             << "Expected gliding time "
             << m_expected_trajectory->getExpectedGlidingTime() << std::endl
             << "Expected landing time "

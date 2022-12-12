@@ -86,9 +86,11 @@ public:
   /**
    * @brief Run the test in the given window, with the given arguments (if any).
    *
+   * @param window
+   * @param fast true if the test should be run in fast mode
    * @return true if the test is successful, false otherwise.
    */
-  bool runTest(GameWindow &window, const Args &...arguments) {
+  bool runTest(GameWindow &window, bool fast, const Args &...arguments) {
 
     if (!window.isOpen()) {
       std::cout << "Giving up running the test " << m_name
@@ -98,6 +100,9 @@ public:
 
     Session session = Session::temp();
     GameManager game(session);
+    if (fast) {
+      game.runInFastMode();
+    }
 
     if (!allowInput()) {
       game.disableInput();

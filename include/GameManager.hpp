@@ -96,6 +96,9 @@ private:
 
   bool m_launched = false;
   bool m_need_redraw = true;
+#ifdef _TEST
+  bool m_fast_mode = false;
+#endif
 
   Session &m_session;
   HorizontalSpeedModel m_speed_model;
@@ -263,6 +266,12 @@ public:
    * Used only by tests.
    */
   void stopRunning();
+
+  /**
+   * Make the GameManager not wait between ticks.
+   * This does not affect the virtual in-game time between ticks.
+   */
+  void runInFastMode();
 #endif
   /**
    * Get the score of the player. The score should be a function of the time
