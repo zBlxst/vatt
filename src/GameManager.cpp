@@ -45,11 +45,7 @@ GameManager::GameState::GameState(GameManager &manager,
   }
 
   // Start with an initial platform
-  Platform plat(Length(manager.getGameSpeedModel()
-                           .getX(Time(manager.getElapsedTime()))
-                           .requireLongRealValue() -
-                       m_players[0].getX()),
-                0, height * 0.7, width / 3.0);
+  Platform plat(Length(-m_players[0].getX()), 0, height * 0.7, width / 3.0);
   m_players[0].putJustAbove(plat);
   m_platforms.push_back(plat);
 
@@ -76,7 +72,7 @@ GameManager::GameState &GameManager::GameState::operator=(GameState &&state) {
 GameManager::GameManager(Session &session, unsigned int seed /* = 0 */,
                          unsigned int num_players /*= 1*/)
     : m_session(session),
-      m_speed_model(Speed(TOTAL_HORIZONTAL_DIV / 10.0), 7.0, 0.38),
+      m_speed_model(Speed(TOTAL_HORIZONTAL_DIV / 10.0), 7.0, 0.5),
       m_map_generator(*this), m_state(*this, seed, num_players),
       m_menu(GameMenu(*this, font)) {
   m_last_tick = m_time_manager.getCurrentTime();
