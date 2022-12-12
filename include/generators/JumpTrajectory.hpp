@@ -261,7 +261,7 @@ public:
    * The same as getX(const ISpeedModel&, const Time&), but with the
    * built-in double number type.
    */
-  const double getX(const ISpeedModel &speedModel, double t) const;
+  const long double getX(const ISpeedModel &speedModel, double t) const;
 
   void setExpectedLandingTime(const Time &T_p);
 };

@@ -22,7 +22,7 @@ PlatformGenerator::randQuantity(const Quantity<L, T> &min,
 void PlatformGenerator::fixCollisions(JumpTrajectory &jumpTrajectory) const {
 
   const ISpeedModel &speedModel = m_board.getGameSpeedModel();
-  const Time epsilon = Time(5e-2);
+  const Time epsilon = Time(5e-1);
 
   const Length w = Length(GameManager::PLAYER_WIDTH);
 
@@ -32,9 +32,7 @@ void PlatformGenerator::fixCollisions(JumpTrajectory &jumpTrajectory) const {
   const Time T_init = jumpTrajectory.getBeginningOfEvent();
   const Time t_x = speedModel.getTime(X_p - w) - T_init;
 
-  const Length y = jumpTrajectory.getTargetY();
-
-  if (t_x <= t_c && y <= jumpTrajectory.getY(t_x)) {
+  if (t_x <= t_c + epsilon) {
     const Time T_p2 =
         speedModel.getTime(jumpTrajectory.getX(speedModel, t_c) + w) - T_init +
         epsilon;

@@ -21,38 +21,50 @@ class Scalar;
  * @tparam TimeDim
  */
 template <int LengthDim, int TimeDim> class Quantity {
+public:
+  using dtype = long double;
+
 private:
-  std::complex<double> m_value;
+  std::complex<dtype> m_value;
 
 public:
   template <int, int> friend class Quantity;
   friend class Scalar;
 
   Quantity() : m_value(0, 0) {}
-  explicit Quantity(const std::complex<double> &val) : m_value(val) {}
-  explicit Quantity(double val) : m_value(val, 0) {}
+  explicit Quantity(const std::complex<dtype> &val) : m_value(val) {}
+  explicit Quantity(dtype val) : m_value(val, 0) {}
   Quantity(const Quantity<LengthDim, TimeDim> &other)
       : m_value(other.m_value) {}
 
   /**
    * Get the raw value of this quantity.
    */
-  const std::complex<double> getValue() const { return m_value; }
+  const std::complex<dtype> getValue() const { return m_value; }
+  /**
+   * Assume that the quantity has a real value that can be represented by
+   * the double data type, and return this value.
+   * @throw If the quantity has a non-real value.
+   */
+  double requireRealValue() const {
+    return (double)requireLongRealValue();
+  }
   /**
    * Assume that the quantity has a real value, and return this value.
    * @throw If the quantity has a non-real value.
    */
-  double requireRealValue() const {
+  long double requireLongRealValue() const {
     if (m_value.imag() != 0) {
       throw std::logic_error("Quantity: Called requireRealValue but the object "
                              "contains a non-real value!");
     }
     return m_value.real();
   }
+  
   /**
    * Return true if and only if this quantity is null.
    */
-  bool isNull() const { return m_value == 0.0; }
+  bool isNull() const { return m_value == 0.0l; }
   /**
    * Return true if and only if this quantity is real and positive or null.
    */
@@ -65,7 +77,7 @@ public:
    * Return the raw norm (aka the absolute value) of this quantity.
    * This method discards the dimension.
    */
-  double norm() const {
+  dtype norm() const {
     return std::sqrt(std::pow(m_value.real(), 2) + std::pow(m_value.imag(), 2));
   }
   /**
@@ -220,18 +232,18 @@ public:
   }
 
   const Quantity<LengthDim, TimeDim>
-  operator*(const std::complex<double> &rhs) const {
+  operator*(const std::complex<dtype> &rhs) const {
     return Quantity<LengthDim, TimeDim>(m_value * rhs);
   }
   const Quantity<LengthDim, TimeDim>
-  operator/(const std::complex<double> rhs) const {
+  operator/(const std::complex<dtype> rhs) const {
     return Quantity<LengthDim, TimeDim>(m_value / rhs);
   }
 
-  const Quantity<LengthDim, TimeDim> operator*(double rhs) const {
+  const Quantity<LengthDim, TimeDim> operator*(dtype rhs) const {
     return Quantity<LengthDim, TimeDim>(m_value * rhs);
   }
-  const Quantity<LengthDim, TimeDim> operator/(double rhs) const {
+  const Quantity<LengthDim, TimeDim> operator/(dtype rhs) const {
     return Quantity<LengthDim, TimeDim>(m_value / rhs);
   }
 };
@@ -239,13 +251,13 @@ public:
 /**
  * Convenience type for scalar quantities.
  * If a scalar value is only intended to multiply a Quantity,
- * the base types double and std::complex<double> may be used instead.
+ * the base types dtype and std::complex<dtype> may be used instead.
  */
 class Scalar : public Quantity<0, 0> {
 public:
-  Scalar(int value) : Quantity((double)value){};
-  Scalar(double value) : Quantity(value){};
-  Scalar(const std::complex<double> value) : Quantity(value){};
+  Scalar(int value) : Quantity((dtype)value){};
+  Scalar(dtype value) : Quantity(value){};
+  Scalar(const std::complex<dtype> value) : Quantity(value){};
   Scalar(const Quantity<0, 0> value) : Quantity(value){};
 
   /**
@@ -262,7 +274,7 @@ public:
    * This instance is untouched.
    * The implementation uses std::pow.
    */
-  const Scalar pow(double power) const {
+  const Scalar pow(dtype power) const {
     return Scalar(std::pow(m_value, power));
   }
 
@@ -273,17 +285,17 @@ public:
     return Scalar(Quantity::operator-(rhs));
   }
 
-  const Scalar operator+(const double &rhs) const {
+  const Scalar operator+(const dtype &rhs) const {
     return Scalar(m_value + rhs);
   }
-  const Scalar operator-(const double &rhs) const {
+  const Scalar operator-(const dtype &rhs) const {
     return Scalar(m_value - rhs);
   }
 
-  const Scalar operator+(const std::complex<double> &rhs) const {
+  const Scalar operator+(const std::complex<dtype> &rhs) const {
     return Scalar(m_value + rhs);
   }
-  const Scalar operator-(const std::complex<double> &rhs) const {
+  const Scalar operator-(const std::complex<dtype> &rhs) const {
     return Scalar(m_value - rhs);
   }
 };
@@ -308,22 +320,22 @@ typedef Quantity<1, -1> Speed;
 typedef Quantity<1, -2> Acceleration;
 
 template <int L, int T>
-const Quantity<L, T> operator*(const std::complex<double> &lhs,
+const Quantity<L, T> operator*(const std::complex<typename Quantity<L, T>::dtype> &lhs,
                                const Quantity<L, T> &rhs) {
   return Quantity<L, T>(lhs * rhs.getValue());
 }
 template <int L, int T>
-const Quantity<-L, -T> operator/(const std::complex<double> &lhs,
+const Quantity<-L, -T> operator/(const std::complex<typename Quantity<L, T>::dtype> &lhs,
                                  const Quantity<L, T> &rhs) {
   return Quantity<-L, -T>(lhs / rhs.getValue());
 }
 
 template <int L, int T>
-const Quantity<L, T> operator*(double lhs, const Quantity<L, T> &rhs) {
+const Quantity<L, T> operator*(typename Quantity<L, T>::dtype lhs, const Quantity<L, T> &rhs) {
   return Quantity<L, T>(lhs * rhs.getValue());
 }
 template <int L, int T>
-const Quantity<-L, -T> operator/(double lhs, const Quantity<L, T> &rhs)
+const Quantity<-L, -T> operator/(typename Quantity<L, T>::dtype lhs, const Quantity<L, T> &rhs)
 
 {
   return Quantity<-L, -T>(lhs / rhs.getValue());
@@ -332,7 +344,7 @@ const Quantity<-L, -T> operator/(double lhs, const Quantity<L, T> &rhs)
 #ifdef _DEBUG
 template <int L, int T>
 std::ostream &operator<<(std::ostream &os, const Quantity<L, T> &rhs) {
-  const std::complex<double> value = rhs.getValue();
+  const std::complex<typename Quantity<L, T>::dtype> value = rhs.getValue();
   os << "(" << value.real() << " + " << value.imag() << "i)";
   return os;
 }

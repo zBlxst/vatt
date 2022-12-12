@@ -35,7 +35,7 @@ private:
   /**
    * Print verbose information when the player dies (this should not happen).
    */
-  void detailFailure() const;
+  void detailFailure(GameManager &game) const;
   /**
    * When the jump of the fall is complete, check that the player has hit the
    * platform at the expected location, and show a debug message otherwise.

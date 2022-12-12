@@ -6,10 +6,12 @@
 
 TestPlatformGeneration::TestPlatformGeneration() : Test("PlatformGeneration") {}
 
-void TestPlatformGeneration::detailFailure() const {
+void TestPlatformGeneration::detailFailure(GameManager &game) const {
   std::cout << "-- SIMULATION FAILED AFTER UNEXPECTED EVENT --" << std::endl
             << (m_expected_trajectory->shouldJump() ? "Should have jumped"
                                                     : "Should have fallen")
+            << std::endl
+            << "Score: " << game.getScore()
             << std::endl
             << "Expected gliding time "
             << m_expected_trajectory->getExpectedGlidingTime() << std::endl
@@ -21,7 +23,7 @@ bool TestPlatformGeneration::onTick(GameManager &game, const int &time_limit) {
 
   m_successful = false;
   if (!game.isAlive()) {
-    detailFailure();
+    detailFailure(game);
     return false;
   }
 
