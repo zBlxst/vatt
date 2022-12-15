@@ -290,27 +290,31 @@ void GameManager::drawAlive() {
   text.setFont(GameManager::font);
   text.setString("Score: " + std::to_string((int)getScore()));
   text.setFillColor(sf::Color::White);
-  text.setPosition({20, 20});
   text.setCharacterSize(24);
   text.setStyle(sf::Text::Bold);
+  text.setPosition({(float)((m_window->getSize().x - text.getGlobalBounds().width - 24)), 20});
   m_window->draw(text);
 
-  text.setFont(GameManager::font);
-  text.setString("Best Score: " +
-                 std::to_string((int)getSession().getBestScore()));
-  text.setFillColor(sf::Color::White);
-  text.setPosition({20, 44});
-  text.setCharacterSize(24);
-  text.setStyle(sf::Text::Bold);
-  m_window->draw(text);
+  if (!isInReplayMode()) {
+    text.setFont(GameManager::font);
+    text.setString("Best Score: " +
+                  std::to_string((int)getSession().getBestScore()));
+    text.setFillColor(sf::Color::White);
+    text.setCharacterSize(24);
+    text.setStyle(sf::Text::Bold);
+    text.setPosition({(float)((m_window->getSize().x - text.getLocalBounds().width - 24)), 44});
+    m_window->draw(text);
 
-  text.setFont(GameManager::font);
-  text.setString("Coins: " + std::to_string((int)getSession().getCoins()));
-  text.setFillColor(sf::Color::White);
-  text.setPosition({20, 68});
-  text.setCharacterSize(24);
-  text.setStyle(sf::Text::Bold);
-  m_window->draw(text);
+    text.setFont(GameManager::font);
+    text.setString("Coins: " + std::to_string((int)getSession().getCoins()));
+    text.setFillColor(sf::Color::White);
+    text.setCharacterSize(24);
+    text.setStyle(sf::Text::Bold);
+    text.setPosition({(float)((m_window->getSize().x - text.getGlobalBounds().width - 24)), 68});
+    m_window->draw(text);
+
+  }
+
 }
 void GameManager::drawMenu() { m_menu.draw(*m_window); }
 void GameManager::draw() {

@@ -59,8 +59,9 @@ public:
    * update the best score if the new score is higher.
    */
   void updateBestScore(long score);
+
   /**
-   * Increase the collected coins counter by 1.
+   * Increase the collected coins counter by amount.
    */
   void addCoin(long amount);
 
