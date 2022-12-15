@@ -10,10 +10,11 @@ __duration durationFromDoubleSeconds(double seconds) {
   return __duration((int)(seconds * __clock_period));
 }
 
-TimePoint::TimePoint(TimeManager *parent, const __clock::time_point &time)
+TimePoint::TimePoint(OptionalRef<TimeManager &> &parent,
+                     const __clock::time_point &time)
     : m_parent(parent), m_time(time) {}
 
-TimePoint::TimePoint() : m_parent(NULL) {}
+TimePoint::TimePoint() {}
 
 void throw_uninitialized() {
   throw std::logic_error(
@@ -36,7 +37,8 @@ TimeManager::TimeManager(double speed) : m_scale(speed) {
 }
 
 const TimePoint TimeManager::getCurrentTime() {
-  return TimePoint(this, __clock::now());
+  OptionalRef<TimeManager &> parent(*this);
+  return TimePoint(parent, __clock::now());
 }
 
 double TimePoint::operator-(const TimePoint &rhs) const {
@@ -52,7 +54,8 @@ double TimePoint::operator-(const TimePoint &rhs) const {
 }
 
 const TimePoint TimePoint::operator+(double time) const {
-  return TimePoint(m_parent, m_time + durationFromDoubleSeconds(time));
+  OptionalRef<TimeManager &> parent(m_parent);
+  return TimePoint(parent, m_time + durationFromDoubleSeconds(time));
 }
 
 TimePoint &TimePoint::operator+=(double time) {

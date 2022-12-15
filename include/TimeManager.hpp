@@ -1,6 +1,7 @@
 #ifndef _TIME_MANAGER_HPP_
 #define _TIME_MANAGER_HPP_
 
+#include "OptionalRef.hpp"
 #include <chrono>
 
 class TimeManager;
@@ -13,9 +14,9 @@ class TimePoint {
   friend class TimeManager;
 
 private:
-  TimeManager *m_parent;
+  OptionalRef<TimeManager &> m_parent;
   std::chrono::system_clock::time_point m_time;
-  TimePoint(TimeManager *parent,
+  TimePoint(OptionalRef<TimeManager &> &parent,
             const std::chrono::system_clock::time_point &time);
 
 public:
