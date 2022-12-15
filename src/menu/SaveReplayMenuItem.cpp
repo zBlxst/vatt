@@ -6,7 +6,8 @@ SaveReplayMenuItem::SaveReplayMenuItem(GameManager &game, const sf::Font &font)
 
 void SaveReplayMenuItem::reset() {
   IMenuItem::reset();
-  setActive(!m_game.isAlive() && m_game.getScore() > 0 && !m_game.isInReplayMode());
+  setActive(!m_game.isAlive() && m_game.getScore() > 0 &&
+            !m_game.isInReplayMode());
 }
 
 bool SaveReplayMenuItem::onClick() {

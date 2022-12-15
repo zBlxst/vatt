@@ -1,7 +1,8 @@
 #include "menu/WatchReplayMenuItem.hpp"
 #include "GameManager.hpp"
 
-WatchReplayMenuItem::WatchReplayMenuItem(GameManager &game, const sf::Font &font)
+WatchReplayMenuItem::WatchReplayMenuItem(GameManager &game,
+                                         const sf::Font &font)
     : IMenuItem(game, "WATCH REPLAY", font) {}
 
 void WatchReplayMenuItem::reset() {
