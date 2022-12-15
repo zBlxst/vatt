@@ -15,7 +15,7 @@ With 10 coins you can save the replay of your last game, to watch it multiple ti
 You lose when you fall out of the world.
 Your collection is kept when you lose.
 
-<img src="doc/screenshot_palying.png" style="max-height:10em;" />
+<img src="doc/screenshot_playing.png" style="max-height:10em;" />
 
 
 ## Commands
