@@ -21,7 +21,7 @@ Your collection is kept when you lose.
 
 * <img class="icon" src="doc/keys/esc.png" /> Pauses or resumes the game.
 
-* <img class="icon" src="doc/keys/f11.png" /> Toggle fullscreen mode.
+* <img class="icon" src="doc/keys/f11.png" /> Toggle fullscreen mode. Additionally, the player can resize the window (when not in fullscreen mode) using the mouse.
 
 ### In-game
 
@@ -73,10 +73,16 @@ It is possible to give an argument to a test by using the `=` char.
 The `--fast` argument may be added to run the test as fast as possible. This will cause the
 program to ignore delays between ticks without altering the virtual (in-game) tick interval.
 
+The `--no-window` argument may be added to run the test without opening a window. It is useful
+to run the tests in a CLI.
+
+The order of the arguments is indifferent.
+
 Examples:
 * `./vatt_test test1 test2`
 * `./vatt_test test_name=argument`
 * `./vatt_test test_name --fast`
+* `./vatt_test test_name --no-window --fast`
 
 Currently, the tests implemented are `jump` (no argument expected) and `plat_gen` (optional argument: the maximum time of the simulation)
 
