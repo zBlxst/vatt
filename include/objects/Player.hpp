@@ -64,8 +64,7 @@ public:
    * This is the initial acceleration due to gliding.
    * @see game_mechanics.pdf for more explanation
    */
-  static double constexpr BASE_GLIDE_POWER =
-      0.9 * GameManager::GRAVITY_ACCELERATION;
+  static double constexpr BASE_GLIDE_POWER = GameManager::GRAVITY_ACCELERATION;
   /**
    * Maximum gliding duration (in seconds).
    */

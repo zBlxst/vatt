@@ -52,7 +52,7 @@ public:
   /**
    * Unit: vertical div per second^2
    */
-  static double constexpr GRAVITY_ACCELERATION = TOTAL_VERTICAL_DIV / 2.0;
+  static double constexpr GRAVITY_ACCELERATION = TOTAL_VERTICAL_DIV / 1.7;
 
 private:
   /**
