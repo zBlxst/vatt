@@ -18,7 +18,6 @@ protected:
 
 public:
   static double constexpr COIN_RADIUS = 10.0;
-  static double constexpr COIN_SPAWN_HEIGHT = 45.0;
 
   Coin(double x, double y);
 };

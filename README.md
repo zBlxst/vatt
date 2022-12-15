@@ -10,11 +10,12 @@ img.icon{
 VATT is a 2D click-and-run game.
 You must go from platform to platform by jumping.
 You can collect coins while playing.
+With 10 coins you can save the replay of your last game, to watch it multiple time.
 
 You lose when you fall out of the world.
 Your collection is kept when you lose.
 
-<img src="doc/screenshot.png" style="max-height:10em;" />
+<img src="doc/screenshot_palying.png" style="max-height:10em;" />
 
 
 ## Commands
@@ -44,7 +45,8 @@ Your collection is kept when you lose.
 * <img class="icon" src="doc/keys/s.png" /> or <img class="icon" src="doc/keys/down.png" /> 
   Select the next menu item.
 
-<br/>
+<img src="doc/screenshot_menu.png" style="max-height:10em;" />
+
 
 ## Compiling the code
 
