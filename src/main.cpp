@@ -17,7 +17,6 @@ int main()
 #endif
 {
   GameManager::loadAssets();
-  GameWindow window;
 
   JumpTrajectory t(false, Time(0), Length(0), Length(0), Time(0), Time(0));
 
@@ -27,18 +26,26 @@ int main()
 
   CommandLineParser parser;
   parser.parse(argc, argv);
+
   bool fast_mode = parser.isSet("--fast");
+  bool no_window = parser.isSet("--no-window");
+
+  GameWindow window(!no_window);
+  OptionalRef<GameWindow &> opt_window;
+  if (!no_window) {
+    opt_window = OptionalRef<GameWindow &>(window);
+  }
 
   if (parser.isSet("jump")) {
     test_run = true;
     TestJump test;
-    test_success = test.runTest(window, fast_mode) && test_success;
+    test_success = test.runTest(opt_window, fast_mode) && test_success;
   }
   if (parser.isSet("plat_gen")) {
     test_run = true;
     TestPlatformGeneration test;
     test_success =
-        test.runTest(window, fast_mode, parser.optValue("plat_gen", -1)) &&
+        test.runTest(opt_window, fast_mode, parser.optValue("plat_gen", -1)) &&
         test_success;
   }
 
@@ -54,6 +61,7 @@ int main()
   std::filesystem::create_directory("save");
   Session session = Session::fromFile("save/test.lfsv");
   GameManager board(session);
+  GameWindow window;
   board.attachWindow(window);
   board.launchManager();
   board.detachWindow();

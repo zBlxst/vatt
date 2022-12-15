@@ -86,14 +86,17 @@ public:
   /**
    * @brief Run the test in the given window, with the given arguments (if any).
    *
-   * @param window
-   * @param fast true if the test should be run in fast mode
+   * @param window The window in which the test will be run.
+   * Use an empty optional to run the test without GUI.
+   * @param fast True to run in fast-mode (no sleep between ticks)
+   *
    * @return true if the test is successful, false otherwise.
    */
-  bool runTest(GameWindow &window, bool fast, const Args &...arguments) {
+  bool runTest(OptionalRef<GameWindow &> &window, bool fast,
+               const Args &...arguments) {
 
-    if (!window.isOpen()) {
-      std::cout << "Giving up running the test " << m_name
+    if (window && !window->isOpen()) {
+      std::cout << "Cannot run the test " << m_name
                 << " because the window was closed." << std::endl;
       return false;
     }
@@ -108,7 +111,9 @@ public:
       game.disableInput();
     }
 
-    game.attachWindow(window);
+    if (window) {
+      game.attachWindow(*window);
+    }
 
     game.addManagerLaunchedListener([this, arguments...](GameManager &game) {
       if (!this->onBeforeRun(game, arguments...)) {

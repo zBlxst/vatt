@@ -4,13 +4,14 @@
 #include <stdexcept>
 #include <unistd.h>
 
-GameWindow::GameWindow() {
+GameWindow::GameWindow(bool show /* = true */) {
   m_settings.antialiasingLevel = 8.0;
-  toggleFullScreen();
+  if (show) {
+    showWindow();
+  }
 }
 
-void GameWindow::toggleFullScreen() {
-  m_fullscreen = !m_fullscreen;
+void GameWindow::showWindow() {
   if (m_fullscreen) {
     std::vector<sf::VideoMode> supportedModes =
         sf::VideoMode::getFullscreenModes();
@@ -28,4 +29,9 @@ void GameWindow::toggleFullScreen() {
     sf::Vector2i position(screen.width * 0.05, screen.height * 0.02);
     setPosition(position);
   }
+}
+
+void GameWindow::toggleFullScreen() {
+  m_fullscreen = !m_fullscreen;
+  showWindow();
 }
