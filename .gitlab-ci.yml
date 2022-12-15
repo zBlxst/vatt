@@ -27,7 +27,7 @@ jump_test:
     - make test
     - ls
     - echo "testing jump"
-    - ./vatt_test jump
+    - ./vatt_test jump --no-window --fast
     - echo "jump test successful"
     
 plat_gen_test:
@@ -35,6 +35,6 @@ plat_gen_test:
   script: 
     - make test
     - echo "testing platform generation"
-    - timeout 30s ./vatt_test plat_gen
+    - ./vatt_test plat_gen=300 --no-window --fast
     - echo "platform generation test successful"
 
