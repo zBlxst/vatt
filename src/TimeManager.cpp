@@ -22,7 +22,7 @@ void throw_uninitialized() {
 }
 
 unsigned int TimePoint::time_since_epoch() const {
-  if (m_parent == NULL) {
+  if (!m_parent) {
     throw_uninitialized();
   }
   auto tse = m_time.time_since_epoch();
@@ -42,10 +42,10 @@ const TimePoint TimeManager::getCurrentTime() {
 }
 
 double TimePoint::operator-(const TimePoint &rhs) const {
-  if (m_parent == NULL || rhs.m_parent == NULL) {
+  if (!m_parent || !rhs.m_parent) {
     throw_uninitialized();
   }
-  if (m_parent != rhs.m_parent) {
+  if (&*m_parent != &*rhs.m_parent) {
     throw std::logic_error("Incomparables time points");
   }
 
