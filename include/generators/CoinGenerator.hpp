@@ -7,6 +7,10 @@
 
 class GameManager;
 
+/**
+ * This class provides methods to generate coins on platforms and
+ * trajectories.
+ */
 class CoinGenerator {
 
 private:
@@ -15,6 +19,10 @@ private:
 public:
   CoinGenerator(GameManager &gameManager);
 
+  /**
+   * This method generates randomly coins on the trajectory to the new platform
+   * and on the new platform.
+   */
   void generateCoin();
 };
 
