@@ -8,6 +8,6 @@ bool NewGameMenuItem::onClick() {
   if (m_game.isAlive() || m_game.getScore() > 0) {
     m_game.resetGame();
   }
-  m_game.startGame();
+  m_game.startGame(false);
   return true;
 }

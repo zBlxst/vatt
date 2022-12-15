@@ -29,8 +29,9 @@ GameManager::GameState::GameState(GameManager &manager,
 
   if (seed == 0) {
     seed = manager.getTimeManager().getCurrentTime().time_since_epoch();
-    m_random_generator.seed(seed);
   }
+
+  m_random_generator.seed(seed);
   m_seed = seed;
 
   const int width = GameManager::TOTAL_HORIZONTAL_DIV;
@@ -64,6 +65,7 @@ GameManager::GameState &GameManager::GameState::operator=(GameState &&state) {
   m_players = std::move(state.m_players);
   m_platforms = std::move(state.m_platforms);
   m_coins = std::move(state.m_coins);
+  m_all_actions = std::move(state.m_all_actions);
   m_random_generator = state.m_random_generator;
   m_real_distrib = state.m_real_distrib;
   return *this;
@@ -135,6 +137,14 @@ bool GameManager::update(double elapsed) {
 
   m_state.m_time += elapsed;
   m_state.m_score += elapsed;
+  if (m_state.m_replaying) {
+    double time = getElapsedTime();
+    if (m_state.m_all_actions.size() > 0 &&
+        time >= m_state.m_all_actions[0].m_time) {
+      executeAction(m_state.m_all_actions[0]);
+      m_state.m_all_actions.erase(m_state.m_all_actions.begin());
+    }
+  }
 
   for (Platform &platform : m_state.m_platforms) {
     platform.move(-speed, 0);
@@ -370,6 +380,7 @@ void GameManager::manager_loop() {
 }
 
 void GameManager::onGameStop() {
+  enableInput();
   m_menu.reset();
   for (OnGameOverListener &listener : m_game_over_listeners) {
     listener(*this);
@@ -382,7 +393,9 @@ void GameManager::onGameQuit() {
   }
 }
 
-void GameManager::startGame() {
+void GameManager::startGame(bool replaying) {
+
+  m_state.m_replaying = replaying;
 
   if (!m_launched) {
     throw std::logic_error("Manager not launched");
@@ -401,6 +414,8 @@ void GameManager::startGame() {
 void GameManager::stopGame() noexcept {
   m_state.m_alive = false;
   m_session.updateBestScore(getScore());
+
+  enableInput();
 
   m_menu.reset();
 }
@@ -454,10 +469,12 @@ void GameManager::notifyKeyPressed(const sf::Keyboard::Key &key) {
   switch (key) {
   case sf::Keyboard::Space:
     getPlayer(0).startJump();
+    m_state.m_all_actions.push_back(Action(true, true, getElapsedTime()));
     break;
   case sf::Keyboard::Down:
   case sf::Keyboard::S:
     getPlayer(0).startRoll();
+    m_state.m_all_actions.push_back(Action(false, true, getElapsedTime()));
     break;
   default:
     break;
@@ -469,10 +486,12 @@ void GameManager::notifyKeyReleased(const sf::Keyboard::Key &key) {
     switch (key) {
     case sf::Keyboard::Space:
       getPlayer(0).stopJump();
+      m_state.m_all_actions.push_back(Action(true, false, getElapsedTime()));
       break;
     case sf::Keyboard::Down:
     case sf::Keyboard::S:
       getPlayer(0).stopRoll();
+      m_state.m_all_actions.push_back(Action(false, false, getElapsedTime()));
       break;
     default:
       break;
@@ -532,6 +551,37 @@ void GameManager::resetGame(unsigned int seed /*=0*/,
   m_state = GameState(*this, seed, num_players);
   invalidateDisplay();
 }
+
+void GameManager::saveReplay() {
+  Action::saveReplayList(m_state.m_all_actions, m_state.m_seed);
+}
+
+void GameManager::executeAction(Action action) {
+  if (action.m_is_jump) {
+    if (action.m_is_press) {
+      getPlayer(0).startJump();
+    } else {
+      getPlayer(0).stopJump();
+    }
+  } else {
+    if (action.m_is_press) {
+      getPlayer(0).startRoll();
+    } else {
+      getPlayer(0).stopRoll();
+    }
+  }
+}
+
+void GameManager::watchReplay() {
+  unsigned int seed;
+  std::vector<Action> all_actions = Action::loadReplay(&seed);
+  resetGame(seed, 1);
+  m_state.m_all_actions = std::move(all_actions);
+  disableInput();
+  startGame(true);
+}
+
+bool GameManager::isInReplayMode() { return m_state.m_replaying; }
 
 void GameManager::launchManager() {
   if (m_launched) {

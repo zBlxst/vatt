@@ -7,6 +7,8 @@
 #include "menu/IMenu.hpp"
 #include "menu/NewGameMenuItem.hpp"
 #include "menu/QuitMenuItem.hpp"
+#include "menu/SaveReplayMenuItem.hpp"
+#include "menu/WatchReplayMenuItem.hpp"
 
 /**
  * The default game menu.

@@ -9,7 +9,7 @@
 #include <stdexcept>
 #include <vector>
 
-#define N_DATA_SAVE 2
+#include "util.hpp"
 
 /**
  * The session stores persistent data about the progress of
@@ -47,8 +47,6 @@ public:
    *
    * @param filename The path of the file, relative to the
    * "save" directory.
-   * @throw If the file exists but does not contain
-   * a valid save.
    */
   static Session fromFile(std::string filename);
   /**

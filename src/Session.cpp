@@ -5,11 +5,6 @@
 Session::Session(std::string filename) : m_filename(filename) {}
 
 Session::Session(std::vector<std::string> &stringVect) {
-  if (stringVect.size() != N_DATA_SAVE + 1) {
-    throw std::logic_error("Session.cpp : stringVect.size() is " +
-                           std::to_string(stringVect.size()) + " (expecting " +
-                           std::to_string(N_DATA_SAVE + 1) + ")");
-  }
   m_filename = stringVect[0];
   m_bestScore = stol(stringVect[1]);
   m_coins = stol(stringVect[2]);
@@ -45,20 +40,6 @@ void Session::addCoin(long amount) { m_coins += amount; }
 
 long Session::getBestScore() { return m_bestScore; }
 long Session::getCoins() { return m_coins; }
-
-std::string linefeedFold(std::vector<std::string> stringVect) {
-  if (stringVect.size() != N_DATA_SAVE) {
-    throw std::logic_error("Session.cpp : stringVect.size() is " +
-                           std::to_string(stringVect.size()) + " (expecting " +
-                           std::to_string(N_DATA_SAVE) + ")");
-  }
-
-  std::string res;
-  for (int i = 0; i < (int)stringVect.size(); i++) {
-    res += stringVect[i] + "\n";
-  }
-  return res;
-}
 
 void Session::save() {
   if (m_filename == "") {

@@ -7,6 +7,7 @@
 GameWindow::GameWindow() {
   m_settings.antialiasingLevel = 8.0;
   toggleFullScreen();
+  this->setKeyRepeatEnabled(false);
 }
 
 void GameWindow::toggleFullScreen() {

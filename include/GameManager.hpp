@@ -2,6 +2,7 @@
 #ifndef _GAMEMANAGER_HPP_
 #define _GAMEMANAGER_HPP_
 
+#include "Action.hpp"
 #include "GameWindow.hpp"
 #include "OptionalRef.hpp"
 #include "Session.hpp"
@@ -78,6 +79,7 @@ private:
     double m_score = 0;
     bool m_alive = false;
     bool m_running = false;
+    bool m_replaying = false;
     bool m_tick_pending = false;
 #ifdef _TEST
     bool m_player_running = true;
@@ -87,6 +89,7 @@ private:
     std::vector<Player> m_players;
     std::vector<Platform> m_platforms;
     std::vector<Coin> m_coins;
+    std::vector<Action> m_all_actions;
 
     std::default_random_engine m_random_generator;
     std::uniform_real_distribution<> m_real_distrib;
@@ -365,9 +368,11 @@ public:
    * effect.
    * The manager must be launched before the game is started.
    *
+   * @param replaying if we start a replay
+   *
    * @throws If the manager is not launched.
    */
-  void startGame();
+  void startGame(bool replaying);
   /**
    * Stop the game. It is then necessary to call resetGame() before
    * starting the game again.
@@ -403,6 +408,28 @@ public:
    * @param num_player The number of players in the game. Must be 1 for now.
    */
   void resetGame(unsigned int seed = 0, unsigned int num_player = 1);
+
+  /**
+   * Saves the Actions into a file that can be read later.
+   */
+  void saveReplay();
+
+  /**
+   * Executes a given Action when replaying
+   */
+
+  void executeAction(Action action);
+
+  /**
+   * Loads the replay from the dedicated file and simulate it.
+   *
+   */
+  void watchReplay();
+
+  /**
+   * Is the GameManager in replay mode
+   */
+  bool isInReplayMode();
 
   /**
    * Indicate whether the player is alive.

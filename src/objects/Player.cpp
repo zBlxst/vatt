@@ -106,8 +106,10 @@ void Player::startRoll() {
 void Player::stopRoll() { m_rolling = false; }
 
 void Player::collect(Coin &coin) {
-  m_board.getSession().addCoin(1);
   coin.markCollected();
+  if (!m_board.isInReplayMode()) {
+    m_board.getSession().addCoin(1);
+  }
 }
 
 int Player::getPlayerId() const { return m_player_id; }

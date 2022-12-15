@@ -9,6 +9,7 @@ BUILDDIR:= target
 # ADD NEWLY CREATED FILES HERE:
 override SRC :=	\
 		src/main.cpp \
+		src/util.cpp \
 		src/GameManager.cpp \
 		src/Session.cpp \
 		src/GameWindow.cpp \
@@ -33,6 +34,7 @@ override SRC :=	\
 		src/generators/JumpTrajectory.cpp \
 		\
 		src/Collectible.cpp \
+		src/Action.cpp \
 		src/Transform.cpp \
 		src/TimeManager.cpp \
 		\
@@ -41,7 +43,9 @@ override SRC :=	\
 		src/menu/GameMenu.cpp \
 		src/menu/ContinueGameMenuItem.cpp \
 		src/menu/NewGameMenuItem.cpp \
-		src/menu/QuitMenuItem.cpp
+		src/menu/QuitMenuItem.cpp \
+		src/menu/SaveReplayMenuItem.cpp \
+		src/menu/WatchReplayMenuItem.cpp
 
 #test files to compile
 #only compiled when using "make test"
