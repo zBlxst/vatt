@@ -372,7 +372,7 @@ public:
    *
    * @throws If the manager is not launched.
    */
-  void startGame(bool replaying);
+  void startGame(bool replaying = false);
   /**
    * Stop the game. It is then necessary to call resetGame() before
    * starting the game again.
