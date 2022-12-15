@@ -77,7 +77,11 @@ public:
    * Return the current time.
    */
   const TimePoint getCurrentTime();
-  friend double operator-(const TimePoint &lhs, const TimePoint &rhs);
+  double operator-( const TimePoint &rhs) const;
+  const TimePoint operator+(double time) const;
+  TimePoint &operator+=(double time);
+
+  
 };
 
 #endif
