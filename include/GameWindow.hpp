@@ -19,7 +19,7 @@ private:
   sf::ContextSettings m_settings;
 
 public:
-  GameWindow(bool show = true);
+  GameWindow();
   void toggleFullScreen();
   void showWindow();
 };

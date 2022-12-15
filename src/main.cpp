@@ -30,22 +30,22 @@ int main()
   bool fast_mode = parser.isSet("--fast");
   bool no_window = parser.isSet("--no-window");
 
-  GameWindow window(!no_window);
-  OptionalRef<GameWindow &> opt_window;
+  OptionalRef<GameWindow &> window;
   if (!no_window) {
-    opt_window = OptionalRef<GameWindow &>(window);
+    GameWindow *raw_window = new GameWindow;
+    window.inplace(*raw_window);
   }
 
   if (parser.isSet("jump")) {
     test_run = true;
     TestJump test;
-    test_success = test.runTest(opt_window, fast_mode) && test_success;
+    test_success = test.runTest(window, fast_mode) && test_success;
   }
   if (parser.isSet("plat_gen")) {
     test_run = true;
     TestPlatformGeneration test;
     test_success =
-        test.runTest(opt_window, fast_mode, parser.optValue("plat_gen", -1)) &&
+        test.runTest(window, fast_mode, parser.optValue("plat_gen", -1)) &&
         test_success;
   }
 
@@ -53,8 +53,10 @@ int main()
     std::cout << "No test specified. Usage: ./vatt_test <test1> [test2] ..."
               << std::endl;
   }
-
-  window.close();
+  if (window) {
+    window->close();
+    delete &*window;
+  }
   return (test_run && test_success) ? 0 : 1;
 
 #else

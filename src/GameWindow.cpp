@@ -4,11 +4,9 @@
 #include <stdexcept>
 #include <unistd.h>
 
-GameWindow::GameWindow(bool show /* = true */) {
+GameWindow::GameWindow() {
   m_settings.antialiasingLevel = 8.0;
-  if (show) {
-    showWindow();
-  }
+  showWindow();
 }
 
 void GameWindow::showWindow() {
