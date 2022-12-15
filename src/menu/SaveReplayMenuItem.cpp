@@ -6,7 +6,6 @@ SaveReplayMenuItem::SaveReplayMenuItem(GameManager &game, const sf::Font &font)
 
 void SaveReplayMenuItem::reset() {
   IMenuItem::reset();
-  //setText("SAVE REPLAY -- " + std::to_string(m_game.getSession().getCoins()) + "/10 COINS");
   setActive(!m_game.isAlive() && m_game.getScore() > 0 &&
             !m_game.isInReplayMode() && m_game.getSession().getCoins() >= 10);
 }
