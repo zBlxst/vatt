@@ -91,7 +91,9 @@ For further information about what these tests do, check the documentation in `i
 ## Documentation
 
 Most methods are documented in the code (in the header files).
-Additionnaly, a PDF named "game_mechanics.pdf" is available in the directory `doc` and
+A doxygen documentation is also available at https://vatt-documentation.alwaysdata.net/.
+
+Additionally, a PDF named "game_mechanics.pdf" is available in the directory `doc` and
 explains the physics of the game and the platform generation method.
 
 ## Credits
